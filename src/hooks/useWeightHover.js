@@ -1,0 +1,88 @@
+import { useEffect } from "react";
+
+/* =========================================================
+   WEIGHT HOVER
+   Each letter's font-weight follows the cursor: letters near it
+   get heavier, letters further away get lighter. When the cursor
+   leaves, everything eases back to the resting weight.
+   Needs a variable font (Geist 100–900) and letters wrapped in
+   elements matching `charSelector`.
+   ========================================================= */
+const CONFIG = {
+  rest: 600,      // normal weight (matches --fw-semibold)
+  near: 900,      // weight right under the cursor
+  far: 400,       // weight for letters far from the cursor
+  spread: 1.6,    // falloff width, in multiples of the font size
+  ease: 0.16,     // smoothing (smaller = softer)
+  zone: 24,       // px around the title where hover still counts
+};
+
+export default function useWeightHover(ref, charSelector = ".hero__char") {
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    if (window.matchMedia("(pointer: coarse)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    // letters are looked up fresh each frame, so re-renders / hot reload never break it
+    const getChars = () => [...root.querySelectorAll(charSelector)];
+    let weights = [], targets = [];
+    let pointerX = 0, active = false, raf = 0;
+
+    const onMove = (e) => {
+      const r = root.getBoundingClientRect();
+      const inside =
+        e.clientX > r.left - CONFIG.zone && e.clientX < r.right + CONFIG.zone &&
+        e.clientY > r.top - CONFIG.zone && e.clientY < r.bottom + CONFIG.zone;
+      if (inside !== active || inside) {
+        active = inside;
+        pointerX = e.clientX;
+        if (!raf) raf = requestAnimationFrame(tick);
+      }
+    };
+
+    const tick = () => {
+      const size = parseFloat(getComputedStyle(root).fontSize) || 40;
+      const spread = size * CONFIG.spread;
+      let moving = false;
+      const chars = getChars();
+      if (weights.length !== chars.length) {
+        weights = chars.map(() => CONFIG.rest);
+        targets = chars.map(() => CONFIG.rest);
+      }
+
+      chars.forEach((el, i) => {
+        if (active) {
+          const r = el.getBoundingClientRect();
+          const d = (r.left + r.width / 2 - pointerX) / spread;
+          const pull = Math.exp(-d * d);           // 1 under the cursor → 0 far away
+          targets[i] = CONFIG.far + (CONFIG.near - CONFIG.far) * pull;
+        } else {
+          targets[i] = CONFIG.rest;
+        }
+        weights[i] += (targets[i] - weights[i]) * CONFIG.ease;
+        if (Math.abs(targets[i] - weights[i]) > 0.5) moving = true;
+        else weights[i] = targets[i];
+        el.style.fontWeight = Math.round(weights[i]);
+      });
+
+      if (moving || active) raf = requestAnimationFrame(tick);
+      else {
+        raf = 0;
+        chars.forEach((el) => (el.style.fontWeight = ""));  // back to the stylesheet weight
+        weights = [];
+      }
+    };
+
+    const onLeaveWindow = () => { active = false; if (!raf) raf = requestAnimationFrame(tick); };
+
+    window.addEventListener("pointermove", onMove, { passive: true });
+    document.addEventListener("pointerleave", onLeaveWindow);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerleave", onLeaveWindow);
+      cancelAnimationFrame(raf);
+      getChars().forEach((el) => (el.style.fontWeight = ""));
+    };
+  }, [ref, charSelector]);
+}

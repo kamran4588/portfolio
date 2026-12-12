@@ -24,7 +24,7 @@
 ## Layout
 - Invisible column grid: 12 cols desktop (≥1024px), 8 tablet (≥640px), 5 mobile
 - Row height = column width × 0.25 (clamped 18–30px)
-- Faint pixel grid lines allowed as texture (`--grid-line`)
+- Background: fine square grid on every screen — `--grid-cell` 11px, `--grid-line` rgba(0,0,0,.022), 1px
 - Lots of white space; elements snap to grid cells
 - Components in `src/components/<Name>/<Name>.jsx` + `<Name>.css`
 
@@ -38,3 +38,54 @@
 - **Signature motion:** clip-path wipes, `--ease-snap` cubic-bezier(.7,0,.2,1)
 - **Entrances after loader:** fade + 12px rise, `--ease-out`, 0.7s
 - Always support `prefers-reduced-motion`
+
+## Home screen (`src/pages/Home`)
+- **Header** (`components/Header`): logo + name (left), nav (centre), Resume + Sound (right)
+  - Whole header is a curved glass lens: content passing under it is pulled up and bent (SVG displacement via `backdrop-filter`)
+  - Name hides under 1100px; under 768px the nav becomes a floating glass bar at the bottom
+- **Nav** (`components/Nav`): plain uppercase text like the prototype — selected = ink, others = dull grey (`--ink-muted`)
+  - Dotted underline under the selected link; on click it stretches: leading edge goes first, trailing edge follows (.38s, `--ease-snap`, .14s lag)
+  - Clicking smooth-scrolls to the matching section id (`#works`, `#about`, `#playground`) once those sections exist
+- **Resume** (`components/ResumeButton`): built on `PixelButton`
+  - Opens `/resume.pdf` in a new tab; shows "COMING SOON" until the PDF exists
+- **Sound** (`components/SoundToggle` + `lib/audioEngine.js`):
+  - ON → `sound-on.mp3` sting, then `music.mp3` fades in and loops
+  - OFF → music fades out (resumes from the same spot next time), `sound-off.mp3` plays
+  - Line becomes a bar waveform driven by the music (Web Audio analyser), bars lean toward the cursor
+  - Label scrambles on toggle + hover
+- **Hero**: portrait centred at the bottom with idle float (7s), name bottom-left (words wipe in), bio with darker highlights
+- **Zero gravity** (`components/GravityToggle` + `hooks/useZeroGravity.js`):
+  - Anything with `data-float="<strength>"` drifts on its own slow path (translate + rotate)
+  - Camera layer (`.hero__stage`) gets a slow dolly/pan/roll — cinematic
+  - Eases in/out over ~2s; the toggle itself stays still so it's easy to switch off
+  - Tweak in `CONFIG` at the top of `useZeroGravity.js`
+- **Entrance after loader**: header items drop in (staggered), portrait rises, name wipes in word by word, bio + toggle fade
+- **All text/links/file paths**: `src/content/site.js`
+
+## Buttons — `PixelButton` (`src/components/PixelButton`)
+- Use for EVERY button/link-button: `<PixelButton href="...">Label</PixelButton>` (link) or `<PixelButton onClick={fn}>Label</PixelButton>` (button)
+- Hover / keyboard focus: dense heat-pixel burst, bg steps black → navy → blue (hard steps, no fades),
+  then pixels twinkle at 14fps, edges chip, strays spill just outside; on leave it steps back to black
+- Variants: `variant="dark"` (default) / `variant="light"`; per-button CSS vars `--px-cell`, `--px-notch`, `--px-bg`, `--px-bg-mid`, `--px-bg-hover`, `--px-fg`
+- Timing/density: `CONFIG` at the top of `PixelButton.jsx`
+
+## Cursor effects
+- **Heat trail** (`components/HeatTrail`): pixel heat-map cursor on half-squares of the background grid
+  - Cursor still → small round blob with rings (lime core → yellow → red → blue → navy mesh) with a very subtle glitch: slight ring shimmer, an occasional single stray pixel. Moving = clean trail, no glitch
+  - Moving → short tail that fades in ~0.3s; slightly bigger blob when fast
+  - Stops exactly at the bottom edge of the header (`data-no-heat`, margin 0)
+  - Shares its heat field (`heatField`, `heatColor`, `heatJitter`, `onHeatFrame`)
+  - Tweak `HEAT` (restRadius, maxRadius, decay, glitch.*)
+- **Thermal portrait** (`components/PixelPortrait`): where the heat touches the person, their own pixels become a pixelated thermal image in the heat palette (brightness + heat), stretched slightly along the movement past the outline; the image never moves
+  - Tweak `CONFIG` (push = stretch amount, brightness, bandHeight)
+- **Title weight hover**: 400 (far) → 900 (under cursor), rests at 600
+- All cursor effects are off on touch screens and for reduced motion
+
+## Brand tooltip (`components/BrandTooltip`)
+- Hover (or keyboard focus) on the logo / name → dark pixel speech bubble below the logo
+  - Stepped pixel corners + stepped tail pointing up at the logo
+  - Two lines from `SITE.brandTooltip` in `src/content/site.js` (small grey + larger white)
+  - Opens with a fade + ONE short burst (0.3s) of big 12px heat-coloured glitch blocks; closes with a plain fade
+  - Stays open while the cursor moves between the name and the bubble (bubble is inside the link; 220ms grace + invisible bridge)
+  - Hover area around the logo + name is enlarged by ~14–18px (`.header__brand::after`)
+  - Tweak `CONFIG` in `BrandTooltip.jsx` (block, glitchMs, density); position in `BrandTooltip.css`

@@ -24,7 +24,10 @@ PROJECT STRUCTURE (follow exactly)
 - src/styles/fonts.css    Geist @font-face
 - public/fonts/           Geist woff2 files
 - src/components/<Name>/<Name>.jsx + <Name>.css   one folder per component
-- src/pages/              full pages if needed
+- src/pages/              full pages (Home)
+- src/content/site.js     all text, links and file paths
+- src/lib/                non-React logic (audioEngine.js)
+- src/hooks/              custom hooks (useZeroGravity.js)
 - DESIGN-NOTES.md         design rules (attached)
 
 DESIGN SYSTEM (never break these)
@@ -46,7 +49,25 @@ DESIGN SYSTEM (never break these)
 ALREADY BUILT
 - <Loader onComplete={fn} /> in src/components/Loader — pixel heat loader
   counting 0→100. App.jsx shows it first, then sets loading=false.
-  New screens should start their entrance animation when loading becomes false.
+- <Home ready={bool} /> in src/pages/Home — header (nav with stretching
+  dotted underline, resume,
+  sound toggle with live waveform), hero portrait, name + bio, zero gravity.
+  Entrance animations use the `.home.is-ready` class.
+- All content (text, links, file paths) lives in src/content/site.js.
+- Zero gravity: add data-float="<strength>" (e.g. 0.5–1.5) to any element
+  to make it drift; never put transforms on the CSS `translate` / `rotate`
+  properties of those elements (the hook owns them).
+- Nav: src/components/Nav. New sections must use ids matching the nav
+  hrefs (works, about, playground) so the nav can scroll to them.
+- Liquid glass helpers (header lens only): src/components/GlassNav/liquidGlass.js.
+- Buttons: ALWAYS use <PixelButton> from src/components/PixelButton (pixel
+  glitch hover). Pass href for links, onClick for actions, variant="light"
+  for secondary. Never build a new button style from scratch.
+- Grid background is on <body> (tokens --grid-cell / --grid-line).
+- <HeatTrail /> (page-wide pixel heat cursor, z-index 0) is rendered in Home;
+  page sections must sit above it (position: relative; z-index: 1) and have
+  no opaque background unless intended.
+- <PixelPortrait src alt /> gives any cut-out image the pixel-drag hover.
 
 HOW TO ANSWER
 1. Briefly restate what you see in my reference (layout, motion, timing).

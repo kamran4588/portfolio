@@ -6,22 +6,39 @@
 *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 html, body, #root { min-height: 100%; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 body {
-  background: var(--bg);
+  background-color: var(--bg);
+  /* same fine grid as the loader, so the hand-off is seamless */
+  background-image:
+    linear-gradient(to right,  var(--grid-line) var(--grid-width), transparent var(--grid-width)),
+    linear-gradient(to bottom, var(--grid-line) var(--grid-width), transparent var(--grid-width));
+  background-size: var(--grid-cell) var(--grid-cell);
+  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font-body);
   font-weight: var(--fw-regular);
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
-/* temporary home placeholder — replaced in the next step */
-.home {
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  opacity: 0;
-  transform: translateY(12px);
-  transition: opacity var(--dur-slow) ease, transform var(--dur-slow) var(--ease-out);
+img { max-width: none; }
+button { font: inherit; color: inherit; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
-.home.is-visible { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

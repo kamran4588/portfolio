@@ -1,0 +1,137 @@
+/* =========================================================
+   HOME — HERO
+   ========================================================= */
+.hero {
+  position: relative;
+  z-index: 1;               /* above the heat trail */
+  height: 100vh;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+}
+.hero__stage {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 60%;
+}
+
+/* ---------- portrait ---------- */
+.hero__portrait {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: min(82svh, 130vw);
+  margin: 0;
+  transform: translate(-50%, 48px);
+  opacity: 0;
+  transition:
+    opacity 1.1s ease .15s,
+    transform 1.3s var(--ease-out) .15s;
+}
+.home.is-ready .hero__portrait { opacity: 1; transform: translate(-50%, 0); }
+
+.hero__img {
+  display: block;
+  height: 100%;
+  width: fit-content;
+  user-select: none;
+  /* always-on subtle idle float (like the reference) */
+  animation: portrait-idle 7s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+@keyframes portrait-idle {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-6px) rotate(.35deg); }
+}
+
+/* ---------- name + bio ---------- */
+.hero__intro {
+  position: absolute;
+  left: var(--pad);
+  bottom: clamp(28px, 6.5vh, 72px);
+  max-width: min(46vw, 640px);
+  z-index: 2;
+}
+.hero__name {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: .26em;
+  margin-bottom: clamp(14px, 2vh, 22px);
+  font: var(--fw-semibold) clamp(32px, 3.2vw, 52px) / 1.05 var(--font-display);
+  letter-spacing: -.025em;
+  color: var(--ink);
+}
+.hero__word { display: inline-block; }
+.hero__char { font-weight: inherit; }   /* stays inline so resting kerning is unchanged */
+.hero__word-inner {
+  display: inline-block;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path .7s var(--ease-snap);
+  transition-delay: calc(.35s + var(--i) * .09s);
+}
+.home.is-ready .hero__word-inner { clip-path: inset(-10% -5% -20% 0); }
+
+.hero__bio {
+  max-width: 27em;
+  font: var(--fw-regular) clamp(13px, 1vw, 15px) / 1.42 var(--font-body);
+  color: var(--ink-soft);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity .8s ease .7s, transform .8s var(--ease-out) .7s;
+}
+.home.is-ready .hero__bio { opacity: 1; transform: none; }
+.hero__em {
+  display: inline-block;      /* lets the words float on their own */
+  font-style: normal;
+  color: var(--ink);
+}
+
+/* ---------- zero gravity toggle ---------- */
+.hero__gravity {
+  position: absolute;
+  right: var(--pad);
+  bottom: clamp(28px, 6.5vh, 72px);
+  z-index: 3;
+  opacity: 0;
+  transition: opacity .8s ease .9s;
+}
+.home.is-ready .hero__gravity { opacity: 1; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1024px) {
+  .hero__intro { max-width: 52vw; }
+}
+/* tall screens (phones, portrait tablets): text overlaps the photo,
+   so fade the bottom of the photo into the page */
+@media (max-width: 1024px) and (orientation: portrait) {
+  .hero__stage::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 40svh;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(to bottom, rgba(255, 255, 252, 0), var(--bg) 62%);
+  }
+}
+
+@media (max-width: 767px) {
+  .hero__portrait { height: 66svh; bottom: 70px; }
+  .hero__stage::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 46svh;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(to bottom, rgba(255, 255, 252, 0), var(--bg) 62%);
+  }
+  .hero__intro {
+    left: var(--pad);
+    right: var(--pad);
+    max-width: none;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+  .hero__name { font-size: clamp(28px, 8.4vw, 38px); }
+  .hero__gravity { top: 72px; bottom: auto; }
+}

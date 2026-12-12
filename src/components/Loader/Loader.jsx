@@ -8,13 +8,13 @@ import "./Loader.css";
    ========================================================= */
 
 const CONFIG = {
-  minDuration: 3200, // ms — the count never finishes faster than this
-  holdAt100: 450,  // ms — pause on the big 100 before exit
-  exitSpread: 420,  // ms — exit wave travel time, left → right
-  tickMin: 28,   // ms — fastest gap between chunks
-  tickMax: 90,   // ms — slowest gap between chunks
+  minDuration:   3200, // ms — the count never finishes faster than this
+  holdAt100:     450,  // ms — pause on the big 100 before exit
+  exitSpread:    420,  // ms — exit wave travel time, left → right
+  tickMin:       28,   // ms — fastest gap between chunks
+  tickMax:       90,   // ms — slowest gap between chunks
   capBeforeLoad: 92,   // count waits here until the page has really loaded
-  recolorEvery: 130,  // ms — heat-wave re-colour rhythm
+  recolorEvery:  130,  // ms — heat-wave re-colour rhythm
 };
 
 /* smooth, drifting field: neighbours share colours, waves roll across */
@@ -23,11 +23,11 @@ function heatAt(nx, ny, t, progress) {
     0.5 +
     0.24 * Math.sin(nx * 5.2 + t * 1.25 + Math.sin(ny * 3.1 + t * 0.4)) +
     0.18 * Math.sin(ny * 6.3 - t * 0.9 + nx * 2.0) +
-    0.1 * Math.sin((nx + ny) * 9.0 + t * 2.0);
+    0.1  * Math.sin((nx + ny) * 9.0 + t * 2.0);
   v = v * 0.8 + progress * 0.3 - 0.08; // whole field warms as the count rises
   if (v < 0.26) return 0;
   if (v < 0.48) return 1;
-  if (v < 0.7) return 2;
+  if (v < 0.7)  return 2;
   if (v < 0.88) return 3;
   return 4;
 }
@@ -132,8 +132,8 @@ export default function Loader({ onComplete }) {
       let size, span;
       if (n === 100) size = "xl";
       else if (n % 10 === 0) { size = "l"; span = 3; }
-      else if (n % 5 === 0) { size = "m"; span = 1; }
-      else { size = "s"; span = 1; }
+      else if (n % 5 === 0)  { size = "m"; span = 1; }
+      else                   { size = "s"; span = 1; }
       el.classList.add("chip--" + size);
 
       let x, y;
