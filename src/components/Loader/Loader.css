@@ -1,0 +1,112 @@
+/* =========================================================
+   PIXEL HEAT LOADER
+   ========================================================= */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-loader);
+  background: var(--bg);
+  overflow: hidden;
+  transition: opacity var(--dur-med) ease;
+}
+.loader.is-done { opacity: 0; pointer-events: none; }
+
+/* faint pixel grid — echoes the heat-map reference */
+.loader__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right,  var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: var(--col-w, 100px) var(--row-h, 25px);
+  opacity: 0;
+  transition: opacity .6s ease;
+}
+.loader.is-running .loader__grid { opacity: 1; }
+
+/* ---------- chips ---------- */
+.loader .chip {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  background: var(--chip-bg);
+  color: var(--chip-fg);
+  clip-path: inset(0 100% 0 0);
+  animation: loader-chip-in var(--dur-fast) var(--ease-snap) forwards;
+  will-change: clip-path;
+}
+.loader .chip--s {
+  font-family: var(--font-label);
+  font-size: var(--fs-s);
+  height: var(--h-s);
+  padding: 0 .38em;
+  letter-spacing: .01em;
+  font-weight: var(--fw-medium);
+}
+.loader .chip--m {
+  font-family: var(--font-display);
+  font-size: var(--fs-m);
+  height: var(--h-m);
+  padding: 0 .22em;
+  letter-spacing: -.02em;
+  font-weight: var(--fw-medium);
+}
+.loader .chip--l {
+  font-family: var(--font-display);
+  font-size: var(--fs-l);
+  height: var(--h-l);
+  padding: 0 .16em;
+  letter-spacing: -.045em;
+  font-weight: var(--fw-medium);
+}
+.loader .chip--xl {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  height: var(--h-xl);
+  padding: 0 .1em;
+  letter-spacing: -.06em;
+  font-weight: var(--fw-semibold);
+  animation-duration: .42s;
+}
+
+/* heat colours */
+.loader .chip[data-heat="0"] { --chip-bg: var(--heat-0); --chip-fg: var(--on-heat-0); }
+.loader .chip[data-heat="1"] { --chip-bg: var(--heat-1); --chip-fg: var(--on-heat-1); }
+.loader .chip[data-heat="2"] { --chip-bg: var(--heat-2); --chip-fg: var(--on-heat-2); }
+.loader .chip[data-heat="3"] { --chip-bg: var(--heat-3); --chip-fg: var(--on-heat-3); }
+.loader .chip[data-heat="4"] { --chip-bg: var(--heat-4); --chip-fg: var(--on-heat-4); }
+
+/* wipe in: thin sliver holds a beat, then snaps open */
+@keyframes loader-chip-in {
+  0%   { clip-path: inset(0 calc(100% - 3px) 0 0); }
+  35%  { clip-path: inset(0 calc(100% - 3px) 0 0); }
+  100% { clip-path: inset(0 0 0 0); }
+}
+
+/* wipe out: collapses to the right */
+.loader .chip.is-out {
+  animation: loader-chip-out .26s var(--ease-snap) forwards;
+  animation-delay: var(--out-delay, 0ms);
+}
+@keyframes loader-chip-out {
+  0%   { clip-path: inset(0 0 0 0); }
+  65%  { clip-path: inset(0 0 0 calc(100% - 3px)); }
+  100% { clip-path: inset(0 0 0 100%); }
+}
+
+.loader .sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader .chip,
+  .loader .chip.is-out { animation: none; clip-path: none; }
+}
