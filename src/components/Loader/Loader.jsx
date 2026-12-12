@@ -8,13 +8,13 @@ import "./Loader.css";
    ========================================================= */
 
 const CONFIG = {
-  minDuration:   3200, // ms — the count never finishes faster than this
-  holdAt100:     450,  // ms — pause on the big 100 before exit
-  exitSpread:    420,  // ms — exit wave travel time, left → right
-  tickMin:       28,   // ms — fastest gap between chunks
-  tickMax:       90,   // ms — slowest gap between chunks
+  minDuration: 3200, // ms — the count never finishes faster than this
+  holdAt100: 450,  // ms — pause on the big 100 before exit
+  exitSpread: 420,  // ms — exit wave travel time, left → right
+  tickMin: 28,   // ms — fastest gap between chunks
+  tickMax: 90,   // ms — slowest gap between chunks
   capBeforeLoad: 92,   // count waits here until the page has really loaded
-  recolorEvery:  130,  // ms — heat-wave re-colour rhythm
+  recolorEvery: 130,  // ms — heat-wave re-colour rhythm
 };
 
 /* smooth, drifting field: neighbours share colours, waves roll across */
@@ -23,11 +23,11 @@ function heatAt(nx, ny, t, progress) {
     0.5 +
     0.24 * Math.sin(nx * 5.2 + t * 1.25 + Math.sin(ny * 3.1 + t * 0.4)) +
     0.18 * Math.sin(ny * 6.3 - t * 0.9 + nx * 2.0) +
-    0.1  * Math.sin((nx + ny) * 9.0 + t * 2.0);
+    0.1 * Math.sin((nx + ny) * 9.0 + t * 2.0);
   v = v * 0.8 + progress * 0.3 - 0.08; // whole field warms as the count rises
   if (v < 0.26) return 0;
   if (v < 0.48) return 1;
-  if (v < 0.7)  return 2;
+  if (v < 0.7) return 2;
   if (v < 0.88) return 3;
   return 4;
 }
@@ -63,29 +63,39 @@ export default function Loader({ onComplete }) {
     window.scrollTo(0, 0);
 
     /* ---------- layout grid ---------- */
-    let W, H, cols, rows, colW, rowH, occupied;
+    let W, H, cols, rows, colW, rowH, cell, xlTop, occupied;
 
     function setupGrid() {
       W = window.innerWidth;
       H = window.innerHeight;
       cols = W >= 1024 ? 12 : W >= 640 ? 8 : 5;
       colW = W / cols;
-      rowH = Math.max(18, Math.min(30, colW * 0.25));
+
+      // read the background grid size so chips snap onto its lines
+      cell = parseFloat(getComputedStyle(loader).getPropertyValue("--grid-cell")) || 11;
+      // row height = a whole number of grid squares (≈ 18–30px)
+      rowH = Math.max(1, Math.round(Math.max(18, Math.min(30, colW * 0.25)) / cell)) * cell;
       rows = Math.floor(H / rowH);
 
       const s = loader.style;
       s.setProperty("--col-w", colW + "px");
       s.setProperty("--row-h", rowH + "px");
-      s.setProperty("--h-s", rowH * 0.62 + "px");
-      s.setProperty("--fs-s", rowH * 0.4 + "px");
-      s.setProperty("--h-m", rowH * 0.96 + "px");
-      s.setProperty("--fs-m", rowH * 0.7 + "px");
-      s.setProperty("--h-l", rowH * 2.1 + "px");
-      s.setProperty("--fs-l", rowH * 1.65 + "px");
+      // chip heights are whole grid squares so their edges sit on grid lines
+      const snap = (v) => Math.max(1, Math.round(v / cell)) * cell;
+      const hS = snap(rowH * 0.62), hM = rowH, hL = snap(rowH * 2.1);
+      s.setProperty("--h-s", hS + "px");
+      s.setProperty("--fs-s", Math.max(8, hS * 0.62) + "px");
+      s.setProperty("--h-m", hM + "px");
+      s.setProperty("--fs-m", hM * 0.72 + "px");
+      s.setProperty("--h-l", hL + "px");
+      s.setProperty("--fs-l", hL * 0.78 + "px");
 
-      const xlFont = Math.min(colW * 1.55, H * 0.26);
+      const hXL = snap(Math.min(colW * 1.55, H * 0.26) * 0.92);
+      const xlFont = hXL / 0.92;
       s.setProperty("--fs-xl", xlFont + "px");
-      s.setProperty("--h-xl", xlFont * 0.92 + "px");
+      s.setProperty("--h-xl", hXL + "px");
+      // place the 100 so its top & bottom also land on grid lines
+      xlTop = Math.floor(H / cell) * cell - hXL;
 
       occupied = Array.from({ length: rows }, () => new Array(cols).fill(false));
 
@@ -122,20 +132,22 @@ export default function Loader({ onComplete }) {
       let size, span;
       if (n === 100) size = "xl";
       else if (n % 10 === 0) { size = "l"; span = 3; }
-      else if (n % 5 === 0)  { size = "m"; span = 1; }
-      else                   { size = "s"; span = 1; }
+      else if (n % 5 === 0) { size = "m"; span = 1; }
+      else { size = "s"; span = 1; }
       el.classList.add("chip--" + size);
 
       let x, y;
       if (size === "xl") {
         el.style.right = "0px";
-        el.style.bottom = "0px";
+        el.style.top = xlTop + "px";
         x = W * 0.85;
         y = H * 0.85;
       } else {
         const { c, r } = findSlot(span);
-        x = c * colW + (size === "s" ? Math.random() * colW * 0.15 : 0);
-        y = r * rowH + (size === "s" ? rowH * 0.19 : 0);
+        // snap to the background grid lines
+        const nudge = size === "s" ? Math.floor(Math.random() * 3) * cell : 0;
+        x = Math.round((c * colW) / cell) * cell + nudge;
+        y = r * rowH;
         el.style.left = x + "px";
         el.style.top = y + "px";
       }
@@ -238,7 +250,7 @@ export default function Loader({ onComplete }) {
       el.className = "chip chip--xl";
       el.dataset.heat = 2;
       el.style.right = "0px";
-      el.style.bottom = "0px";
+      el.style.top = xlTop + "px";
       loader.appendChild(el);
       chips.push({ el });
       let n = 0;

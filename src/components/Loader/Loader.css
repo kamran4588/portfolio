@@ -11,14 +11,15 @@
 }
 .loader.is-done { opacity: 0; pointer-events: none; }
 
-/* faint pixel grid — echoes the heat-map reference */
+/* fine square background grid (size/colour in tokens.css) */
 .loader__grid {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(to right,  var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: var(--col-w, 100px) var(--row-h, 25px);
+    linear-gradient(to right,  var(--grid-line) var(--grid-width), transparent var(--grid-width)),
+    linear-gradient(to bottom, var(--grid-line) var(--grid-width), transparent var(--grid-width));
+  background-size: var(--grid-cell) var(--grid-cell);
+  background-position: 0 0;
   opacity: 0;
   transition: opacity .6s ease;
 }

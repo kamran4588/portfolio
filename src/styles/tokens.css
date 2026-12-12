@@ -6,7 +6,10 @@
   --bg:        #FFFFFC;
   --ink:       #111111;
   --ink-soft:  #5A5A5A;
-  --grid-line: rgba(28, 37, 65, 0.045);
+  /* background grid — fine square grid (matches reference) */
+  --grid-cell:  11px;                  /* size of each square */
+  --grid-line:  rgba(0, 0, 0, 0.022);  /* line colour — raise to 0.04 if too faint */
+  --grid-width: 1px;                   /* line thickness */
 
   /* ---------- heat palette (cold → hot) ---------- */
   --heat-0: #1C2541;  /* navy   — coldest */
