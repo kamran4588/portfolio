@@ -35,6 +35,10 @@
   height: 100%;
   width: fit-content;
   user-select: none;
+  /* wide soft fade at the bottom so the cut edge always blends into the page —
+     it moves with the photo, so it still blends while floating in zero gravity */
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 var(--portrait-fade-start, 68%), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 var(--portrait-fade-start, 68%), transparent 100%);
   /* always-on subtle idle float (like the reference) */
   animation: portrait-idle 7s ease-in-out infinite;
   transform-origin: 50% 100%;

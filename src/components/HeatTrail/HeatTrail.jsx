@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
                       (lime core → yellow → red → blue → navy edge)
    • Cursor moving → short tail that cools and fades fast
    • Faster movement = slightly bigger blob
+   • Click / tap anywhere → a grainy heat ring ripples outward
    • Cells sit on half-squares of the background grid
    • Nothing is drawn over the header (or any [data-no-heat]
      area) — not even a passing tail
@@ -20,6 +21,16 @@ export const HEAT = {
   decay: 0.84,         // cooling per frame (lower = shorter, faster tail)
   noHeatMargin: 0,     // px kept clear around the header (0 = stops right at its bottom edge)
   // glitch, like the pixel button: rings shimmer, strays pop, cells chip
+  // click / tap ripple: a grainy heat ring that expands and cools
+  ripple: {
+    life: 2200,        // ms — how long a ring lasts
+    reach: 0.7,        // final radius (× screen diagonal)
+    bandStart: 16,     // px — ring thickness when it starts
+    bandEnd: 90,       // px — ring thickness at the end
+    grain: 0.85,       // > 1 = denser core, < 1 = sparser/grainier
+    heat: 0.62,        // how hot the ring gets (lower = cooler blues)
+    max: 6,            // rings at the same time
+  },
   // very subtle glitch, ONLY while the cursor is still (moving = clean trail)
   glitch: {
     fps: 9,            // pixel rhythm
@@ -70,6 +81,8 @@ export default function HeatTrail() {
     const target = { x: 0, y: 0, inside: false };
     const pos = { x: 0, y: 0, init: false, r: HEAT.restRadius };
     let sparks = [], chips = [], bg = "#fff", sparkColors = [];
+    let ripples = [], rippleId = 0;
+    const hash01 = (n) => { n = (n ^ 61) ^ (n >>> 16); n = Math.imul(n, 9); n ^= n >>> 4; n = Math.imul(n, 0x27d4eb2d); n ^= n >>> 15; return (n >>> 0) / 4294967296; };
 
     const setup = () => {
       const cs = getComputedStyle(document.documentElement);
@@ -193,10 +206,40 @@ export default function HeatTrail() {
         if (inRects((i + 0.5) * cell, (j + 0.5) * cell, rects)) continue;
         g.fillStyle = c; g.fillRect(i * cell, j * cell, cell + 0.3, cell + 0.3);
       }
+      // click ripples
+      if (ripples.length) {
+        const RP = HEAT.ripple, maxR = Math.hypot(W, H) * RP.reach;
+        ripples = ripples.filter((rp) => t - rp.t0 < RP.life);
+        for (const rp of ripples) {
+          const p = (t - rp.t0) / RP.life;
+          const ease = 1 - Math.pow(1 - p, 1.5);                 // eases out as it spreads
+          const R = maxR * ease, band = RP.bandStart + (RP.bandEnd - RP.bandStart) * p;
+          const fade = 1 - p;
+          const c0 = Math.max(0, Math.floor((rp.x - R - band) / cell)), c1 = Math.min(cols - 1, Math.ceil((rp.x + R + band) / cell));
+          const r0 = Math.max(0, Math.floor((rp.y - R - band) / cell)), r1 = Math.min(rows - 1, Math.ceil((rp.y + R + band) / cell));
+          for (let j = r0; j <= r1; j++) {
+            const cy = (j + 0.5) * cell;
+            for (let i = c0; i <= c1; i++) {
+              const cx = (i + 0.5) * cell;
+              const u = Math.abs(Math.hypot(cx - rp.x, cy - rp.y) - R) / band;
+              if (u >= 1) continue;
+              const v = (1 - u * u) * fade;                        // strongest in the middle of the band
+              if (hash01(j * cols + i + rp.id * 7919) > v * RP.grain) continue;   // grainy edges
+              if (inRects(cx, cy, rects)) continue;
+              const band2 = heatColor(0.12 + RP.heat * v);
+              if (!band2) continue;
+              g.fillStyle = band2[1];
+              if (band2[0] === 0.12) g.fillRect(i * cell + 0.6, j * cell + 0.6, cell - 1.2, cell - 1.2);
+              else g.fillRect(i * cell, j * cell, cell + 0.3, cell + 0.3);
+            }
+          }
+        }
+      }
+
       F.alive = alive;
       listeners.forEach((fn) => fn());
 
-      if (alive || target.inside) raf = requestAnimationFrame(frame);
+      if (alive || target.inside || ripples.length) raf = requestAnimationFrame(frame);
       else running = false;
     };
 
@@ -219,9 +262,18 @@ export default function HeatTrail() {
       target.x = t.clientX; target.y = t.clientY; target.inside = true; start();
     };
     const onTouchEnd = (e) => { if (!e.touches.length) target.inside = false; };
+    // click / tap → ripple (not from the header)
+    const onDown = (e) => {
+      if (e.button > 0) return;
+      if (e.target.closest?.("[data-no-heat]")) return;
+      ripples.push({ x: e.clientX, y: e.clientY, t0: performance.now(), id: ++rippleId });
+      if (ripples.length > HEAT.ripple.max) ripples.shift();
+      start();
+    };
     const onResize = () => { setup(); start(); };
 
     window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerdown", onDown, { passive: true });
     window.addEventListener("touchstart", onTouch, { passive: true });
     window.addEventListener("touchmove", onTouch, { passive: true });
     window.addEventListener("touchend", onTouchEnd, { passive: true });
@@ -232,6 +284,7 @@ export default function HeatTrail() {
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("touchstart", onTouch);
       window.removeEventListener("touchmove", onTouch);
       window.removeEventListener("touchend", onTouchEnd);

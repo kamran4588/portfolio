@@ -53,7 +53,7 @@
   - OFF → music fades out (resumes from the same spot next time), `sound-off.mp3` plays
   - Line becomes a bar waveform driven by the music (Web Audio analyser), bars lean toward the cursor
   - Label scrambles on toggle + hover
-- **Hero**: portrait centred at the bottom with idle float (7s), name bottom-left (words wipe in), bio with darker highlights
+- **Hero**: portrait centred at the bottom with idle float (7s) and a wide bottom fade (mask, from 68% down) so its cut edge blends into the page — also while floating in zero gravity (`--portrait-fade-start`), name bottom-left (words wipe in), bio with darker highlights
 - **Zero gravity** (`components/GravityToggle` + `hooks/useZeroGravity.js`):
   - Anything with `data-float="<strength>"` drifts on its own slow path (translate + rotate)
   - Camera layer (`.hero__stage`) gets a slow dolly/pan/roll — cinematic
@@ -74,10 +74,15 @@
   - Cursor still → small round blob with rings (lime core → yellow → red → blue → navy mesh) with a very subtle glitch: slight ring shimmer, an occasional single stray pixel. Moving = clean trail, no glitch
   - Moving → short tail that fades in ~0.3s; slightly bigger blob when fast
   - Stops exactly at the bottom edge of the header (`data-no-heat`, margin 0)
+  - **Click / tap ripple**: a grainy heat ring expands from the click (2.2s), starting warm (red/yellow core) and cooling to blue → navy dust as it spreads; behind content, never in the header; up to 6 at once. Tweak `HEAT.ripple` (life, reach, bandStart/End, grain, heat)
   - Shares its heat field (`heatField`, `heatColor`, `heatJitter`, `onHeatFrame`)
   - Tweak `HEAT` (restRadius, maxRadius, decay, glitch.*)
-- **Thermal portrait** (`components/PixelPortrait`): where the heat touches the person, their own pixels become a pixelated thermal image in the heat palette (brightness + heat), stretched slightly along the movement past the outline; the image never moves
-  - Tweak `CONFIG` (push = stretch amount, brightness, bandHeight)
+- **Ripple-void portrait** (`components/PixelPortrait`):
+  - Reacts ONLY while the cursor moves (a still cursor leaves the photo clean); movement "energy" opens a void around the cursor, pushing pixels outward; the heat cursor shows through
+  - Moving drags pixels along the path: slow = a little, fast = a lot (speed^1.25), stretching past the outline in 5px blocks
+  - Stretched blocks get a glitchy heat tint: colours flicker at 14fps, some blocks blink out, stray heat pixels pop along the edges
+  - Everything snaps back
+  - Tweak `CONFIG` (radius, push, energyGain, energyFade, dragAmount, dragPower, tint, tintFrom, glitch.*)
 - **Title weight hover**: 400 (far) → 900 (under cursor), rests at 600
 - Phones: heat trail, thermal photo and name weight all follow the thumb (touch events, passive — scrolling still works); fade when the thumb lifts
 - All cursor effects are off for reduced motion
