@@ -96,6 +96,9 @@ export default function HeatTrail() {
       dpr = Math.min(2, window.devicePixelRatio || 1);
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
+      // exact pixel size (not 100vh) — keeps ripples round on phones, where 100vh ≠ the visible height
+      canvas.style.width = W + "px";
+      canvas.style.height = H + "px";
       F.cols = Math.ceil(W / F.cell);
       F.rows = Math.ceil(H / F.cell);
       F.heat = new Float32Array(F.cols * F.rows);
@@ -262,19 +265,47 @@ export default function HeatTrail() {
       target.x = t.clientX; target.y = t.clientY; target.inside = true; start();
     };
     const onTouchEnd = (e) => { if (!e.touches.length) target.inside = false; };
-    // click / tap → ripple (not from the header)
-    const onDown = (e) => {
-      if (e.button > 0) return;
-      if (e.target.closest?.("[data-no-heat]")) return;
-      ripples.push({ x: e.clientX, y: e.clientY, t0: performance.now(), id: ++rippleId });
+    // ripple: mouse click → ripple; on touch screens only a DOUBLE-TAP ripples
+    // (so grabbing the page to scroll never triggers it)
+    const addRipple = (x, y) => {
+      ripples.push({ x, y, t0: performance.now(), id: ++rippleId });
       if (ripples.length > HEAT.ripple.max) ripples.shift();
       start();
+    };
+    const onDown = (e) => {
+      if (e.pointerType === "touch") return;
+      if (e.button > 0) return;
+      if (e.target.closest?.("[data-no-heat]")) return;
+      addRipple(e.clientX, e.clientY);
+    };
+    let tapStart = null, lastTap = null;
+    const onTapStart = (e) => {
+      const t = e.touches[0];
+      tapStart = e.touches.length === 1 && t ? { x: t.clientX, y: t.clientY, t: performance.now() } : null;
+    };
+    const onTapEnd = (e) => {
+      const t = e.changedTouches[0];
+      if (!tapStart || !t) return;
+      const moved = Math.hypot(t.clientX - tapStart.x, t.clientY - tapStart.y);
+      const quick = performance.now() - tapStart.t < 300;
+      tapStart = null;
+      if (moved > 12 || !quick) { lastTap = null; return; }          // that was a scroll/drag, not a tap
+      const now = performance.now();
+      if (lastTap && now - lastTap.t < 320 && Math.hypot(t.clientX - lastTap.x, t.clientY - lastTap.y) < 40) {
+        if (!e.target.closest?.("[data-no-heat]")) addRipple(t.clientX, t.clientY);
+        lastTap = null;
+      } else {
+        lastTap = { x: t.clientX, y: t.clientY, t: now };
+      }
     };
     const onResize = () => { setup(); start(); };
 
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown, { passive: true });
     window.addEventListener("touchstart", onTouch, { passive: true });
+    window.addEventListener("touchstart", onTapStart, { passive: true });
+    window.addEventListener("touchend", onTapEnd, { passive: true });
+    window.visualViewport?.addEventListener("resize", onResize);
     window.addEventListener("touchmove", onTouch, { passive: true });
     window.addEventListener("touchend", onTouchEnd, { passive: true });
     window.addEventListener("touchcancel", onTouchEnd, { passive: true });
@@ -286,6 +317,9 @@ export default function HeatTrail() {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("touchstart", onTouch);
+      window.removeEventListener("touchstart", onTapStart);
+      window.removeEventListener("touchend", onTapEnd);
+      window.visualViewport?.removeEventListener("resize", onResize);
       window.removeEventListener("touchmove", onTouch);
       window.removeEventListener("touchend", onTouchEnd);
       window.removeEventListener("touchcancel", onTouchEnd);
@@ -299,7 +333,7 @@ export default function HeatTrail() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      style={{ position: "fixed", inset: 0, width: "100vw", height: "100vh", pointerEvents: "none", zIndex: 0 }}
+      style={{ position: "fixed", left: 0, top: 0, pointerEvents: "none", zIndex: 0 }}
     />
   );
 }

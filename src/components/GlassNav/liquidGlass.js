@@ -64,6 +64,7 @@ export function makeHeaderMap(w, h) {
     const t = 1 - py / h;              // 1 at top edge → 0 at bottom
     const e = t * t * t;
     const u = (px - w / 2) / (w / 2);  // -1 left … 1 right
-    return [u * e * 0.45, e];
+    // pulls content up from below and stretches it sideways into streaks, like curved glass
+    return [u * e * 0.85, e];
   });
 }

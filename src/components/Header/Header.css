@@ -15,7 +15,10 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(to bottom, rgba(255, 255, 252, .55), rgba(255, 255, 252, 0));
+  /* clear glass: a soft glare at the top edge instead of a milky wash */
+  background:
+    linear-gradient(to bottom, rgba(255, 255, 255, .5) 0, rgba(255, 255, 255, 0) 3px),
+    linear-gradient(to bottom, rgba(255, 255, 252, .28), rgba(255, 255, 252, 0) 85%);
   /* fade the effect out toward the bottom edge so there is no seam */
   -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
   mask-image: linear-gradient(to bottom, #000 55%, transparent);
@@ -86,4 +89,32 @@
     grid-row: 2;
     justify-self: center;
   }
+}
+
+/* =========================================================
+   NAV BLEND LAYER — the visible nav, above the glass header.
+   mix-blend-mode: difference inverts it against whatever is
+   behind: dark on the light page, light over dark text/shapes,
+   inverted over heat colours. Always readable.
+   ========================================================= */
+.header__nav-slot { visibility: hidden; }
+
+.nav-blend {
+  position: fixed;
+  z-index: 101;
+  mix-blend-mode: difference;
+  pointer-events: none;            /* only the links themselves are clickable */
+  opacity: 0;
+  transition: opacity var(--dur-slow) ease .1s;
+}
+.home.is-ready .nav-blend { opacity: 1; }
+.nav-blend .nav__list { pointer-events: auto; }
+
+/* colours chosen so that, against the page background, they come out
+   exactly as designed (difference: page − colour) */
+.nav-blend .nav__link            { color: #747471; }   /* → dull grey on the page */
+.nav-blend .nav__link:hover      { color: #A0A09D; }   /* → darker grey */
+.nav-blend .nav__link.is-active  { color: #FFFFFF; }   /* → ink */
+.nav-blend .nav__line {
+  background-image: linear-gradient(to right, #FFFFFF 50%, transparent 50%);
 }

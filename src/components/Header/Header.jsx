@@ -19,6 +19,29 @@ export default function Header() {
   const lensId = "lens" + useId().replace(/[^a-zA-Z0-9]/g, "");
   const [active, setActive] = useState("home");
   const [tipOpen, setTipOpen] = useState(false);
+  const navSlotRef = useRef(null);
+  const navLayerRef = useRef(null);
+
+  // keep the visible nav layer exactly on top of its (invisible) slot in the header
+  useEffect(() => {
+    const place = () => {
+      const slot = navSlotRef.current, layer = navLayerRef.current;
+      if (!slot || !layer) return;
+      const r = slot.getBoundingClientRect();
+      layer.style.left = r.left + "px";
+      layer.style.top = r.top + "px";
+      layer.style.width = r.width + "px";
+      layer.style.height = r.height + "px";
+    };
+    navSlotRef.current?.setAttribute("inert", "");   // the copy can't be focused or clicked
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(navSlotRef.current);
+    ro.observe(headerRef.current);
+    window.addEventListener("resize", place);
+    document.fonts?.ready.then(place);
+    return () => { ro.disconnect(); window.removeEventListener("resize", place); };
+  }, []);
 
   // scroll spy: a section becomes active once its top reaches the upper third of the screen
   useEffect(() => {
@@ -78,6 +101,7 @@ export default function Header() {
   }, []);
 
   return (
+    <>
     <header className="header" ref={headerRef} data-no-heat>
       <div
         className={`header__lens ${supportsRefraction ? "" : "is-frosted"}`}
@@ -113,14 +137,10 @@ export default function Header() {
         <BrandTooltip open={tipOpen} id="brand-tip" lines={SITE.brandTooltip} />
       </a>
 
-      <Nav
-        className="header__nav reveal"
-        style={{ "--d": 1 }}
-        data-float="0.5"
-        items={SITE.nav}
-        active={active}
-        onNavigate={(item) => setActive(item.id)}
-      />
+      {/* invisible copy: holds the nav's place in the header layout */}
+      <div className="header__nav header__nav-slot" ref={navSlotRef} aria-hidden="true">
+        <Nav items={SITE.nav} active={active} />
+      </div>
 
       <div className="header__actions reveal" style={{ "--d": 2 }}>
         <ResumeButton href={SITE.resumeUrl} data-float="0.6" />
@@ -131,10 +151,31 @@ export default function Header() {
         <filter id={lensId} ref={filterRef} x="0" y="0" width="1440" height="90"
                 filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
           <feImage ref={imageRef} x="0" y="0" width="1440" height="90" preserveAspectRatio="none" result="map" />
-          <feDisplacementMap in="SourceGraphic" in2="map" scale="70" xChannelSelector="R" yChannelSelector="G" result="bent" />
-          <feGaussianBlur in="bent" stdDeviation="1.2" />
+          {/* glass: strong bend + slight colour fringe, barely any blur */}
+          <feDisplacementMap in="SourceGraphic" in2="map" scale="84" xChannelSelector="R" yChannelSelector="G" result="dr" />
+          <feColorMatrix in="dr" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r" />
+          <feDisplacementMap in="SourceGraphic" in2="map" scale="92" xChannelSelector="R" yChannelSelector="G" result="dg" />
+          <feColorMatrix in="dg" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g" />
+          <feDisplacementMap in="SourceGraphic" in2="map" scale="100" xChannelSelector="R" yChannelSelector="G" result="db" />
+          <feColorMatrix in="db" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b" />
+          <feComposite in="r" in2="g" operator="arithmetic" k2="1" k3="1" result="rg" />
+          <feComposite in="rg" in2="b" operator="arithmetic" k2="1" k3="1" result="rgb" />
+          <feGaussianBlur in="rgb" stdDeviation="0.35" />
         </filter>
       </svg>
     </header>
+
+    {/* the visible nav lives in its own top layer so it can blend ("difference")
+        with whatever scrolls behind the glass — always readable */}
+    <div className="nav-blend" ref={navLayerRef} data-no-heat>
+      <Nav
+        className="nav-blend__nav"
+        data-float="0.5"
+        items={SITE.nav}
+        active={active}
+        onNavigate={(item) => setActive(item.id)}
+      />
+    </div>
+    </>
   );
 }

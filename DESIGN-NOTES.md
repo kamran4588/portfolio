@@ -104,3 +104,9 @@
 - Zero-gravity toggle bottom-right; name + bio above it; photo fades into the page behind the text
 - Tap logo/name → toggles the speech bubble (link not followed); tap elsewhere or wait 4s → closes
 - No blue tap flash (`-webkit-tap-highlight-color: transparent`)
+
+## Header glass + nav readability (v2)
+- Header lens: strong curved-glass bend that stretches content sideways into streaks, slight RGB colour fringe, almost no blur (0.35), soft glare at the top edge
+- The visible nav lives in its own fixed layer (`.nav-blend`, z 101) with `mix-blend-mode: difference`, positioned exactly over an invisible copy in the header (`.header__nav-slot`) → always readable: dark on the page, light over dark text, inverted over heat colours
+- Ripples: mouse click ripples; on touch screens only a double-tap ripples (scrolling never does); canvas sized in exact px so ripples stay round on phones
+- `touch-action: manipulation` (no double-tap zoom) and `overflow-x: clip` (no sideways scroll)
