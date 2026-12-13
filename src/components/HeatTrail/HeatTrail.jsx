@@ -76,6 +76,11 @@ export default function HeatTrail() {
     const canvas = canvasRef.current;
     const g = canvas.getContext("2d");
     let W = 0, H = 0, dpr = 1, raf = 0, running = false, lastT = 0;
+    // phones: the address bar slides in/out while scrolling and changes the viewport height
+    // many times a second. Size the canvas ONCE to the tallest possible screen and only
+    // rebuild when the width changes (rotation) — otherwise the trail is wiped mid-swipe.
+    const touchy = window.matchMedia("(pointer: coarse)").matches;
+    const wantH = () => touchy ? Math.max(window.innerHeight, window.screen?.height || 0, H) : window.innerHeight;
     const F = heatField;
 
     const target = { x: 0, y: 0, inside: false };
@@ -92,7 +97,7 @@ export default function HeatTrail() {
       // weighted like the pixel button: yellow, lime, red, navy, ink
       sparkColors = [["--heat-2", 30], ["--heat-4", 24], ["--heat-3", 20], ["--heat-0", 16], ["--ink", 10]]
         .flatMap(([v, w]) => Array(w).fill(cs.getPropertyValue(v).trim()));
-      W = window.innerWidth; H = window.innerHeight;
+      W = window.innerWidth; H = wantH();
       dpr = Math.min(2, window.devicePixelRatio || 1);
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
@@ -298,7 +303,12 @@ export default function HeatTrail() {
         lastTap = { x: t.clientX, y: t.clientY, t: now };
       }
     };
-    const onResize = () => { setup(); start(); };
+    const onResize = () => {
+      // only rebuild if the size really needs it (see "touchy" above)
+      if (touchy && window.innerWidth === W && window.innerHeight <= H) return;
+      if (touchy && window.innerWidth !== W) H = 0;   // rotated: start fresh
+      setup(); start();
+    };
 
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown, { passive: true });
@@ -333,9 +343,9 @@ export default function HeatTrail() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      /* on top of the page (z 2) but "multiply" blended: heat shows over covers and
-         the background, while dark text stays crisp on top of the colours */
-      style={{ position: "fixed", left: 0, top: 0, pointerEvents: "none", zIndex: 2, mixBlendMode: "multiply" }}
+      /* BEHIND the page content (main sits above it): shows on the background and
+         through text, but passes under the project cards and the toggle */
+      style={{ position: "fixed", left: 0, top: 0, pointerEvents: "none", zIndex: 0, mixBlendMode: "multiply" }}
     />
   );
 }

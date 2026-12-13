@@ -33,17 +33,16 @@ export default function Header() {
     const place = () => {
       const slot = navSlotRef.current, layer = navLayerRef.current;
       if (!slot || !layer) return;
-      // line up with the nav copy INSIDE the slot (the slot itself is the padded pill on phones)
-      const r = (slot.querySelector(".nav") || slot).getBoundingClientRect();
+
       // phones: liquid-glass refraction inside the bottom pill (Chromium only)
       if (mobile.matches && supportsRefraction) {
         const w = Math.round(slot.offsetWidth), h = Math.round(slot.offsetHeight);
         if (w && h && pillSize.current !== w + "x" + h) {
           pillSize.current = w + "x" + h;
-          pillImageRef.current.setAttribute("href", makePillMap(w, h, { bezel: 0.8, strength: 1, magnify: 0.2 }));
+          pillImageRef.current.setAttribute("href", makePillMap(w, h, { bezel: 0.5, strength: 0.6, magnify: 0.05 }));
           for (const el of [pillFilterRef.current, pillImageRef.current]) { el.setAttribute("width", w); el.setAttribute("height", h); }
         }
-        const f = `url(#${pillId}) blur(3px) saturate(1.3)`;
+        const f = `url(#${pillId}) blur(5px) saturate(1.35)`;   // light bend at the rim + soft frost
         slot.style.backdropFilter = f;
         slot.style.webkitBackdropFilter = f;
         slot.classList.add("is-refractive");
@@ -52,6 +51,14 @@ export default function Header() {
         slot.style.webkitBackdropFilter = "";
         slot.classList.remove("is-refractive");
       }
+      // phones: the nav layer is anchored by CSS to the same spot as the pill
+      // (moves with it when the address bar slides) — no JS positioning
+      if (mobile.matches) {
+        for (const k of ["left", "top", "width", "height"]) layer.style[k] = "";
+        return;
+      }
+      // desktop: line up with the nav copy inside the slot
+      const r = (slot.querySelector(".nav") || slot).getBoundingClientRect();
       layer.style.left = r.left + "px";
       layer.style.top = r.top + "px";
       layer.style.width = r.width + "px";
@@ -177,8 +184,8 @@ export default function Header() {
         <BrandTooltip open={tipOpen} id="brand-tip" lines={SITE.brandTooltip} />
       </a>
 
-      {/* invisible copy: holds the nav's place in the header layout */}
-      <div className="header__nav header__nav-slot" ref={navSlotRef} aria-hidden="true">
+      {/* invisible copy: holds the nav's place (desktop header / phone glass pill) */}
+      <div className="header__nav header__nav-slot" ref={navSlotRef} aria-hidden="true" data-no-heat>
         <Nav items={SITE.nav} active={active} />
       </div>
 
@@ -192,11 +199,11 @@ export default function Header() {
         <filter id={pillId} ref={pillFilterRef} x="0" y="0" width="300" height="44"
                 filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
           <feImage ref={pillImageRef} x="0" y="0" width="300" height="44" preserveAspectRatio="none" result="map" />
-          <feDisplacementMap in="SourceGraphic" in2="map" scale="44" xChannelSelector="R" yChannelSelector="G" result="dr" />
+          <feDisplacementMap in="SourceGraphic" in2="map" scale="18" xChannelSelector="R" yChannelSelector="G" result="dr" />
           <feColorMatrix in="dr" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r" />
-          <feDisplacementMap in="SourceGraphic" in2="map" scale="50" xChannelSelector="R" yChannelSelector="G" result="dg" />
+          <feDisplacementMap in="SourceGraphic" in2="map" scale="20" xChannelSelector="R" yChannelSelector="G" result="dg" />
           <feColorMatrix in="dg" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g" />
-          <feDisplacementMap in="SourceGraphic" in2="map" scale="56" xChannelSelector="R" yChannelSelector="G" result="db" />
+          <feDisplacementMap in="SourceGraphic" in2="map" scale="22" xChannelSelector="R" yChannelSelector="G" result="db" />
           <feColorMatrix in="db" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b" />
           <feComposite in="r" in2="g" operator="arithmetic" k2="1" k3="1" result="rg" />
           <feComposite in="rg" in2="b" operator="arithmetic" k2="1" k3="1" />

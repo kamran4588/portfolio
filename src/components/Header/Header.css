@@ -91,33 +91,6 @@
 /* the slot's own nav copy is never shown (the visible nav is in .nav-blend) */
 .header__nav-slot > * { visibility: hidden; }
 
-/* ---------- phones: the nav becomes a floating glass pill at the bottom ---------- */
-@media (max-width: 767px) {
-  .header__nav-slot {
-    position: fixed;
-    left: 50%;
-    bottom: calc(18px + env(safe-area-inset-bottom));
-    transform: translate(-50%, 16px);
-    padding: 9px 26px;
-    border-radius: 999px;
-    /* Safari / Firefox (no refraction): light frost so the nav reads */
-    background: rgba(255, 255, 252, .55);
-    -webkit-backdrop-filter: blur(8px) saturate(1.3);
-    backdrop-filter: blur(8px) saturate(1.3);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, .95),     /* top glare */
-      inset 0 -1px 1px rgba(0, 0, 0, .05),
-      inset 0 0 0 .5px rgba(0, 0, 0, .08),        /* glass edge */
-      0 10px 30px -12px rgba(28, 37, 65, .35);    /* soft lift */
-    opacity: 0;
-    transition: opacity var(--dur-slow) ease .2s, transform var(--dur-slow) var(--ease-out) .2s;
-  }
-  .home.is-ready .header__nav-slot { opacity: 1; transform: translate(-50%, 0); }
-  /* Chrome / Edge / Android: liquid glass with a light frost (matches the top header) —
-     content behind stays visible and bends at the rim, softened so the nav reads */
-  .header__nav-slot.is-refractive { background: rgba(255, 255, 252, .5); }
-}
-
 .nav-blend {
   position: fixed;
   z-index: 101;
@@ -136,4 +109,39 @@
 .nav-blend .nav__link.is-active  { color: #FFFFFF; }   /* → ink */
 .nav-blend .nav__line {
   background-image: linear-gradient(to right, #FFFFFF 50%, transparent 50%);
+}
+
+/* ---------- phones: the nav becomes a floating glass pill at the bottom ---------- */
+@media (max-width: 767px) {
+  .header__nav-slot,
+  .nav-blend {
+    /* the pill (glass) and the visible nav text share the SAME css anchor, so the
+       browser moves them together when the address bar slides — no JS catch-up */
+    position: fixed;
+    left: 50%;
+    top: auto;
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    width: auto;
+    height: auto;
+    transform: translate(-50%, 16px);
+    padding: 9px 26px;
+    opacity: 0;
+    transition: opacity var(--dur-slow) ease .2s, transform var(--dur-slow) var(--ease-out) .2s;
+  }
+  .home.is-ready .header__nav-slot,
+  .home.is-ready .nav-blend { opacity: 1; transform: translate(-50%, 0); }
+  .header__nav-slot {
+    border-radius: 999px;
+    /* Safari / Firefox (no refraction): light frost so the nav reads */
+    background: rgba(255, 255, 252, .55);
+    -webkit-backdrop-filter: blur(8px) saturate(1.3);
+    backdrop-filter: blur(8px) saturate(1.3);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .95),     /* top glare */
+      inset 0 -1px 1px rgba(0, 0, 0, .05),
+      inset 0 0 0 .5px rgba(0, 0, 0, .08),        /* glass edge */
+      0 10px 30px -12px rgba(28, 37, 65, .35);    /* soft lift */
+  }
+  /* Chrome / Edge / Android: soft frost + gentle bend at the rim */
+  .header__nav-slot.is-refractive { background: rgba(255, 255, 252, .56); }
 }

@@ -74,7 +74,8 @@
 
 ## Cursor effects
 - **Heat trail** (`components/HeatTrail`): pixel heat-map cursor on half-squares of the background grid
-  - Drawn ABOVE the page (z 2) with `mix-blend-mode: multiply`: shows over images/covers (so it never vanishes behind cards while scrolling on phones), dark text stays crisp on top
+  - Drawn BEHIND the page (canvas z 0, `main` z 1) with `mix-blend-mode: multiply`: shows on the background and through text, passes under project cards and the zero-gravity toggle
+  - Phones: the canvas is sized once to the tallest screen height and only rebuilt on rotation — the address bar sliding in/out while scrolling no longer wipes or jumps the trail
   - Cursor still → small round blob with rings (lime core → yellow → red → blue → navy mesh) with a very subtle glitch: slight ring shimmer, an occasional single stray pixel. Moving = clean trail, no glitch
   - Moving → short tail that fades in ~0.3s; slightly bigger blob when fast
   - Stops exactly at the bottom edge of the header (`data-no-heat`, margin 0)
@@ -102,13 +103,15 @@
 
 ## Phones (≤767px)
 - Header: one row — logo | Resume + Sound
-- Nav: floating glass pill at the bottom (`.header__nav-slot` becomes the pill): in Chromium liquid glass with a light frost matching the top header (50% tint, 3px blur, strong rim bend + colour fringe via `makePillMap`, scales 44/50/56); Safari/Firefox frost (55% + 8px); glare + soft shadow; the visible nav (`.nav-blend`, difference blend) sits exactly over the copy inside it; slides up after the loader
+- Nav: floating glass pill at the bottom (`.header__nav-slot` becomes the pill). The visible nav text (`.nav-blend`, difference blend → colours invert against what shows through the glass) is anchored by the SAME CSS as the pill (fixed, left 50%, bottom 18px + safe area, same padding/transition) — no JS positioning on phones, so the two move together when the address bar slides. Chromium: soft frost (56% tint, 5px blur) + gentle rim bend (`makePillMap` bezel .5 / strength .6 / magnify .05, scales 18/20/22); Safari/Firefox frost (55% + 8px); glare + soft shadow; slides up after the loader
 - Hero starts 185px from the top; zero-gravity toggle centred; works grid 1 column with room above the pill
 - Tap logo/name → toggles the speech bubble; tap elsewhere or wait 4s → closes
 - No blue tap flash; double-tap ripples; scrolling never ripples
 
 ## Header glass + nav readability (v2)
 - Header lens (v5): clear curved glass — content stays visible; strongest at the very top edge (pulled UP into streaks + spread OUTWARD, scale 112/120/128, falloff t⁴), slight RGB fringe, soft smear (1.3 × 3.2), light frost band behind the nav (58%) so passing text turns soft grey and the nav stays readable. Safari/Firefox: 6px blur
-- The visible nav lives in its own fixed layer (`.nav-blend`, z 101) with `mix-blend-mode: difference`, positioned exactly over an invisible copy in the header (`.header__nav-slot`) → always readable: dark on the page, light over dark text, inverted over heat colours
+- Desktop: the visible nav lives in its own fixed layer (`.nav-blend`, z 101) with `mix-blend-mode: difference`, positioned exactly over an invisible copy in the header (`.header__nav-slot`) → always readable: dark on the page, light over dark text, inverted over heat colours
 - Ripples: mouse click ripples; on touch screens only a double-tap ripples (scrolling never does); canvas sized in exact px so ripples stay round on phones
 - `touch-action: manipulation` (no double-tap zoom) and `overflow-x: clip` (no sideways scroll)
+- Nav weight: medium (500) everywhere, matching the layout reference (`Nav.css`)
+- Hero type from Figma (frame width 1892): title Geist SemiBold 99.37 / 121% / 0 → `clamp(40px, 5.252vw, 112px) / 1.21`; subtitle 27.42 / 135% → `clamp(15px, 1.449vw, 31px) / 1.35`. Formula for any Figma size: size ÷ 1892 × 100 = vw
