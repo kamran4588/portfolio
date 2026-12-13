@@ -42,7 +42,7 @@
 ## Home screen (`src/pages/Home`)
 - **Header** (`components/Header`): logo + name (left), nav (centre), Resume + Sound (right)
   - Whole header is a curved glass lens: content passing under it is pulled up and bent (SVG displacement via `backdrop-filter`)
-  - Name hides under 1100px; under 768px the nav becomes a floating glass bar at the bottom
+  - Name hides under 1100px; under 768px the nav moves to a second header row (same plain style + dotted underline as desktop)
 - **Nav** (`components/Nav`): plain uppercase text like the prototype — selected = ink, others = dull grey (`--ink-muted`)
   - Dotted underline under the selected link; on click it stretches: leading edge goes first, trailing edge follows (.38s, `--ease-snap`, .14s lag)
   - Clicking smooth-scrolls to the matching section id (`#works`, `#about`, `#playground`) once those sections exist
@@ -79,7 +79,8 @@
 - **Thermal portrait** (`components/PixelPortrait`): where the heat touches the person, their own pixels become a pixelated thermal image in the heat palette (brightness + heat), stretched slightly along the movement past the outline; the image never moves
   - Tweak `CONFIG` (push = stretch amount, brightness, bandHeight)
 - **Title weight hover**: 400 (far) → 900 (under cursor), rests at 600
-- All cursor effects are off on touch screens and for reduced motion
+- Phones: heat trail, thermal photo and name weight all follow the thumb (touch events, passive — scrolling still works); fade when the thumb lifts
+- All cursor effects are off for reduced motion
 
 ## Brand tooltip (`components/BrandTooltip`)
 - Hover (or keyboard focus) on the logo / name → dark pixel speech bubble below the logo
@@ -89,3 +90,9 @@
   - Stays open while the cursor moves between the name and the bubble (bubble is inside the link; 220ms grace + invisible bridge)
   - Hover area around the logo + name is enlarged by ~14–18px (`.header__brand::after`)
   - Tweak `CONFIG` in `BrandTooltip.jsx` (block, glitchMs, density); position in `BrandTooltip.css`
+
+## Phones (≤767px)
+- Header row 1: logo | Resume + Sound. Row 2: nav, centred, same style as desktop
+- Zero-gravity toggle bottom-right; name + bio above it; photo fades into the page behind the text
+- Tap logo/name → toggles the speech bubble (link not followed); tap elsewhere or wait 4s → closes
+- No blue tap flash (`-webkit-tap-highlight-color: transparent`)

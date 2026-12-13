@@ -74,9 +74,16 @@
   .header__name { display: none; }
 }
 @media (max-width: 767px) {
-  .header { grid-template-columns: 1fr auto; }
+  .header {
+    grid-template-columns: 1fr auto;
+    row-gap: 10px;
+    padding-bottom: 10px;
+  }
   .header__logo { height: 24px; }
-  /* nav moves to the bottom glass bar */
-  .header .header__nav.reveal { transform: translate(-50%, 16px); }
-  .home.is-ready .header .header__nav.reveal { transform: translateX(-50%); }
+  /* nav sits in its own row under the logo — same style as desktop */
+  .header__nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: center;
+  }
 }

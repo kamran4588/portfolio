@@ -28,7 +28,6 @@ export default function PixelPortrait({ src, alt, className = "", ...rest }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
-    if (window.matchMedia("(pointer: coarse)").matches) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const wrap = wrapRef.current, img = imgRef.current, canvas = canvasRef.current;
@@ -141,6 +140,7 @@ export default function PixelPortrait({ src, alt, className = "", ...rest }) {
 
     /* ---------- stretch input ---------- */
     const onMove = (e) => {
+      if (e.pointerType === "touch") return;               // touches handled by onTouch
       if (!ready) setup();
       if (!ready) return;
       const r = canvas.getBoundingClientRect();
@@ -171,12 +171,16 @@ export default function PixelPortrait({ src, alt, className = "", ...rest }) {
       schedule();
     };
     const onLeave = () => { last = null; };
+    // phones: dragging a thumb over the photo stretches it too
+    const onTouch = (e) => { const t = e.touches[0]; if (t) onMove({ clientX: t.clientX, clientY: t.clientY }); };
 
     if (img.complete) setup(); else img.addEventListener("load", setup, { once: true });
     const ro = new ResizeObserver(() => { ready = false; setup(); });
     ro.observe(img);
     wrap.addEventListener("pointermove", onMove);
     wrap.addEventListener("pointerleave", onLeave);
+    wrap.addEventListener("touchmove", onTouch, { passive: true });
+    wrap.addEventListener("touchend", onLeave, { passive: true });
     const offHeat = onHeatFrame(schedule);   // redraw whenever the heat updates
     return () => {
       cancelAnimationFrame(scheduled);
@@ -184,6 +188,8 @@ export default function PixelPortrait({ src, alt, className = "", ...rest }) {
       offHeat();
       wrap.removeEventListener("pointermove", onMove);
       wrap.removeEventListener("pointerleave", onLeave);
+      wrap.removeEventListener("touchmove", onTouch);
+      wrap.removeEventListener("touchend", onLeave);
       wrap.classList.remove("is-distorting");
     };
   }, [src]);

@@ -24,14 +24,16 @@ export default function Header() {
   const openTip = () => { clearTimeout(tipTimer.current); setTipOpen(true); };
   const closeTip = () => { clearTimeout(tipTimer.current); tipTimer.current = setTimeout(() => setTipOpen(false), 220); };
   useEffect(() => () => clearTimeout(tipTimer.current), []);
-  const [isMobile, setIsMobile] = useState(() => window.matchMedia("(max-width: 767px)").matches);
-
+  // phones: tap the logo/name to toggle the bubble; tap elsewhere or wait 4s to close
+  const brandRef = useRef(null);
+  const lastPointer = useRef("mouse");
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 767px)");
-    const on = () => setIsMobile(mq.matches);
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
+    if (!tipOpen || lastPointer.current === "mouse") return;
+    const outside = (e) => { if (!brandRef.current?.contains(e.target)) setTipOpen(false); };
+    const auto = setTimeout(() => setTipOpen(false), 4000);
+    document.addEventListener("pointerdown", outside);
+    return () => { document.removeEventListener("pointerdown", outside); clearTimeout(auto); };
+  }, [tipOpen]);
 
   // rebuild the lens map whenever the header size changes
   useEffect(() => {
@@ -69,10 +71,20 @@ export default function Header() {
         data-float="0.7"
         aria-label={`${SITE.brandName}, home`}
         aria-describedby="brand-tip"
-        onPointerEnter={openTip}
-        onPointerLeave={closeTip}
+        ref={brandRef}
+        onPointerDown={(e) => { lastPointer.current = e.pointerType; }}
+        onPointerEnter={(e) => { if (e.pointerType === "mouse") openTip(); }}
+        onPointerLeave={(e) => { if (e.pointerType === "mouse") closeTip(); }}
+        onClick={(e) => {
+          // touch / pen: a tap toggles the bubble instead of following the link
+          if (lastPointer.current !== "mouse") {
+            e.preventDefault();
+            clearTimeout(tipTimer.current);
+            setTipOpen((o) => !o);
+          }
+        }}
         onFocus={(e) => e.currentTarget.matches(":focus-visible") && openTip()}
-        onBlur={closeTip}
+        onBlur={() => { if (lastPointer.current === "mouse") closeTip(); }}
       >
         <img className="header__logo" src={SITE.logo} alt="" />
         <span className="header__name">{SITE.brandName}</span>
@@ -81,7 +93,7 @@ export default function Header() {
       </a>
 
       <Nav
-        className={`header__nav reveal ${isMobile ? "is-mobile-bar" : ""}`}
+        className="header__nav reveal"
         style={{ "--d": 1 }}
         data-float="0.5"
         items={SITE.nav}

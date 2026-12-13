@@ -60,7 +60,6 @@ export default function HeatTrail() {
   const canvasRef = useRef(null);
 
   useEffect(() => {
-    if (window.matchMedia("(pointer: coarse)").matches) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const canvas = canvasRef.current;
@@ -208,17 +207,35 @@ export default function HeatTrail() {
       raf = requestAnimationFrame(frame);
     };
 
-    const onMove = (e) => { target.x = e.clientX; target.y = e.clientY; target.inside = true; start(); };
+    const onMove = (e) => {
+      if (e.pointerType === "touch") return;               // touches are handled below
+      target.x = e.clientX; target.y = e.clientY; target.inside = true; start();
+    };
     const onLeave = () => { target.inside = false; };
+    // phones: the trail follows your thumb and fades when you lift it
+    const onTouch = (e) => {
+      const t = e.touches[0];
+      if (!t) return;
+      target.x = t.clientX; target.y = t.clientY; target.inside = true; start();
+    };
+    const onTouchEnd = (e) => { if (!e.touches.length) target.inside = false; };
     const onResize = () => { setup(); start(); };
 
     window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("touchstart", onTouch, { passive: true });
+    window.addEventListener("touchmove", onTouch, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", onTouchEnd, { passive: true });
     document.documentElement.addEventListener("pointerleave", onLeave);
     window.addEventListener("blur", onLeave);
     window.addEventListener("resize", onResize);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("touchstart", onTouch);
+      window.removeEventListener("touchmove", onTouch);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("touchcancel", onTouchEnd);
       document.documentElement.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("blur", onLeave);
       window.removeEventListener("resize", onResize);

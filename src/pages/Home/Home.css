@@ -116,7 +116,7 @@
 }
 
 @media (max-width: 767px) {
-  .hero__portrait { height: 66svh; bottom: 70px; }
+  .hero__portrait { height: 64svh; bottom: 48px; }
   .hero__stage::after {
     content: "";
     position: absolute;
@@ -130,8 +130,9 @@
     left: var(--pad);
     right: var(--pad);
     max-width: none;
-    bottom: calc(84px + env(safe-area-inset-bottom));
+    bottom: calc(72px + env(safe-area-inset-bottom));
   }
   .hero__name { font-size: clamp(28px, 8.4vw, 38px); }
-  .hero__gravity { top: 72px; bottom: auto; }
+  /* zero-gravity toggle takes the old nav-bar spot at the bottom */
+  .hero__gravity { right: var(--pad); bottom: calc(22px + env(safe-area-inset-bottom)); top: auto; }
 }

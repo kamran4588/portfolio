@@ -21,15 +21,19 @@ export default function useWeightHover(ref, charSelector = ".hero__char") {
   useEffect(() => {
     const root = ref.current;
     if (!root) return;
-    if (window.matchMedia("(pointer: coarse)").matches) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     // letters are looked up fresh each frame, so re-renders / hot reload never break it
     const getChars = () => [...root.querySelectorAll(charSelector)];
     let weights = [], targets = [];
-    let pointerX = 0, active = false, raf = 0;
+    let pointerX = 0, pointerY = 0, active = false, raf = 0;
 
     const onMove = (e) => {
+      if (e.pointerType === "touch") return;               // touches handled by onTouch
+      track(e.clientX, e.clientY);
+    };
+    const track = (x, y) => {
+      const e = { clientX: x, clientY: y };
       const r = root.getBoundingClientRect();
       const inside =
         e.clientX > r.left - CONFIG.zone && e.clientX < r.right + CONFIG.zone &&
@@ -37,6 +41,7 @@ export default function useWeightHover(ref, charSelector = ".hero__char") {
       if (inside !== active || inside) {
         active = inside;
         pointerX = e.clientX;
+        pointerY = e.clientY;
         if (!raf) raf = requestAnimationFrame(tick);
       }
     };
@@ -54,8 +59,10 @@ export default function useWeightHover(ref, charSelector = ".hero__char") {
       chars.forEach((el, i) => {
         if (active) {
           const r = el.getBoundingClientRect();
-          const d = (r.left + r.width / 2 - pointerX) / spread;
-          const pull = Math.exp(-d * d);           // 1 under the cursor → 0 far away
+          // 2-D distance, so it also works when the name wraps onto two lines (phones)
+          const dx = (r.left + r.width / 2 - pointerX) / spread;
+          const dy = (r.top + r.height / 2 - pointerY) / spread;
+          const pull = Math.exp(-(dx * dx + dy * dy));   // 1 under the cursor → 0 far away
           targets[i] = CONFIG.far + (CONFIG.near - CONFIG.far) * pull;
         } else {
           targets[i] = CONFIG.rest;
@@ -75,11 +82,22 @@ export default function useWeightHover(ref, charSelector = ".hero__char") {
     };
 
     const onLeaveWindow = () => { active = false; if (!raf) raf = requestAnimationFrame(tick); };
+    // phones: slide a thumb across the name
+    const onTouch = (e) => { const t = e.touches[0]; if (t) track(t.clientX, t.clientY); };
+    const onTouchEnd = (e) => { if (!e.touches.length) onLeaveWindow(); };
 
     window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("touchstart", onTouch, { passive: true });
+    window.addEventListener("touchmove", onTouch, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", onTouchEnd, { passive: true });
     document.addEventListener("pointerleave", onLeaveWindow);
     return () => {
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("touchstart", onTouch);
+      window.removeEventListener("touchmove", onTouch);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("touchcancel", onTouchEnd);
       document.removeEventListener("pointerleave", onLeaveWindow);
       cancelAnimationFrame(raf);
       getChars().forEach((el) => (el.style.fontWeight = ""));

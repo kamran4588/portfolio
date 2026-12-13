@@ -3,7 +3,7 @@ import Loader from "./components/Loader/Loader";
 import Home from "./pages/Home/Home";
 
 // shows in the browser console (F12) so you can confirm the latest files are running
-const BUILD = "2026-12-13 · heat-cursor v6 (calm glitch + thermal) · brand-tooltip v3 · weight-hover v3";
+const BUILD = "2026-12-13 · heat-cursor v6 (calm glitch + thermal) · brand-tooltip v4 · mobile v1 · weight-hover v3";
 console.info(`%c[portfolio] ${BUILD}`, "color:#3B5BD9;font-weight:600");
 
 export default function App() {
