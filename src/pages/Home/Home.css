@@ -9,7 +9,7 @@ main {
 /* ---------- hero ---------- */
 .hero {
   position: relative;
-  padding: clamp(100px, 11.5vh, 160px) var(--pad) 0;
+  padding: clamp(138px, 16.55vh, 232px) var(--pad) 0;   /* space above the heading */
 }
 .hero__stage {
   display: flex;
@@ -44,9 +44,9 @@ main {
 .hero__char { font-weight: inherit; }   /* stays inline so resting kerning is unchanged */
 
 .hero__intro {
-  max-width: 31em;
-  margin-top: clamp(12px, 1.8vh, 22px);
-  font: var(--fw-regular) clamp(15px, 1.6vw, 21px) / 1.38 var(--font-body);
+  max-width: 31.5em;
+  margin-top: clamp(12px, 1.6vh, 20px);
+  font: var(--fw-regular) clamp(15px, 1.6vw, 21px) / 1.3 var(--font-body);
   color: #3E3E3E;
   opacity: 0;
   transform: translateY(10px);
@@ -63,7 +63,7 @@ main {
 .hero__controls {
   display: flex;
   justify-content: flex-end;
-  margin-top: clamp(48px, 9vh, 96px);
+  margin-top: clamp(52px, 9vh, 103px);
   opacity: 0;
   transition: opacity .8s ease .95s;
 }

@@ -32,19 +32,19 @@
   margin-top: 16px;
 }
 .work-card__title {
-  font: var(--fw-medium) clamp(20px, 1.9vw, 26px) / 1.15 var(--font-display);
+  font: var(--fw-medium) clamp(20px, 2.1vw, 32px) / 1.15 var(--font-display);
   letter-spacing: -.01em;
 }
 .work-card__domain {
   flex: none;
-  font: var(--fw-medium) 12px / 1.2 var(--font-label);
+  font: var(--fw-medium) clamp(12px, .95vw, 14px) / 1.2 var(--font-label);
   color: var(--ink);
-  transform: translateY(-.35em);      /* sits slightly above the title baseline, like the design */
+  transform: translateY(-1.05em);     /* sits above the title baseline, like the design */
 }
 .work-card__desc {
   margin-top: 14px;
   max-width: 34em;
-  font: var(--fw-medium) 12.5px / 1.4 var(--font-body);
+  font: var(--fw-medium) clamp(12.5px, .95vw, 14px) / 1.4 var(--font-body);
   color: var(--ink);
 }
 
