@@ -3,7 +3,7 @@ import Nav from "../Nav/Nav";
 import BrandTooltip from "../BrandTooltip/BrandTooltip";
 import ResumeButton from "../ResumeButton/ResumeButton";
 import SoundToggle from "../SoundToggle/SoundToggle";
-import { makeHeaderMap, supportsRefraction } from "../GlassNav/liquidGlass";
+import { makeHeaderMap, makePillMap, supportsRefraction } from "../GlassNav/liquidGlass";
 import { SITE } from "../../content/site";
 import "./Header.css";
 
@@ -22,12 +22,36 @@ export default function Header() {
   const navSlotRef = useRef(null);
   const navLayerRef = useRef(null);
 
+  const pillFilterRef = useRef(null);
+  const pillImageRef = useRef(null);
+  const pillId = "pill" + useId().replace(/[^a-zA-Z0-9]/g, "");
+  const pillSize = useRef("");
+
   // keep the visible nav layer exactly on top of its (invisible) slot in the header
   useEffect(() => {
+    const mobile = window.matchMedia("(max-width: 767px)");
     const place = () => {
       const slot = navSlotRef.current, layer = navLayerRef.current;
       if (!slot || !layer) return;
-      const r = slot.getBoundingClientRect();
+      // line up with the nav copy INSIDE the slot (the slot itself is the padded pill on phones)
+      const r = (slot.querySelector(".nav") || slot).getBoundingClientRect();
+      // phones: liquid-glass refraction inside the bottom pill (Chromium only)
+      if (mobile.matches && supportsRefraction) {
+        const w = Math.round(slot.offsetWidth), h = Math.round(slot.offsetHeight);
+        if (w && h && pillSize.current !== w + "x" + h) {
+          pillSize.current = w + "x" + h;
+          pillImageRef.current.setAttribute("href", makePillMap(w, h, { bezel: 0.8, strength: 1, magnify: 0.2 }));
+          for (const el of [pillFilterRef.current, pillImageRef.current]) { el.setAttribute("width", w); el.setAttribute("height", h); }
+        }
+        const f = `url(#${pillId}) blur(3px) saturate(1.3)`;
+        slot.style.backdropFilter = f;
+        slot.style.webkitBackdropFilter = f;
+        slot.classList.add("is-refractive");
+      } else {
+        slot.style.backdropFilter = "";
+        slot.style.webkitBackdropFilter = "";
+        slot.classList.remove("is-refractive");
+      }
       layer.style.left = r.left + "px";
       layer.style.top = r.top + "px";
       layer.style.width = r.width + "px";
@@ -39,8 +63,24 @@ export default function Header() {
     ro.observe(navSlotRef.current);
     ro.observe(headerRef.current);
     window.addEventListener("resize", place);
+    mobile.addEventListener("change", place);
     document.fonts?.ready.then(place);
-    return () => { ro.disconnect(); window.removeEventListener("resize", place); };
+    // the pill slides up after the loader — keep the nav glued to it while it moves
+    let follow = 0;
+    const track = () => { place(); follow = requestAnimationFrame(track); };
+    const onRun = () => { cancelAnimationFrame(follow); track(); };
+    const onEnd = () => { cancelAnimationFrame(follow); place(); };
+    const slotEl = navSlotRef.current;
+    slotEl.addEventListener("transitionrun", onRun);
+    slotEl.addEventListener("transitionend", onEnd);
+    slotEl.addEventListener("transitioncancel", onEnd);
+    return () => {
+      ro.disconnect(); cancelAnimationFrame(follow);
+      window.removeEventListener("resize", place); mobile.removeEventListener("change", place);
+      slotEl.removeEventListener("transitionrun", onRun);
+      slotEl.removeEventListener("transitionend", onEnd);
+      slotEl.removeEventListener("transitioncancel", onEnd);
+    };
   }, []);
 
   // scroll spy: a section becomes active once its top reaches the upper third of the screen
@@ -147,20 +187,35 @@ export default function Header() {
         <SoundToggle data-float="0.8" />
       </div>
 
+      {/* liquid glass for the phone nav pill */}
+      <svg className="header__defs" aria-hidden="true" width="0" height="0">
+        <filter id={pillId} ref={pillFilterRef} x="0" y="0" width="300" height="44"
+                filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
+          <feImage ref={pillImageRef} x="0" y="0" width="300" height="44" preserveAspectRatio="none" result="map" />
+          <feDisplacementMap in="SourceGraphic" in2="map" scale="44" xChannelSelector="R" yChannelSelector="G" result="dr" />
+          <feColorMatrix in="dr" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r" />
+          <feDisplacementMap in="SourceGraphic" in2="map" scale="50" xChannelSelector="R" yChannelSelector="G" result="dg" />
+          <feColorMatrix in="dg" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g" />
+          <feDisplacementMap in="SourceGraphic" in2="map" scale="56" xChannelSelector="R" yChannelSelector="G" result="db" />
+          <feColorMatrix in="db" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b" />
+          <feComposite in="r" in2="g" operator="arithmetic" k2="1" k3="1" result="rg" />
+          <feComposite in="rg" in2="b" operator="arithmetic" k2="1" k3="1" />
+        </filter>
+      </svg>
       <svg className="header__defs" aria-hidden="true" width="0" height="0">
         <filter id={lensId} ref={filterRef} x="0" y="0" width="1440" height="90"
                 filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
           <feImage ref={imageRef} x="0" y="0" width="1440" height="90" preserveAspectRatio="none" result="map" />
-          {/* glass: strong bend + slight colour fringe, barely any blur */}
-          <feDisplacementMap in="SourceGraphic" in2="map" scale="84" xChannelSelector="R" yChannelSelector="G" result="dr" />
+          {/* curved glass: up + outward stretch, slight colour fringe, light vertical smear (content stays visible) */}
+          <feDisplacementMap in="SourceGraphic" in2="map" scale="112" xChannelSelector="R" yChannelSelector="G" result="dr" />
           <feColorMatrix in="dr" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r" />
-          <feDisplacementMap in="SourceGraphic" in2="map" scale="92" xChannelSelector="R" yChannelSelector="G" result="dg" />
+          <feDisplacementMap in="SourceGraphic" in2="map" scale="120" xChannelSelector="R" yChannelSelector="G" result="dg" />
           <feColorMatrix in="dg" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g" />
-          <feDisplacementMap in="SourceGraphic" in2="map" scale="100" xChannelSelector="R" yChannelSelector="G" result="db" />
+          <feDisplacementMap in="SourceGraphic" in2="map" scale="128" xChannelSelector="R" yChannelSelector="G" result="db" />
           <feColorMatrix in="db" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b" />
           <feComposite in="r" in2="g" operator="arithmetic" k2="1" k3="1" result="rg" />
           <feComposite in="rg" in2="b" operator="arithmetic" k2="1" k3="1" result="rgb" />
-          <feGaussianBlur in="rgb" stdDeviation="0.35" />
+          <feGaussianBlur in="rgb" stdDeviation="1.3 3.2" />
         </filter>
       </svg>
     </header>

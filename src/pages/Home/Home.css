@@ -101,7 +101,8 @@ main {
   .works__grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 767px) {
-  .hero { padding-top: 150px; }          /* header has two rows on phones */
+  .hero { padding-top: 185px; }
+  .works { padding-bottom: 120px; }      /* room above the bottom nav pill */
   .hero__heading { font-size: clamp(36px, 10.5vw, 52px); }
   .hero__controls { justify-content: center; }
   .works__grid { grid-template-columns: 1fr; gap: 36px; }

@@ -74,6 +74,7 @@
 
 ## Cursor effects
 - **Heat trail** (`components/HeatTrail`): pixel heat-map cursor on half-squares of the background grid
+  - Drawn ABOVE the page (z 2) with `mix-blend-mode: multiply`: shows over images/covers (so it never vanishes behind cards while scrolling on phones), dark text stays crisp on top
   - Cursor still → small round blob with rings (lime core → yellow → red → blue → navy mesh) with a very subtle glitch: slight ring shimmer, an occasional single stray pixel. Moving = clean trail, no glitch
   - Moving → short tail that fades in ~0.3s; slightly bigger blob when fast
   - Stops exactly at the bottom edge of the header (`data-no-heat`, margin 0)
@@ -100,13 +101,14 @@
   - Tweak `CONFIG` in `BrandTooltip.jsx` (block, glitchMs, density); position in `BrandTooltip.css`
 
 ## Phones (≤767px)
-- Header row 1: logo | Resume + Sound. Row 2: nav, centred, same style as desktop
-- Zero-gravity toggle bottom-right; name + bio above it; photo fades into the page behind the text
-- Tap logo/name → toggles the speech bubble (link not followed); tap elsewhere or wait 4s → closes
-- No blue tap flash (`-webkit-tap-highlight-color: transparent`)
+- Header: one row — logo | Resume + Sound
+- Nav: floating glass pill at the bottom (`.header__nav-slot` becomes the pill): in Chromium liquid glass with a light frost matching the top header (50% tint, 3px blur, strong rim bend + colour fringe via `makePillMap`, scales 44/50/56); Safari/Firefox frost (55% + 8px); glare + soft shadow; the visible nav (`.nav-blend`, difference blend) sits exactly over the copy inside it; slides up after the loader
+- Hero starts 185px from the top; zero-gravity toggle centred; works grid 1 column with room above the pill
+- Tap logo/name → toggles the speech bubble; tap elsewhere or wait 4s → closes
+- No blue tap flash; double-tap ripples; scrolling never ripples
 
 ## Header glass + nav readability (v2)
-- Header lens: strong curved-glass bend that stretches content sideways into streaks, slight RGB colour fringe, almost no blur (0.35), soft glare at the top edge
+- Header lens (v5): clear curved glass — content stays visible; strongest at the very top edge (pulled UP into streaks + spread OUTWARD, scale 112/120/128, falloff t⁴), slight RGB fringe, soft smear (1.3 × 3.2), light frost band behind the nav (58%) so passing text turns soft grey and the nav stays readable. Safari/Firefox: 6px blur
 - The visible nav lives in its own fixed layer (`.nav-blend`, z 101) with `mix-blend-mode: difference`, positioned exactly over an invisible copy in the header (`.header__nav-slot`) → always readable: dark on the page, light over dark text, inverted over heat colours
 - Ripples: mouse click ripples; on touch screens only a double-tap ripples (scrolling never does); canvas sized in exact px so ripples stay round on phones
 - `touch-action: manipulation` (no double-tap zoom) and `overflow-x: clip` (no sideways scroll)

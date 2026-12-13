@@ -333,7 +333,9 @@ export default function HeatTrail() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      style={{ position: "fixed", left: 0, top: 0, pointerEvents: "none", zIndex: 0 }}
+      /* on top of the page (z 2) but "multiply" blended: heat shows over covers and
+         the background, while dark text stays crisp on top of the colours */
+      style={{ position: "fixed", left: 0, top: 0, pointerEvents: "none", zIndex: 2, mixBlendMode: "multiply" }}
     />
   );
 }

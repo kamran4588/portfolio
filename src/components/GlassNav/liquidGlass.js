@@ -62,9 +62,10 @@ export function makePillMap(w = 240, h = 80, { bezel = 0.42, strength = 0.9, mag
 export function makeHeaderMap(w, h) {
   return toDataURL(w, h, (px, py) => {
     const t = 1 - py / h;              // 1 at top edge → 0 at bottom
-    const e = t * t * t;
+    const e = t * t * t * t;               // concentrated at the top edge (strongest stretch there)
     const u = (px - w / 2) / (w / 2);  // -1 left … 1 right
-    // pulls content up from below and stretches it sideways into streaks, like curved glass
-    return [u * e * 0.85, e];
+    // curved glass: content is pulled UP from below (stretched into streaks toward
+    // the top edge) and spread OUTWARD — left side smears left, right side smears right
+    return [-u * e * 0.9, e];
   });
 }

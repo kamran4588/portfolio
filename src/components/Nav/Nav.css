@@ -35,8 +35,9 @@
   background-repeat: repeat-x;
 }
 
-/* phones: same look as desktop, just a little tighter */
+/* phones: compact, inside the bottom glass pill */
 @media (max-width: 767px) {
-  .nav__list { gap: 22px; }
-  .nav__link { padding: 8px 0; font-size: 11.5px; }
+  .nav__list { gap: 20px; }
+  .nav__link { padding: 8px 0; font-size: 10.5px; }
+  .nav__line { bottom: 4px; }
 }
