@@ -49,8 +49,9 @@ DESIGN SYSTEM (never break these)
 ALREADY BUILT
 - <Loader onComplete={fn} /> in src/components/Loader — pixel heat loader
   counting 0→100. App.jsx shows it first, then sets loading=false.
-- <Home ready={bool} /> in src/pages/Home — header (nav with stretching
-  dotted underline, resume,
+- <Home ready={bool} /> in src/pages/Home — centred hero heading + intro,
+  Selected Works grid (WorkCard), header (nav with stretching
+  dotted underline + scroll spy, resume,
   sound toggle with live waveform), hero portrait, name + bio, zero gravity.
   Entrance animations use the `.home.is-ready` class.
 - All content (text, links, file paths) lives in src/content/site.js.

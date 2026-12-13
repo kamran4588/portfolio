@@ -19,6 +19,27 @@ export default function Header() {
   const lensId = "lens" + useId().replace(/[^a-zA-Z0-9]/g, "");
   const [active, setActive] = useState("home");
   const [tipOpen, setTipOpen] = useState(false);
+
+  // scroll spy: a section becomes active once its top reaches the upper third of the screen
+  useEffect(() => {
+    const sections = SITE.nav.map((n) => document.getElementById(n.id)).filter(Boolean);
+    if (!sections.length) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const line = window.innerHeight * 0.35;
+      let current = sections[0].id;
+      for (const el of sections) if (el.getBoundingClientRect().top <= line) current = el.id;
+      // at the very bottom of the page, the last section wins
+      if (window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) current = sections[sections.length - 1].id;
+      setActive(current);
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); };
+  }, []);
   // small grace period so the bubble doesn't close while moving from the name onto it
   const tipTimer = useRef(0);
   const openTip = () => { clearTimeout(tipTimer.current); setTipOpen(true); };

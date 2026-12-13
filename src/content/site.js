@@ -18,18 +18,26 @@ export const SITE = {
 
   resumeUrl: "/resume.pdf",     // drop resume.pdf into /public — button shows "Coming soon" until then
 
-  // hero
-  heading: "Mohd Kamran Siddiqui",
+  // hero — each string is one line of the big heading
+  heroHeading: ["Designer who", "builds from insight"],
+
+  // intro — parts with `em: true` are shown bold (and float on their own in zero gravity)
+  intro: [
+    { text: "I’m Kamran, a " },
+    { text: "product designer", em: true },
+    { text: " uncovering friction through actionable research and frictionless products, from raw field notes to validated prototypes that drive real adoption." },
+  ],
+
+  // portrait — not on the home page any more; kept for the About page
   portrait: "/images/portrait.webp",
   portraitAlt: "Mohammad Kamran Siddiqui, arms crossed, wearing a pink cap and cream knit sweater",
 
-  // bio — parts with `em: true` are shown darker (and float on their own in zero gravity)
-  bio: [
-    { text: "I’m a " },
-    { text: "product designer", em: true },
-    { text: " and " },
-    { text: "serial overthinker", em: true },
-    { text: " chopping messy data into bite-sized chunks until the research clicks and the experience feels like butter." },
+  // selected works — add a cover image path (e.g. "/images/works/project-1.webp") when ready
+  worksTitle: "Selected Works",
+  works: [
+    { title: "Project Name", domain: "Domain", year: "YEAR", description: "Short description of the project goes here — the problem, your role and the outcome.", cover: null, href: "#" },
+    { title: "Project Name", domain: "Domain", year: "YEAR", description: "Short description of the project goes here — the problem, your role and the outcome.", cover: null, href: "#" },
+    { title: "Project Name", domain: "Domain", year: "YEAR", description: "Short description of the project goes here — the problem, your role and the outcome.", cover: null, href: "#" },
   ],
 
   // sound — put your MP3s in /public/audio with these names

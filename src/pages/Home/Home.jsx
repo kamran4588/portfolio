@@ -1,8 +1,8 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Header from "../../components/Header/Header";
 import GravityToggle from "../../components/GravityToggle/GravityToggle";
 import HeatTrail from "../../components/HeatTrail/HeatTrail";
-import PixelPortrait from "../../components/PixelPortrait/PixelPortrait";
+import WorkCard from "../../components/WorkCard/WorkCard";
 import useZeroGravity from "../../hooks/useZeroGravity";
 import useWeightHover from "../../hooks/useWeightHover";
 import { SITE } from "../../content/site";
@@ -11,51 +11,74 @@ import "./Home.css";
 export default function Home({ ready }) {
   const rootRef = useRef(null);
   const stageRef = useRef(null);
-  const nameRef = useRef(null);
+  const headingRef = useRef(null);
+  const worksRef = useRef(null);
   const [zeroG, setZeroG] = useState(false);
+  const [worksIn, setWorksIn] = useState(false);
   useZeroGravity(rootRef, stageRef, zeroG);
-  useWeightHover(nameRef);   // letters get bolder near the cursor
+  useWeightHover(headingRef);   // letters get bolder near the cursor / thumb
 
-  const words = SITE.heading.split(" ");
+  // works section fades up the first time it scrolls into view
+  useEffect(() => {
+    if (!ready) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setWorksIn(true); io.disconnect(); } }, { threshold: 0.12 });
+    io.observe(worksRef.current);
+    return () => io.disconnect();
+  }, [ready]);
+
+  let wordIndex = 0;   // running index for the staggered word wipe
 
   return (
     <div className={`home ${ready ? "is-ready" : ""}`} ref={rootRef}>
       <HeatTrail />
       <Header />
 
-      <main id="home" className="hero">
-        {/* camera layer — gets the slow cinematic drift in zero gravity */}
-        <div className="hero__stage" ref={stageRef}>
-          <figure className="hero__portrait" data-float="1.4">
-            <PixelPortrait className="hero__img" src={SITE.portrait} alt={SITE.portraitAlt} />
-          </figure>
-
-          <div className="hero__intro">
-            <h1 className="hero__name" aria-label={SITE.heading} ref={nameRef}>
-              {words.map((w, i) => (
-                <span key={i} className="hero__word" data-float="0.9" style={{ "--i": i }} aria-hidden="true">
-                  <span className="hero__word-inner">
-                    {[...w].map((c, j) => (
-                      <span key={j} className="hero__char">{c}</span>
-                    ))}
-                  </span>
+      <main>
+        {/* ---------- hero ---------- */}
+        <section id="home" className="hero">
+          {/* camera layer — gets the slow cinematic drift in zero gravity */}
+          <div className="hero__stage" ref={stageRef}>
+            <h1 className="hero__heading" aria-label={SITE.heroHeading.join(" ")} ref={headingRef}>
+              {SITE.heroHeading.map((line, li) => (
+                <span key={li} className="hero__line" aria-hidden="true">
+                  {line.split(" ").map((w, wi) => (
+                    <span key={wi} className="hero__word" data-float="0.9" style={{ "--i": wordIndex++ }}>
+                      <span className="hero__word-inner">
+                        {[...w].map((c, j) => (
+                          <span key={j} className="hero__char">{c}</span>
+                        ))}
+                      </span>
+                    </span>
+                  ))}
                 </span>
               ))}
             </h1>
 
-            <p className="hero__bio" data-float="0.6">
-              {SITE.bio.map((part, i) =>
+            <p className="hero__intro" data-float="0.6">
+              {SITE.intro.map((part, i) =>
                 part.em ? (
-                  <em key={i} className="hero__em" data-float="0.28">{part.text}</em>
+                  <strong key={i} className="hero__em" data-float="0.28">{part.text}</strong>
                 ) : (
                   <span key={i}>{part.text}</span>
                 )
               )}
             </p>
           </div>
-        </div>
 
-        <GravityToggle className="hero__gravity" on={zeroG} onChange={setZeroG} />
+          <div className="hero__controls">
+            <GravityToggle className="hero__gravity" on={zeroG} onChange={setZeroG} />
+          </div>
+        </section>
+
+        {/* ---------- selected works ---------- */}
+        <section id="works" className={`works ${worksIn ? "is-in" : ""}`} ref={worksRef}>
+          <h2 className="works__title" data-float="0.6">{SITE.worksTitle}</h2>
+          <div className="works__grid">
+            {SITE.works.map((w, i) => (
+              <WorkCard key={i} index={i} {...w} data-float="0.45" />
+            ))}
+          </div>
+        </section>
       </main>
     </div>
   );

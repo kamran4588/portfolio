@@ -53,7 +53,10 @@
   - OFF → music fades out (resumes from the same spot next time), `sound-off.mp3` plays
   - Line becomes a bar waveform driven by the music (Web Audio analyser), bars lean toward the cursor
   - Label scrambles on toggle + hover
-- **Hero**: portrait centred at the bottom with idle float (7s) and a wide bottom fade (mask, from 68% down) so its cut edge blends into the page — also while floating in zero gravity (`--portrait-fade-start`), name bottom-left (words wipe in), bio with darker highlights
+- **Hero (v2, no photo)**: centred heading `SITE.heroHeading` (Geist 600, clamp(40px, 5.55vw, 96px), one line per array item, words wipe in, bold-wave hover) + centred intro `SITE.intro` (bold phrase = `em: true`); zero-gravity toggle right-aligned at the end of the hero (centred on phones)
+- **Selected Works** (`#works`): title + 3-column grid of `WorkCard` (2 cols ≤1024px, 1 col on phones); cover 6:5 grey placeholder until `cover` is set; name + "Domain, YEAR" + description; fades up when scrolled into view; cards float lightly in zero gravity
+- **Nav scroll spy**: a section becomes active when its top reaches the upper third of the screen
+- **Portrait**: removed from home (kept as `PixelPortrait` + `SITE.portrait` for the About page)
 - **Zero gravity** (`components/GravityToggle` + `hooks/useZeroGravity.js`):
   - Anything with `data-float="<strength>"` drifts on its own slow path (translate + rotate)
   - Camera layer (`.hero__stage`) gets a slow dolly/pan/roll — cinematic
