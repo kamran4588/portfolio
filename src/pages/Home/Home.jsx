@@ -3,6 +3,8 @@ import Header from "../../components/Header/Header";
 import GravityToggle from "../../components/GravityToggle/GravityToggle";
 import HeatTrail from "../../components/HeatTrail/HeatTrail";
 import HeroField from "../../components/HeroField/HeroField";
+import AfkGhost from "../../components/AfkGhost/AfkGhost";
+import NegativeMode from "../../components/NegativeMode/NegativeMode";
 import WorkCard from "../../components/WorkCard/WorkCard";
 import useZeroGravity from "../../hooks/useZeroGravity";
 import useWeightHover from "../../hooks/useWeightHover";
@@ -33,6 +35,8 @@ export default function Home({ ready }) {
     <div className={`home ${ready ? "is-ready" : ""}`} ref={rootRef}>
       <HeatTrail />
       <HeroField ready={ready} />
+      {ready && <AfkGhost />}
+      <NegativeMode active={zeroG} />
       <Header />
 
       <main>

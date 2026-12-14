@@ -43,3 +43,6 @@ button { font: inherit; color: inherit; }
     animation-iteration-count: 1 !important;
   }
 }
+
+/* no scrolling while the loader runs */
+html.is-loading, html.is-loading body { overflow: hidden; }

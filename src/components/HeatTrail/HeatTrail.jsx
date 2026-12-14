@@ -50,7 +50,7 @@ export const HEAT = {
 };
 
 /* shared state read by other components (e.g. PixelPortrait) */
-export const heatField = { cols: 0, rows: 0, cell: 5.5, heat: null, colors: [], alive: false, tick: 0, still: 0 };
+export const heatField = { cols: 0, rows: 0, cell: 5.5, heat: null, colors: [], alive: false, tick: 0, still: 0, afk: false };   // afk: the AFK ghost is out → trail rests
 
 /** per-cell flicker for the current glitch tick (−0.5…0.5) */
 export function heatJitter(k) {
@@ -139,7 +139,7 @@ export default function HeatTrail() {
       const rects = noHeatRects();
 
       // move the smoothed cursor and stamp heat along its path
-      if (target.inside && !inRects(target.x, target.y, rects)) {
+      if (target.inside && !F.afk && !inRects(target.x, target.y, rects)) {
         if (!pos.init) { pos.x = target.x; pos.y = target.y; pos.init = true; }
         const nx = pos.x + (target.x - pos.x) * HEAT.smoothing;
         const ny = pos.y + (target.y - pos.y) * HEAT.smoothing;

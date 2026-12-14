@@ -1,13 +1,34 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Loader from "./components/Loader/Loader";
 import Home from "./pages/Home/Home";
 
 // shows in the browser console (F12) so you can confirm the latest files are running
-const BUILD = "2026-12-13 · home layout v2 · nav-blend v1 · glass v5 · mobile v6 (nav css-anchored to pill, soft frost) · heat-layer v3 (behind content, steady on scroll) · nav medium (per layout ref) + invert on phone · hero type = figma 1892 · hero heat field v4 · header frost v7 · field ignition wave · ragged bottom · frost v8 · field balanced minimal v2 (sides only) · hero spacing per ref · bg #FFFFFF · works per design · desc wrap";
+const BUILD = "2026-12-13 · home layout v2 · nav-blend v1 · glass v5 · mobile v6 (nav css-anchored to pill, soft frost) · heat-layer v3 (behind content, steady on scroll) · nav medium (per layout ref) + invert on phone · hero type = figma 1892 · hero heat field v4 · header frost v7 · field ignition wave · ragged bottom · frost v8 · field balanced minimal v2 (sides only) · hero spacing per ref · bg #FFFFFF · works per design · desc wrap · afk ghost v3 (white page only) · negative zero-g v2 (tearing + pixel bursts) · loader scroll lock";
 console.info(`%c[portfolio] ${BUILD}`, "color:#3B5BD9;font-weight:600");
 
 export default function App() {
   const [loading, setLoading] = useState(true);
+
+  // while the 0 → 100 loader runs the page can't scroll; afterwards it starts at the top
+  useEffect(() => {
+    if (!loading) return;
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    window.scrollTo(0, 0);
+    const html = document.documentElement;
+    html.classList.add("is-loading");
+    const block = (e) => e.preventDefault();
+    const keys = (e) => { if ([" ", "PageDown", "PageUp", "ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) e.preventDefault(); };
+    window.addEventListener("wheel", block, { passive: false });
+    window.addEventListener("touchmove", block, { passive: false });
+    window.addEventListener("keydown", keys);
+    return () => {
+      html.classList.remove("is-loading");
+      window.removeEventListener("wheel", block);
+      window.removeEventListener("touchmove", block);
+      window.removeEventListener("keydown", keys);
+      window.scrollTo(0, 0);
+    };
+  }, [loading]);
 
   return (
     <>

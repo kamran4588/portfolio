@@ -1,0 +1,26 @@
+/* zero gravity → photographic negative of the whole site */
+html.is-negative {
+  filter: invert(1);
+  background: #FFFFFF;        /* so the page background inverts too (→ black) */
+}
+
+/* glitch layer (only shows while switching) */
+.negative {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  pointer-events: none;
+}
+.negative__defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+/* tearing bands: their backdrop-filter (slide sideways / invert / tint) is set per frame */
+.negative__slice {
+  position: absolute;
+  left: -40px;
+  right: -40px;
+}
+/* pixel bursts in the heat colours */
+.negative__pixels {
+  position: absolute;
+  left: 0;
+  top: 0;
+}

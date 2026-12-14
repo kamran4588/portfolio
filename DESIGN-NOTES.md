@@ -135,3 +135,21 @@
 - Spacing per reference (1892 wide): title cap-top 220, intro 463, zero gravity 640, Selected Works 758, covers 862 — all width-based (vw) so proportions hold on any screen. Background #FFFFFF (glass tints pure white too)
 - Selected Works per design (1892): page margin 40 (--pad 2.114vw) · title Medium 51.97 #1C1C1C ls 0 · cards gap 40, covers 577×480 · card title Medium 37.88 #1C1C1C, 36 below cover · domain Medium 17.88 #1C1C1C, top-right 6px above title · description Medium 17.96/23 #313131 — all within 1px of the reference
 - Card description wraps at 64% of the card (never runs under "Domain, YEAR"); phones 88%
+
+## AFK ghost (`components/AfkGhost`)
+- Mouse rests 4s → a pixel ghost (heat-map style: navy rim → blue → warm core) appears beside the cursor
+- A dotted yellow pellet trail brings in 3 heat chunks (yellow, red, lime); each bite heats its core + grows it (NOM 1/3 → 3/3)
+- Then NAP TIME: eyes closed, core gently pulses, blue pixel z's drift up
+- Any move / click / scroll / key → it dissolves and the cursor heat trail returns (`heatField.afk` pauses the trail while it's out)
+- Food comes from the side with more room (flips near the right edge); desktop mouse only; off with reduced motion
+- Tweak in `AFK` (delay, sizes, speed, chunk spacing, dissolve times)
+- v2: ghost is solid blue (white eyes, navy pupils), cursor-circle size (7→9 pixels), appears exactly where the heat circle was (circle cleared instantly); chunks fly in from 3 random directions along their own dotted pellet paths, eyes follow them
+- v3: only appears when the cursor rests on the plain white page (not on cards, images, buttons, links, header, toggle); chunks start on the white page; drawn behind the page content so it never covers the cards
+
+## Zero gravity → negative mode (`components/NegativeMode`)
+- Turning zero gravity on: ~0.56s glitch (flicker + sideways-shifted inverted slices, some tinted), then the whole site inverts (`html.is-negative { filter: invert(1) }`) — black page, white text, inverted heat colours. Turning it off glitches back
+- Tweak in `NEG` (glitch length, fps, slice count); reduced motion = instant switch, no glitch
+
+## Loader scroll lock
+- While the 0 → 100 loader runs the page can't scroll (wheel, touch, keys blocked, `html.is-loading` overflow hidden); after it, the page starts at the top (scroll restoration off)
+- v2 glitch: horizontal tearing (bands slide sideways via feOffset backdrop filters — Chrome/Edge; invert-only elsewhere), page jitters sideways, heat-coloured pixel bursts + streaks snapped to the grid (like the Resume / logo glitch). Tweak in `NEG`
