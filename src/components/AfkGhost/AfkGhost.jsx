@@ -12,7 +12,7 @@ import { heatField } from "../HeatTrail/HeatTrail";
    Desktop (mouse) only. Tweak everything in AFK below.
    ========================================================= */
 export const AFK = {
-  delay: 4000,          // ms without moving before the ghost appears
+  delay: 1200,          // ms without moving before the ghost appears
   cell: 5.5,            // pixel size (same as the cursor heat trail)
   sizes: [7, 8, 9],     // ghost width in pixels (≈ the cursor heat circle): start → bite 1 → bite 2+
   chunkFrom: [70, 120], // px — how far away each chunk starts (random in this range)
