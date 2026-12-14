@@ -10,6 +10,9 @@ import { useEffect, useRef } from "react";
    • Cells sit on half-squares of the background grid
    • Nothing is drawn over the header (or any [data-no-heat]
      area) — not even a passing tail
+   • Phones: the heat is stuck to the PAGE, not the screen — while
+     you drag-scroll, the blob stays under your thumb and scrolls
+     away with the content (no streaks across the screen)
    • The heat field is shared, so other components (the
      portrait) can draw the same heat on top of themselves.
    ========================================================= */
@@ -19,7 +22,6 @@ export const HEAT = {
   speedForMax: 1800,   // px/s — speed that gives the biggest blob
   smoothing: 0.5,      // cursor smoothing (higher = tighter to the cursor)
   touchSmoothing: 0.62, // the same for a thumb
-  glideMs: 700,        // phones: after the thumb lifts mid-scroll, the trail keeps gliding with the page this long
   decay: 0.84,         // cooling per frame (lower = shorter, faster tail)
   noHeatMargin: 0,     // px kept clear around the header (0 = stops right at its bottom edge)
   // glitch, like the pixel button: rings shimmer, strays pop, cells chip
@@ -89,6 +91,13 @@ export default function HeatTrail() {
     const pos = { x: 0, y: 0, init: false, r: HEAT.restRadius };
     let sparks = [], chips = [], bg = "#fff", sparkColors = [];
     let ripples = [], rippleId = 0;
+    // phones: the grid scrolls with the page. Rows are shifted by whole cells; `frac` is the
+    // leftover sub-cell offset (grid y = viewport y + frac), so the motion stays smooth.
+    let baseY = window.scrollY, frac = 0, lastSY = window.scrollY;
+    // thumb: anchorY/anchorScroll = finger position + scroll when it was read. Once a swipe turns
+    // into a scroll the point is locked to that spot on the page (the page moves with the thumb),
+    // so the blob rides the content instead of jittering between touch and scroll updates.
+    let touching = false, anchorY = 0, anchorScroll = 0, scrollGesture = false;
     const hash01 = (n) => { n = (n ^ 61) ^ (n >>> 16); n = Math.imul(n, 9); n ^= n >>> 4; n = Math.imul(n, 0x27d4eb2d); n ^= n >>> 15; return (n >>> 0) / 4294967296; };
 
     const setup = () => {
@@ -107,7 +116,8 @@ export default function HeatTrail() {
       canvas.style.width = W + "px";
       canvas.style.height = H + "px";
       F.cols = Math.ceil(W / F.cell);
-      F.rows = Math.ceil(H / F.cell);
+      F.rows = Math.ceil(H / F.cell) + 2;
+      baseY = lastSY = window.scrollY; frac = 0;
       F.heat = new Float32Array(F.cols * F.rows);
     };
     setup();
@@ -121,6 +131,7 @@ export default function HeatTrail() {
 
     const deposit = (x, y, r) => {
       const { cell, cols, rows, heat } = F;
+      y += frac;
       const c0 = Math.max(0, Math.floor((x - r) / cell)), c1 = Math.min(cols - 1, Math.ceil((x + r) / cell));
       const r0 = Math.max(0, Math.floor((y - r) / cell)), r1 = Math.min(rows - 1, Math.ceil((y + r) / cell));
       for (let j = r0; j <= r1; j++) {
@@ -139,6 +150,23 @@ export default function HeatTrail() {
       const dt = Math.min(0.05, (t - lastT) / 1000 || 0.016);
       lastT = t;
       const rects = noHeatRects();
+
+      // phones: move the heat (and the smoothed thumb point) with the page
+      const sy = window.scrollY, dS = sy - lastSY;
+      lastSY = sy;
+      if (target.touch) {
+        const n = Math.trunc((sy - baseY) / F.cell);
+        if (n) {
+          const { heat, cols } = F, len = heat.length, off = Math.abs(n) * cols;
+          if (off >= len) heat.fill(0);
+          else if (n > 0) { heat.copyWithin(0, off); heat.fill(0, len - off); }   // page went up
+          else { heat.copyWithin(off, 0, len - off); heat.fill(0, 0, off); }     // page went down
+          baseY += n * F.cell;
+        }
+        frac = sy - baseY;
+        if (pos.init) pos.y -= dS;
+        if (touching) target.y = anchorY - (sy - anchorScroll);
+      } else { baseY = sy; frac = 0; }
 
       // move the smoothed cursor and stamp heat along its path.
       // It keeps tracking through "no heat" areas (header / phone nav pill) and only skips drawing
@@ -159,7 +187,8 @@ export default function HeatTrail() {
         }
         pos.x = nx; pos.y = ny; pos.r = r;
         // 0 while moving → 1 when resting (glitch only shows when still)
-        F.still += ((s < 0.03 ? 1 : 0) - F.still) * (s < 0.03 ? 0.06 : 0.5);
+        const rest = s < 0.03 && !dS;                                     // scrolling counts as moving
+        F.still += ((rest ? 1 : 0) - F.still) * (rest ? 0.06 : 0.5);
       } else {
         pos.init = false;
         F.still = 0;
@@ -174,12 +203,12 @@ export default function HeatTrail() {
           const G = HEAT.glitch, R = pos.r;
           if (Math.random() < G.sparkChance) {
             const a = Math.random() * Math.PI * 2, d = R * (0.85 + Math.random() * (G.spread - 0.85));
-            sparks.push([Math.floor((pos.x + Math.cos(a) * d) / F.cell), Math.floor((pos.y + Math.sin(a) * d) / F.cell),
+            sparks.push([Math.floor((pos.x + Math.cos(a) * d) / F.cell), Math.floor((pos.y + frac + Math.sin(a) * d) / F.cell),
                          sparkColors[(Math.random() * sparkColors.length) | 0]]);
           }
           if (Math.random() < G.chipChance) {
             const a = Math.random() * Math.PI * 2, d = R * (0.6 + Math.random() * 0.3);
-            chips.push([Math.floor((pos.x + Math.cos(a) * d) / F.cell), Math.floor((pos.y + Math.sin(a) * d) / F.cell)]);
+            chips.push([Math.floor((pos.x + Math.cos(a) * d) / F.cell), Math.floor((pos.y + frac + Math.sin(a) * d) / F.cell)]);
           }
         }
       }
@@ -188,13 +217,14 @@ export default function HeatTrail() {
       const { cell, cols, rows, heat } = F;
       for (const q of rects) {
         const c0 = Math.max(0, Math.floor(q.l / cell)), c1 = Math.min(cols - 1, Math.ceil(q.r / cell));
-        const r0 = Math.max(0, Math.floor(q.t / cell)), r1 = Math.min(rows - 1, Math.ceil(q.b / cell));
+        const r0 = Math.max(0, Math.floor((q.t + frac) / cell)), r1 = Math.min(rows - 1, Math.ceil((q.b + frac) / cell));
         for (let j = r0; j <= r1; j++) heat.fill(0, j * cols + c0, j * cols + c1 + 1);
       }
 
       // cool + draw
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, W, H);
+      g.translate(0, -frac);
       let alive = false;
       for (let k = 0; k < heat.length; k++) {
         let h = heat[k];
@@ -217,14 +247,15 @@ export default function HeatTrail() {
       }
       for (const [i, j, c] of sparks) {
         if (i < 0 || j < 0 || i >= cols || j >= rows) continue;
-        if (inRects((i + 0.5) * cell, (j + 0.5) * cell, rects)) continue;
+        if (inRects((i + 0.5) * cell, (j + 0.5) * cell - frac, rects)) continue;
         g.fillStyle = c; g.fillRect(i * cell, j * cell, cell + 0.3, cell + 0.3);
       }
       // click ripples
       if (ripples.length) {
         const RP = HEAT.ripple, maxR = Math.hypot(W, H) * RP.reach;
         ripples = ripples.filter((rp) => t - rp.t0 < RP.life);
-        for (const rp of ripples) {
+        for (const rp0 of ripples) {
+          const rp = { ...rp0, y: rp0.y + frac };
           const p = (t - rp.t0) / RP.life;
           const ease = 1 - Math.pow(1 - p, 1.5);                 // eases out as it spreads
           const R = maxR * ease, band = RP.bandStart + (RP.bandEnd - RP.bandStart) * p;
@@ -239,7 +270,7 @@ export default function HeatTrail() {
               if (u >= 1) continue;
               const v = (1 - u * u) * fade;                        // strongest in the middle of the band
               if (hash01(j * cols + i + rp.id * 7919) > v * RP.grain) continue;   // grainy edges
-              if (inRects(cx, cy, rects)) continue;
+              if (inRects(cx, cy - frac, rects)) continue;
               const band2 = heatColor(0.12 + RP.heat * v);
               if (!band2) continue;
               g.fillStyle = band2[1];
@@ -268,29 +299,27 @@ export default function HeatTrail() {
       if (e.pointerType === "touch") return;               // touches are handled below
       target.x = e.clientX; target.y = e.clientY; target.inside = true; target.touch = false; start();
     };
-    const onLeave = () => { target.inside = false; };
-    // phones: the trail follows your thumb. While you drag-scroll, it also moves with every scroll
-    // step (touch events come in bursts then), and after you lift it glides with the page briefly.
-    // anchor = the last real finger position + the scroll at that moment; between finger updates
-    // (and while gliding) the point moves exactly with the page: y = anchorY − (scroll − anchorScroll)
-    let touching = false, glideUntil = 0, anchorY = 0, anchorScroll = 0;
+    // (a thumb swipe that becomes a scroll fires pointercancel/pointerleave — that must NOT stop the trail)
+    const onLeave = (e) => { if (e?.pointerType === "touch" || touching) return; target.inside = false; };
+    // phones: the trail follows your thumb. Between finger updates (they come in bursts while
+    // scrolling) the point moves with the page: y = anchorY − (scroll − anchorScroll).
+    // After the thumb lifts, the heat simply scrolls away with the page and cools.
     const onScroll = () => {
       if (!target.touch) return;
-      if (touching || performance.now() < glideUntil) {
-        target.y = anchorY - (window.scrollY - anchorScroll); target.inside = true; start();
-      }
+      if (touching) scrollGesture = true;
+      start();
     };
     const onTouch = (e) => {
       const t = e.touches[0];
       if (!t) return;
+      if (e.type === "touchstart") scrollGesture = false;
+      if (scrollGesture) { target.x = t.clientX; return; }         // scrolling: stay on that spot of the page
       touching = true; anchorY = t.clientY; anchorScroll = window.scrollY;
       target.x = t.clientX; target.y = t.clientY; target.inside = true; target.touch = true; start();
     };
     const onTouchEnd = (e) => {
       if (e.touches.length) return;
-      touching = false;
-      glideUntil = performance.now() + HEAT.glideMs;          // keep gliding with the momentum scroll …
-      setTimeout(() => { if (!touching && performance.now() >= glideUntil - 5) target.inside = false; }, HEAT.glideMs);   // … then fade
+      touching = false; target.inside = false;
     };
     // ripple: mouse click → ripple; on touch screens only a DOUBLE-TAP ripples
     // (so grabbing the page to scroll never triggers it)
