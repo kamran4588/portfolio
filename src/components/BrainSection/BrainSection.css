@@ -3,7 +3,7 @@
    ========================================================= */
 .brain {
   position: relative;
-  padding: clamp(72px, 9.57vw, 220px) var(--pad) clamp(64px, 6.1vw, 140px);
+  padding: clamp(48px, 3.7vw, 100px) var(--pad) clamp(64px, 6.1vw, 140px);
 }
 
 /* heading: Geist Medium 51.97, two lines, #1C1C1C (same as Selected Works) */
@@ -105,11 +105,11 @@
   .brain__bar { width: 200px; }
 }
 @media (max-width: 767px) {
-  .brain { padding-top: 96px; }
+  .brain { padding-top: 40px; }
   .brain__title { font-size: clamp(28px, 8vw, 40px); }
   .brain__intro { max-width: none; font-size: 15px; }
-  .brain__flow { height: 62vw; }
-  .brain__stages { grid-template-columns: 1fr; gap: 28px; }
+  .brain__flow { height: 74vw; }   /* a bit taller on phones so the flow isn't squashed */
+  .brain__stages { grid-template-columns: 1fr; gap: 48px; }   /* room for the progress bar */
   .brain__stage-title { font-size: 22px; }
   .brain__stage-text { margin-top: 8px; font-size: 13.5px; }
   .brain__stage:nth-child(n) .brain__stage-text { max-width: none; }

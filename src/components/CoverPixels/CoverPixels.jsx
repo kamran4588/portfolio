@@ -19,6 +19,7 @@ export const CP = {
   fps: 12,             // flicker rhythm
   growMs: 380,         // build-up on hover
   fadeMs: 320,         // dissolve on leave
+  touchHoldMs: 1100,   // phones: how long the pixels stay after the thumb lifts
   opacity: [0.35, 0.95],   // each block's opacity range
   tintShade: 0.45,     // how far blocks drift to lighter / darker versions of the image colour
 };
@@ -129,14 +130,27 @@ export default function CoverPixels({ src }) {
     img?.addEventListener("load", size);
     const ro = new ResizeObserver(size); ro.observe(cover);
     const card = cover.closest(".work-card") || cover;
-    cover.addEventListener("pointerenter", enter);     // hovering the image itself
-    cover.addEventListener("pointerleave", leave);
+    // mouse: hovering the image · phone: touching it (also when the touch starts a scroll)
+    const mEnter = (e) => { if (e.pointerType === "mouse" || e.pointerType === "pen") enter(); };
+    const mLeave = (e) => { if (e.pointerType === "mouse" || e.pointerType === "pen") leave(); };
+    let touchTimer = 0;
+    const tStart = () => { clearTimeout(touchTimer); enter(); };
+    const tEnd = () => { clearTimeout(touchTimer); touchTimer = setTimeout(leave, CP.touchHoldMs); };
+    cover.addEventListener("pointerenter", mEnter);
+    cover.addEventListener("pointerleave", mLeave);
+    cover.addEventListener("touchstart", tStart, { passive: true });
+    cover.addEventListener("touchend", tEnd, { passive: true });
+    cover.addEventListener("touchcancel", tEnd, { passive: true });
     card.addEventListener("focusin", enter);           // keyboard focus on the card
     card.addEventListener("focusout", leave);
     return () => {
       stop(); ro.disconnect(); img?.removeEventListener("load", size);
-      cover.removeEventListener("pointerenter", enter);
-      cover.removeEventListener("pointerleave", leave);
+      clearTimeout(touchTimer);
+      cover.removeEventListener("pointerenter", mEnter);
+      cover.removeEventListener("pointerleave", mLeave);
+      cover.removeEventListener("touchstart", tStart);
+      cover.removeEventListener("touchend", tEnd);
+      cover.removeEventListener("touchcancel", tEnd);
       card.removeEventListener("focusin", enter);
       card.removeEventListener("focusout", leave);
     };

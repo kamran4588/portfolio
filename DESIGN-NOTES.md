@@ -180,3 +180,9 @@
 - Tweak in `FLOW` (BrainFlow.jsx): counts, helix period / amplitude / twist, ring radius, dim level, which part each stage lights up
 - v2: flow travels left → right (01 → 04): helix twist reversed + a gentle ripple (`FLOW.ripple`) moving left → right through the cloud and band; cursor ring radius 9 → 12 pixels
 - v3: colours swapped — left cloud yellow with ~18% red (heat-3), right helix blue; flow ~2× faster (helix twist 0.75, `FLOW.speed` 1.9); cursor ring radius 16; the progress bar's black run follows the cursor across the hovered stage (square by square)
+- Phones: tap a stage to highlight it (tap elsewhere to clear), the bar follows the finger, the ring follows the finger over the flow (also while the page scrolls). Desktop ring keeps tracking the cursor while the page scrolls too
+- Heat trail (phones): keeps tracking the thumb through the header / nav pill (only skips drawing there) and follows the thumb tighter (`touchSmoothing` 0.8) → no jumps or gaps while scrolling
+- Brain section: data-no-afk on the whole section (no ghost there). Phones (flow < 600px wide): bigger (2.1% of width), fewer (42%) and stronger-coloured pixels, a wider + flatter helix (`FLOW.phone`), smaller cursor ring, flow 74vw tall
+- Cover pixels on phones: touching a cover (also when the touch starts a scroll) triggers them; they stay ~1.1s after the thumb lifts (`CP.touchHoldMs`)
+- AFK ghost in the brain section: allowed by the heading / paragraph, blocked over the pixel flow and the 4 stages (data-no-afk on those two only)
+- Gap Selected Works → How my brain works tightened: 331 → ~220px at 1892 (brain padding-top 3.7vw; phones 40px)

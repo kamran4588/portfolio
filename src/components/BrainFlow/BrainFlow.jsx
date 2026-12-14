@@ -20,6 +20,8 @@ export const FLOW = {
   dim: 0.16,                            // opacity of the parts that aren't highlighted
   stages: [[0, 0.34], [0.22, 0.56], [0.48, 0.78], [0.7, 1]],   // which part of the flow each stage lights up
   fps: 30,
+  // phones (flow narrower than 600px): bigger + fewer + stronger pixels, a flatter helix
+  phone: { pitch: 0.021, countScale: 0.42, helix: { period: 0.56, amp: 0.38, rungEvery: 0.06 }, ringRadius: 7, strong: true },
 };
 
 // seeded random (the same layout every visit)
@@ -48,57 +50,65 @@ export default function BrainFlow({ active = -1 }) {
     const blues = [BLUE, tint(BLUE, 0.3), tint(BLUE, 0.45), tint(BLUE, 0.68)];
     const yellows = [YEL, tint(YEL, 0.25), tint(YEL, 0.45), tint(YEL, 0.68)];
     const reds = [RED, tint(RED, 0.3), tint(RED, 0.5)];
-    // left (raw research): yellow with a bit of red · right (insight): blue
-    const warm = () => (r() < 0.18 ? pick(reds, [2, 1.5, 1]) : pick(yellows, [3, 2, 2, 1.5]));
-    const cool = () => pick(blues, [3.2, 1.3, 1.3, 2]);
 
     // ---------- build the pixels (positions in flow space: u 0→1 across, v −0.5→0.5 down) ----------
-    const r = rng(20261214), P = [];
-    const pick = (arr, wts) => { let x = r() * wts.reduce((a, b) => a + b), i = 0; while ((x -= wts[i]) > 0) i++; return arr[i]; };
-    const colorAt = (u) => {                         // blue → yellow along the flow
-      const y = clamp((u - 0.28) / 0.4);
-      return r() < y ? cool() : warm();
-    };
-    // 1) the noisy cloud (Collect)
-    for (let i = 0; i < FLOW.counts.cloud; i++) {
-      const u = r() * 0.32;
-      const spread = lerp(0.98, 0.18, Math.pow(u / 0.32, 1.7));        // stays tall across the left, then narrows
-      // evenly scattered, not bunched
-      P.push({ u, v: clamp((r() * 2 - 1) * spread * (0.55 + 0.45 * r()) * 0.5, -0.49, 0.49), c: r() < 0.06 ? cool() : warm(), wob: 1.6 });
-    }
-    // 2) the funnel (Break down)
-    for (let i = 0; i < FLOW.counts.funnel; i++) {
-      const u = 0.22 + r() * 0.28;
-      const spread = lerp(0.13, 0.03, clamp((u - 0.22) / 0.28));
-      P.push({ u, v: gauss(r) * spread, c: colorAt(u), wob: 0.9 });
-    }
-    // 3) the tight band (Connect)
-    for (let i = 0; i < FLOW.counts.band; i++) {
-      const u = 0.38 + r() * 0.24;
-      P.push({ u, v: gauss(r) * 0.02 + 0.03 * Math.sin(u * 22), c: colorAt(u + 0.08), wob: 0.4 });   // thin, slightly wavy
-    }
-    // 4) the double helix (Insight) — strands + rungs, positions computed every frame (it twists)
-    const H = FLOW.helix, helix = [];
-    for (let u = H.start - 0.06; u <= 1; u += FLOW.pitch * 0.92) {
-      for (const s of [1, -1]) {
-        helix.push({ u, s, f: s, c: r() < 0.1 ? warm() : pick(blues, [3, 2, 1.5, 1]), wob: 0 });
-        if (r() < 0.35) helix.push({ u, s, f: s * 0.86, c: pick(blues, [1, 2, 2, 1]), wob: 0, thick: true });
+    let H = FLOW.helix, all = [], phone = null, pitchK = FLOW.pitch, ringK = FLOW.ring.radius;
+    const build = (isPhone) => {
+      phone = isPhone;
+      const PH = FLOW.phone, k = isPhone ? PH.countScale : 1;
+      H = isPhone ? { ...FLOW.helix, ...PH.helix } : FLOW.helix;
+      pitchK = isPhone ? PH.pitch : FLOW.pitch;
+      ringK = isPhone ? PH.ringRadius : FLOW.ring.radius;
+      const strong = isPhone && PH.strong;
+      const r = rng(20261214), P = [];
+      const pick = (arr, wts) => { let x = r() * wts.reduce((a, b) => a + b), i = 0; while ((x -= wts[i]) > 0) i++; return arr[i]; };
+      // left (raw research): yellow with a bit of red · right (insight): blue — phones use the stronger shades
+      const warm = () => (r() < 0.18 ? pick(reds, strong ? [3, 1, 0.3] : [2, 1.5, 1]) : pick(yellows, strong ? [5, 2.5, 1, 0.3] : [3, 2, 2, 1.5]));
+      const cool = () => pick(blues, strong ? [5, 2.5, 1, 0.3] : [3.2, 1.3, 1.3, 2]);
+      const colorAt = (u) => (r() < clamp((u - 0.28) / 0.4) ? cool() : warm());
+      // 1) the noisy cloud (Collect)
+      for (let i = 0; i < FLOW.counts.cloud * k; i++) {
+        const u = r() * 0.32;
+        const spread = lerp(0.98, 0.18, Math.pow(u / 0.32, 1.7));        // stays tall across the left, then narrows
+        // evenly scattered, not bunched
+        P.push({ u, v: clamp((r() * 2 - 1) * spread * (0.55 + 0.45 * r()) * 0.5, -0.49, 0.49), c: r() < 0.06 ? cool() : warm(), wob: 1.6 });
       }
-    }
-    for (let u = H.start + 0.03; u <= 1; u += H.rungEvery) {
-      for (let k = 1; k < 9; k++) helix.push({ u, s: 0, f: -1 + (2 * k) / 9, c: pick(blues, [0.6, 1, 2, 3]), wob: 0, rung: true });
-    }
-    const all = P.concat(helix);
-    all.forEach((p, i) => { p.ph = r() * 6.283; p.sp = 0.4 + r() * 0.9; p.dx = 0; p.dy = 0; p.a = 1; p.i = i; });
+      // 2) the funnel (Break down)
+      for (let i = 0; i < FLOW.counts.funnel * k; i++) {
+        const u = 0.22 + r() * 0.28;
+        const spread = lerp(0.13, 0.03, clamp((u - 0.22) / 0.28));
+        P.push({ u, v: gauss(r) * spread, c: colorAt(u), wob: 0.9 });
+      }
+      // 3) the tight band (Connect)
+      for (let i = 0; i < FLOW.counts.band * k; i++) {
+        const u = 0.38 + r() * 0.24;
+        P.push({ u, v: gauss(r) * 0.02 + 0.03 * Math.sin(u * 22), c: colorAt(u + 0.08), wob: 0.4 });   // thin, slightly wavy
+      }
+      // 4) the double helix (Insight) — strands + rungs, positions computed every frame (it twists)
+      const helix = [];
+      for (let u = H.start - 0.06; u <= 1; u += pitchK * 0.92) {
+        for (const s of [1, -1]) {
+          helix.push({ u, s, f: s, c: r() < 0.1 ? warm() : pick(blues, strong ? [4, 2, 1, 0.3] : [3, 2, 1.5, 1]), wob: 0 });
+          if (r() < 0.35) helix.push({ u, s, f: s * 0.86, c: pick(blues, strong ? [2, 2, 1, 0.3] : [1, 2, 2, 1]), wob: 0, thick: true });
+        }
+      }
+      for (let u = H.start + 0.03; u <= 1; u += H.rungEvery) {
+        for (let q = 1; q < 9; q++) helix.push({ u, s: 0, f: -1 + (2 * q) / 9, c: pick(blues, strong ? [1, 2, 2, 1] : [0.6, 1, 2, 3]), wob: 0, rung: true });
+      }
+      all = P.concat(helix);
+      all.forEach((p, i) => { p.ph = r() * 6.283; p.sp = 0.4 + r() * 0.9; p.dx = 0; p.dy = 0; p.a = 1; p.i = i; });
+    };
 
     let W = 0, Hh = 0, dpr = 1, pitch = 12, raf = 0, last = 0, visible = true, t0 = performance.now();
-    const ptr = { x: -9999, y: -9999, on: false };
+    const ptr = { x: -9999, y: -9999, on: false, cx: -9999, cy: -9999, has: false };   // cx/cy: screen position
 
     const size = () => {
       const b = cv.getBoundingClientRect(); W = b.width; Hh = b.height;
       dpr = Math.min(2, window.devicePixelRatio || 1);
       cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr);
-      pitch = Math.max(5, W * FLOW.pitch / (1 - 0.04));       // smaller pixels on phones
+      const isPhone = W < 600;
+      if (isPhone !== phone) build(isPhone);                   // phone ↔ desktop: rebuild the flow
+      pitch = Math.max(5, W * pitchK / (1 - 0.04));
     };
 
     const frame = (now) => {
@@ -110,7 +120,13 @@ export default function BrainFlow({ active = -1 }) {
       const left = W * 0.02, fw = W * 0.96, mid = Hh / 2, fh = Hh * 0.94;
       const snap = (v) => Math.round(v / pitch) * pitch;
       const act = activeRef.current, range = act >= 0 ? FLOW.stages[act] : null;
-      const R = FLOW.ring.radius * pitch, ease = FLOW.ring.ease;
+      const R = ringK * pitch, ease = FLOW.ring.ease;
+      // where the cursor / finger is over the flow right now (works while the page scrolls)
+      if (ptr.has) {
+        const b = cv.getBoundingClientRect();
+        ptr.x = ptr.cx - b.left; ptr.y = ptr.cy - b.top;
+        ptr.on = ptr.x > -60 && ptr.y > -60 && ptr.x < W + 60 && ptr.y < Hh + 60;
+      } else ptr.on = false;
 
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, W, Hh);
@@ -152,26 +168,28 @@ export default function BrainFlow({ active = -1 }) {
     };
 
     // pointer (desktop) + touch (phones: while the finger is on the flow)
-    const local = (cx, cy) => { const b = cv.getBoundingClientRect(); ptr.x = cx - b.left; ptr.y = cy - b.top; ptr.on = ptr.x > -60 && ptr.y > -60 && ptr.x < W + 60 && ptr.y < Hh + 60; };
-    const onMove = (e) => local(e.clientX, e.clientY);
+    const local = (cx, cy) => { ptr.cx = cx; ptr.cy = cy; ptr.has = true; };
+    const onMove = (e) => { if (e.pointerType !== "touch") local(e.clientX, e.clientY); };
     const onTouch = (e) => { const tt = e.touches[0]; if (tt) local(tt.clientX, tt.clientY); };
-    const off = () => { ptr.on = false; };
+    const off = () => { ptr.has = false; };
 
     size();
     const ro = new ResizeObserver(size); ro.observe(cv);
     const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; }, { rootMargin: "100px" });
     io.observe(cv);
     window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("touchstart", onTouch, { passive: true });
     window.addEventListener("touchmove", onTouch, { passive: true });
     window.addEventListener("touchend", off, { passive: true });
-    window.addEventListener("scroll", off, { passive: true });
+    document.documentElement.addEventListener("pointerleave", off);
     raf = requestAnimationFrame(frame);
     return () => {
       cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("touchstart", onTouch);
       window.removeEventListener("touchmove", onTouch);
       window.removeEventListener("touchend", off);
-      window.removeEventListener("scroll", off);
+      document.documentElement.removeEventListener("pointerleave", off);
     };
   }, []);
 

@@ -18,6 +18,7 @@ export const HEAT = {
   maxRadius: 38,       // px — size at full speed
   speedForMax: 1800,   // px/s — speed that gives the biggest blob
   smoothing: 0.5,      // cursor smoothing (higher = tighter to the cursor)
+  touchSmoothing: 0.8, // the same for a thumb (tighter: touch events come in bursts while scrolling)
   decay: 0.84,         // cooling per frame (lower = shorter, faster tail)
   noHeatMargin: 0,     // px kept clear around the header (0 = stops right at its bottom edge)
   // glitch, like the pixel button: rings shimmer, strays pop, cells chip
@@ -138,18 +139,22 @@ export default function HeatTrail() {
       lastT = t;
       const rects = noHeatRects();
 
-      // move the smoothed cursor and stamp heat along its path
-      if (target.inside && !F.afk && !inRects(target.x, target.y, rects)) {
+      // move the smoothed cursor and stamp heat along its path.
+      // It keeps tracking through "no heat" areas (header / phone nav pill) and only skips drawing
+      // there — so scrolling with the thumb never resets the trail (no jumps, no gaps).
+      if (target.inside && !F.afk) {
         if (!pos.init) { pos.x = target.x; pos.y = target.y; pos.init = true; }
-        const nx = pos.x + (target.x - pos.x) * HEAT.smoothing;
-        const ny = pos.y + (target.y - pos.y) * HEAT.smoothing;
+        const k = target.touch ? HEAT.touchSmoothing : HEAT.smoothing;   // the thumb is followed more tightly
+        const nx = pos.x + (target.x - pos.x) * k;
+        const ny = pos.y + (target.y - pos.y) * k;
         const dist = Math.hypot(nx - pos.x, ny - pos.y);
         const s = Math.min(1, dist / dt / HEAT.speedForMax);
         const r = HEAT.restRadius + (HEAT.maxRadius - HEAT.restRadius) * Math.pow(s, 0.8);
         const steps = Math.max(1, Math.ceil(dist / (F.cell * 0.8)));
         for (let i = 1; i <= steps; i++) {
           const u = i / steps;
-          deposit(pos.x + (nx - pos.x) * u, pos.y + (ny - pos.y) * u, r);
+          const sx = pos.x + (nx - pos.x) * u, sy = pos.y + (ny - pos.y) * u;
+          if (!inRects(sx, sy, rects)) deposit(sx, sy, r);
         }
         pos.x = nx; pos.y = ny; pos.r = r;
         // 0 while moving → 1 when resting (glitch only shows when still)
@@ -260,14 +265,14 @@ export default function HeatTrail() {
 
     const onMove = (e) => {
       if (e.pointerType === "touch") return;               // touches are handled below
-      target.x = e.clientX; target.y = e.clientY; target.inside = true; start();
+      target.x = e.clientX; target.y = e.clientY; target.inside = true; target.touch = false; start();
     };
     const onLeave = () => { target.inside = false; };
     // phones: the trail follows your thumb and fades when you lift it
     const onTouch = (e) => {
       const t = e.touches[0];
       if (!t) return;
-      target.x = t.clientX; target.y = t.clientY; target.inside = true; start();
+      target.x = t.clientX; target.y = t.clientY; target.inside = true; target.touch = true; start();
     };
     const onTouchEnd = (e) => { if (!e.touches.length) target.inside = false; };
     // ripple: mouse click → ripple; on touch screens only a DOUBLE-TAP ripples
