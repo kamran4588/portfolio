@@ -115,3 +115,23 @@
 - `touch-action: manipulation` (no double-tap zoom) and `overflow-x: clip` (no sideways scroll)
 - Nav weight: medium (500) everywhere, matching the layout reference (`Nav.css`)
 - Hero type from Figma (frame width 1892): title Geist SemiBold 99.37 / 121% / 0 → `clamp(40px, 5.252vw, 112px) / 1.21`; subtitle 27.42 / 135% → `clamp(15px, 1.449vw, 31px) / 1.35`. Formula for any Figma size: size ÷ 1892 × 100 = vw
+
+## Hero heat field (`components/HeroField`)
+- Ambient pixel heat map around the hero (reference: drifting chunky blocks with negative space around the text), drawn in YOUR heat palette on the 11px background grid
+- Blobs drift/morph at 12fps (pixel-art rhythm); chunky 3×3-cell blocks with ragged per-cell edges; red only as scattered specks (like the "ENGINEERED" reference); the coolest band is a small navy "mesh" square
+- Negative space: heading + intro (34px clear + 110px fade, uneven edge), toggle + header items (12px + 40px). Phones use a tighter zone so the blobs still show
+- Cursor / thumb near a blob: it heats up (blue → yellow → lime) and swells toward you; the heat trail merges into blobs it touches; cools back slowly
+- Fades out before Selected Works; only runs while the hero is on screen; skips redraws when nothing changes; still image with reduced motion
+- Tweak everything in `FIELD` at the top of `HeroField.jsx` (density, blob size, speed, max heat, hover radius/boost, clear zones, phone values)
+- v2: pixels are the cursor trail's size (5.5px, drawn the same way); fewer, only in the corners (`edgeStart` 0.9, `density` 0.44); smooth 30fps drift (`speed` 0.045); no clear zone under the header, so blobs stay visible through the glass while scrolling
+- v3 (ENGINEERED look): one 11px grid square per pixel with the 1px grid gap; smooth corner heat + per-square randomness (`dither`, re-rolls via `flicker`) → speckled gradient: scattered navy → blue → yellow core → red/lime specks (`steps`); ragged bottom fade
+- v4: clear zone around heading/intro widened (90px + 170px fade), density 0.44; header glass frost +15% (lens tint .68, blur 1.6/3.7)
+- header frost v7: lens tint .92 → .8/.78 band, blur 2.4/4.8 — nav readable over the heading, distortion still visible
+- hover: only pixels that already show (the corner blobs) heat up; nothing grows near the text — there you only see the normal cursor trail
+- hover ignition wave (`FIELD.wave`): touching a corner blob sends a heat wave through the blob's own pixels — hot front with yellow/red/lime sparks, cold navy wake that recovers; repeats every 380ms while you move over it; never leaves the blob
+- v5: density 0.38; blobs reach the zero-gravity toggle and end in a random, pixelated edge (`bottomRagged`); header frost v8 (tint .87/.85, blur 3.2/6)
+- v6 minimal + balanced: exactly `pixelsPerSide` squares on each side (38 desktop / 14 phone), picked from the drifting noise each frame, so left and right always match; squares under the header rarely chosen
+- v7: pixels only in the outer 20% of each side (`sideWidth`), scattered (`dither` 0.55), exact count per side (fixed tie bug + no line along the text)
+- Spacing per reference (1892 wide): title cap-top 220, intro 463, zero gravity 640, Selected Works 758, covers 862 — all width-based (vw) so proportions hold on any screen. Background #FFFFFF (glass tints pure white too)
+- Selected Works per design (1892): page margin 40 (--pad 2.114vw) · title Medium 51.97 #1C1C1C ls 0 · cards gap 40, covers 577×480 · card title Medium 37.88 #1C1C1C, 36 below cover · domain Medium 17.88 #1C1C1C, top-right 6px above title · description Medium 17.96/23 #313131 — all within 1px of the reference
+- Card description wraps at 64% of the card (never runs under "Domain, YEAR"); phones 88%

@@ -24,28 +24,34 @@
   color: var(--ink);
 }
 
+/* design (1892 frame): title Medium 37.88 · domain Medium 17.88 top-right, a little above the title
+   · description Medium 17.96 / 23px, #313131 — sizes in vw = px / 18.92 */
 .work-card__meta {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: flex-start;
   gap: 16px;
-  margin-top: 16px;
+  margin-top: clamp(14px, 1.453vw, 44px);
 }
 .work-card__title {
-  font: var(--fw-medium) clamp(20px, 2.1vw, 32px) / 1.15 var(--font-display);
-  letter-spacing: -.01em;
+  font: var(--fw-medium) clamp(20px, 2.002vw, 48px) / 1.15 var(--font-display);
+  letter-spacing: 0;
+  color: #1C1C1C;
 }
 .work-card__domain {
   flex: none;
-  font: var(--fw-medium) clamp(12px, .95vw, 14px) / 1.2 var(--font-label);
-  color: var(--ink);
-  transform: translateY(-1.05em);     /* sits above the title baseline, like the design */
+  margin-top: -.079vw;
+  font: var(--fw-medium) clamp(12px, .945vw, 22px) / 1.2 var(--font-label);
+  color: #1C1C1C;
 }
 .work-card__desc {
-  margin-top: 14px;
-  max-width: 34em;
-  font: var(--fw-medium) clamp(12.5px, .95vw, 14px) / 1.4 var(--font-body);
-  color: var(--ink);
+  margin-top: clamp(10px, 1.295vw, 32px);
+  max-width: 64%;            /* design: wraps before it reaches under "Domain, YEAR" */
+  font: var(--fw-medium) clamp(12.5px, .949vw, 22px) / 1.28 var(--font-body);
+  color: #313131;
+}
+@media (max-width: 767px) {
+  .work-card__desc { max-width: 88%; }   /* phones: cards are narrow, use more of the width */
 }
 
 .work-card:focus-visible { outline: 2px solid var(--heat-1); outline-offset: 6px; }

@@ -3,7 +3,7 @@
    ========================================================= */
 :root {
   /* ---------- base ---------- */
-  --bg:        #FFFFFC;
+  --bg:        #FFFFFF;
   --ink:       #111111;
   --ink-soft:  #5A5A5A;   /* body copy */
   --ink-muted: #8B8B8B;   /* inactive nav */
@@ -40,7 +40,7 @@
   --fs-nav: clamp(11px, .95vw, 13.5px);
 
   /* ---------- layout ---------- */
-  --pad: clamp(16px, 2.2vw, 32px);     /* page side padding */
+  --pad: clamp(16px, 2.114vw, 48px);   /* page side padding (design: 40 at 1892) */
 
   /* ---------- motion ---------- */
   --ease-snap:   cubic-bezier(.7, 0, .2, 1);

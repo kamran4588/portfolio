@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Header from "../../components/Header/Header";
 import GravityToggle from "../../components/GravityToggle/GravityToggle";
 import HeatTrail from "../../components/HeatTrail/HeatTrail";
+import HeroField from "../../components/HeroField/HeroField";
 import WorkCard from "../../components/WorkCard/WorkCard";
 import useZeroGravity from "../../hooks/useZeroGravity";
 import useWeightHover from "../../hooks/useWeightHover";
@@ -31,6 +32,7 @@ export default function Home({ ready }) {
   return (
     <div className={`home ${ready ? "is-ready" : ""}`} ref={rootRef}>
       <HeatTrail />
+      <HeroField ready={ready} />
       <Header />
 
       <main>

@@ -222,7 +222,7 @@ export default function Header() {
           <feColorMatrix in="db" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b" />
           <feComposite in="r" in2="g" operator="arithmetic" k2="1" k3="1" result="rg" />
           <feComposite in="rg" in2="b" operator="arithmetic" k2="1" k3="1" result="rgb" />
-          <feGaussianBlur in="rgb" stdDeviation="1.3 3.2" />
+          <feGaussianBlur in="rgb" stdDeviation="3.2 6" />
         </filter>
       </svg>
     </header>

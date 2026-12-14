@@ -9,7 +9,7 @@ main {
 /* ---------- hero ---------- */
 .hero {
   position: relative;
-  padding: clamp(138px, 16.55vh, 232px) var(--pad) 0;   /* space above the heading */
+  padding: clamp(120px, 10.41vw, 232px) var(--pad) 0;   /* space above the heading (matches the reference: 197 at 1892) */
 }
 .hero__stage {
   display: flex;
@@ -46,7 +46,7 @@ main {
 
 .hero__intro {
   max-width: 31.5em;
-  margin-top: clamp(12px, 1.6vh, 20px);
+  margin-top: clamp(10px, .95vw, 20px);
   /* Figma (1892 frame): Geist 27.42 / 135% → 27.42 / 1892 = 1.449vw */
   font: var(--fw-regular) clamp(15px, 1.449vw, 31px) / 1.35 var(--font-body);
   color: #3E3E3E;
@@ -65,7 +65,7 @@ main {
 .hero__controls {
   display: flex;
   justify-content: flex-end;
-  margin-top: clamp(52px, 9vh, 103px);
+  margin-top: clamp(40px, 3.6vw, 103px);
   opacity: 0;
   transition: opacity .8s ease .95s;
 }
@@ -78,18 +78,19 @@ main {
 
 /* ---------- selected works ---------- */
 .works {
-  padding: clamp(32px, 5vh, 56px) var(--pad) clamp(64px, 10vh, 120px);
+  padding: clamp(48px, 4.863vw, 120px) var(--pad) clamp(64px, 10vh, 120px);
 }
 .works__title {
-  font: var(--fw-medium) clamp(28px, 2.8vw, 40px) / 1.1 var(--font-display);
-  letter-spacing: -.02em;
-  color: var(--ink);
-  margin-bottom: clamp(24px, 3.4vh, 40px);
+  /* design: Geist Medium 51.97, letter-spacing 0, #1C1C1C */
+  font: var(--fw-medium) clamp(28px, 2.747vw, 64px) / 1.1 var(--font-display);
+  letter-spacing: 0;
+  color: #1C1C1C;
+  margin-bottom: clamp(24px, 2.97vw, 80px);
 }
 .works__grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: clamp(20px, 2.1vw, 32px);
+  gap: clamp(20px, 2.114vw, 48px);   /* design: 40 between cards */
 }
 
 /* fade up when scrolled into view */
