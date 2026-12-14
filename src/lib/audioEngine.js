@@ -14,6 +14,7 @@ let analyser = null;
 const tracks = {};      // { on, music, off } → { el, gain }
 let token = 0;          // cancels stale sequences on fast toggling
 let warned = false;
+let isOn = false;       // is SOUND ON?
 
 function makeTrack(src, loop = false) {
   const el = new Audio();
@@ -47,6 +48,8 @@ function init() {
   tracks.on = makeTrack(SITE.audio.on);
   tracks.music = makeTrack(SITE.audio.music, true);
   tracks.off = makeTrack(SITE.audio.off);
+  if (SITE.audio.glitchOn) tracks.glitchOn = makeTrack(SITE.audio.glitchOn);
+  if (SITE.audio.glitchOff) tracks.glitchOff = makeTrack(SITE.audio.glitchOff);
 }
 
 function ramp(gain, to, seconds) {
@@ -65,6 +68,7 @@ function playFromStart(track) {
 
 export async function soundOn() {
   init();
+  isOn = true;
   const my = ++token;
   await ctx.resume();
 
@@ -83,6 +87,7 @@ export async function soundOn() {
 }
 
 export function soundOff() {
+  isOn = false;
   if (!ctx) return;
   const my = ++token;
 
@@ -95,6 +100,15 @@ export function soundOff() {
   }, 850);
 
   playFromStart(tracks.off);
+}
+
+/** Zero-gravity glitch sound ("on" = into the negative, "off" = back). Plays over the music. */
+export async function playGlitch(direction) {
+  if (SITE.audio.glitchNeedsSoundOn !== false && !isOn) return;
+  init();
+  await ctx.resume();
+  const t = direction === "on" ? tracks.glitchOn : tracks.glitchOff;
+  if (t) playFromStart(t);
 }
 
 /** Fills `arr` (Uint8Array(256)) with frequency data. Returns false if audio not started. */

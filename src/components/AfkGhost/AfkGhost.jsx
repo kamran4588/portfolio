@@ -36,8 +36,7 @@ export default function AfkGhost() {
   const ref = useRef(null);
 
   useEffect(() => {
-    // mouse / trackpad only, and never with reduced motion
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    // desktop: where the mouse rests · phone: where the thumb last lifted (after scrolling stops)
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const cv = ref.current, g = cv.getContext("2d");
@@ -55,6 +54,7 @@ export default function AfkGhost() {
     let W = 0, H = 0, dpr = 1, raf = 0, idleTimer = 0;
     const mouse = { x: -1, y: -1, in: false };
     // state: "off" | "on" | "leaving"
+    let touching = false, lastTouch = 0;   // phone: no ghost while a finger is on the screen
     let st = "off", t0 = 0, leaveT = 0, anchor = { x: 0, y: 0, chunks: [] };
 
     const size = () => {
@@ -178,8 +178,17 @@ export default function AfkGhost() {
     const spotFree = (x, y) => [[0, 0], [-26, -26], [26, -26], [-26, 26], [26, 26], [0, 34]].every(([dx, dy]) => isOpen(x + dx, y + dy));
 
     const start = () => {
-      if (st !== "off" || !mouse.in || document.hidden) return;
-      if (!spotFree(mouse.x, mouse.y)) return;           // resting on a card / button → no ghost
+      if (touching || st !== "off" || !mouse.in || document.hidden) return;
+      if (!spotFree(mouse.x, mouse.y)) {
+        if (!mouse.touch) return;                         // desktop: resting on a card / button → no ghost
+        // phone: the thumb lifted on a card → use the nearest white spot (within ~350px)
+        let found = null;
+        for (let d = 22; d <= 352 && !found; d += 22)
+          for (const [dx, dy] of [[0, -d], [0, d], [-d, 0], [d, 0], [-d, -d], [d, -d], [-d, d], [d, d]])
+            if (spotFree(mouse.x + dx, mouse.y + dy)) { found = [mouse.x + dx, mouse.y + dy]; break; }
+        if (!found) return;
+        mouse.x = found[0]; mouse.y = found[1];
+      }
       // the ghost takes the heat circle's place, exactly at the cursor
       const hb = document.querySelector(".header")?.getBoundingClientRect().bottom || 0;
       const ax = mouse.x, ay = mouse.y;
@@ -208,16 +217,31 @@ export default function AfkGhost() {
     };
     const wake = () => {
       clearTimeout(idleTimer);
+      if (touching) return;
       if (st === "on") { st = "leaving"; leaveT = performance.now(); heatField.afk = false; }
       idleTimer = setTimeout(start, AFK.delay);
     };
     const onMove = (e) => {
-      if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
-      mouse.x = e.clientX; mouse.y = e.clientY; mouse.in = true;
+      if (e.pointerType !== "mouse") return;                       // touches are handled below
+      if (performance.now() - lastTouch < 1500) return;            // ignore mouse events a touch screen fakes
+      mouse.x = e.clientX; mouse.y = e.clientY; mouse.in = true; mouse.touch = false;
       wake();
     };
     const onLeave = () => { mouse.in = false; clearTimeout(idleTimer); if (st === "on") { st = "leaving"; leaveT = performance.now(); heatField.afk = false; } };
     const onHidden = () => { if (document.hidden) onLeave(); };
+    // phone: remember where the thumb is; when it lifts, the ghost waits there (scrolling re-arms the wait)
+    const onTouch = (e) => {
+      const t = e.touches && e.touches[0];
+      if (t) { mouse.x = t.clientX; mouse.y = t.clientY; }
+      touching = true; lastTouch = performance.now();
+      clearTimeout(idleTimer);
+      if (st === "on") { st = "leaving"; leaveT = performance.now(); heatField.afk = false; }
+    };
+    const onTouchEnd = (e) => {
+      if (e.touches && e.touches.length) return;
+      touching = false; lastTouch = performance.now(); mouse.in = true; mouse.touch = true;
+      clearTimeout(idleTimer); idleTimer = setTimeout(start, AFK.delay);
+    };
 
     size();
     window.addEventListener("resize", size);
@@ -225,7 +249,15 @@ export default function AfkGhost() {
     ["pointerdown", "wheel", "keydown", "scroll"].forEach((n) => window.addEventListener(n, wake, { passive: true }));
     document.documentElement.addEventListener("pointerleave", onLeave);
     document.addEventListener("visibilitychange", onHidden);
+    window.addEventListener("touchstart", onTouch, { passive: true });
+    window.addEventListener("touchmove", onTouch, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", onTouchEnd, { passive: true });
     return () => {
+      window.removeEventListener("touchstart", onTouch);
+      window.removeEventListener("touchmove", onTouch);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("touchcancel", onTouchEnd);
       stop(); clearTimeout(idleTimer);
       window.removeEventListener("resize", size);
       window.removeEventListener("pointermove", onMove);

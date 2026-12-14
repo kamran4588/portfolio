@@ -1,0 +1,117 @@
+/* =========================================================
+   HOW MY BRAIN WORKS — sizes from the 1892px design (vw = px / 18.92)
+   ========================================================= */
+.brain {
+  position: relative;
+  padding: clamp(72px, 9.57vw, 220px) var(--pad) clamp(64px, 6.1vw, 140px);
+}
+
+/* heading: Geist Medium 51.97, two lines, #1C1C1C (same as Selected Works) */
+.brain__title {
+  font: var(--fw-medium) clamp(28px, 2.747vw, 64px) / 1.308 var(--font-display);
+  letter-spacing: 0;
+  color: #1C1C1C;
+}
+.brain__title-line { display: block; }
+
+/* paragraph: Geist Regular ~23.2 / 35, #323232 — bold words SemiBold, darker */
+.brain__intro {
+  margin-top: clamp(14px, 1.8vw, 44px);
+  max-width: 43vw;
+  font: var(--fw-regular) clamp(15px, 1.227vw, 28px) / 1.51 var(--font-body);
+  color: #323232;
+}
+.brain__intro strong { font-weight: var(--fw-semibold); color: #171717; }
+
+/* the pixel flow */
+.brain__flow-wrap {
+  margin-top: clamp(24px, 3.9vw, 90px);
+  margin-left: calc(var(--pad) * -0.05);
+}
+.brain__flow {
+  display: block;
+  width: 100%;
+  height: clamp(260px, 27.6vw, 640px);
+}
+
+/* the 4 stages — columns placed exactly like the design (x = 101 / 573 / 986 / 1415 at 1892) */
+.brain__stages {
+  list-style: none;
+  margin: clamp(16px, 4.23vw, 96px) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 3.224vw 24.947vw 21.829vw 22.675vw 1fr;
+}
+.brain__stage { position: relative; outline: none; cursor: default; transition: opacity .35s ease; }
+.brain__stage:nth-child(1) { grid-column: 2; }
+.brain__stage:nth-child(2) { grid-column: 3; }
+.brain__stage:nth-child(3) { grid-column: 4; }
+.brain__stage:nth-child(4) { grid-column: 5; }
+
+/* stage title: Geist Regular ~32.8, #1C1C1C */
+.brain__stage-title {
+  font: var(--fw-regular) clamp(20px, 1.736vw, 40px) / 1.2 var(--font-display);
+  letter-spacing: 0;
+  color: #1C1C1C;
+}
+/* stage text: Geist Medium 17.96 / 23, #313131 (like the card descriptions) */
+.brain__stage-text {
+  margin-top: clamp(8px, 1.22vw, 30px);
+  max-width: 18.6vw;
+  font: var(--fw-medium) clamp(12.5px, .949vw, 22px) / 1.28 var(--font-body);
+  color: #313131;
+}
+
+/* hover one stage → the others fade */
+.brain.has-active .brain__stage:not(.is-active) { opacity: .32; }
+/* each stage wraps like the design */
+.brain__stage:nth-child(1) .brain__stage-text { max-width: 18.3vw; }
+.brain__stage:nth-child(2) .brain__stage-text { max-width: 17vw; }
+.brain__stage:nth-child(3) .brain__stage-text { max-width: 16vw; }
+.brain__stage:nth-child(4) .brain__stage-text { max-width: 18.3vw; }
+.brain__stage:focus-visible .brain__stage-title { text-decoration: underline dotted; text-underline-offset: 6px; }
+
+/* little pixel progress bar under the active stage (like the reference) */
+.brain__bar {
+  position: absolute;
+  left: 0;
+  bottom: -26px;
+  width: min(18.6vw, 300px);
+  height: 8px;
+  opacity: 0;
+  background: repeating-linear-gradient(90deg, rgba(28, 28, 28, .14) 0 8px, transparent 8px 10px);
+  transition: opacity .3s ease;
+  overflow: hidden;
+}
+.brain__bar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 60px;
+  height: 8px;
+  background: repeating-linear-gradient(90deg, #1C1C1C 0 8px, transparent 8px 10px);
+  transform: translateX(var(--x, 0px));          /* set from the cursor position (BrainSection.jsx) */
+  transition: transform .12s steps(3);
+}
+.brain__stage.is-active .brain__bar { opacity: 1; }
+
+/* ---------- tablet / phone ---------- */
+@media (max-width: 1024px) {
+  .brain__intro { max-width: 70vw; }
+  .brain__stages { grid-template-columns: repeat(2, 1fr); gap: 40px 32px; }
+  .brain__stage:nth-child(n) { grid-column: auto; }
+  .brain__stage:nth-child(n) .brain__stage-text { max-width: 34ch; }
+  .brain__bar { width: 200px; }
+}
+@media (max-width: 767px) {
+  .brain { padding-top: 96px; }
+  .brain__title { font-size: clamp(28px, 8vw, 40px); }
+  .brain__intro { max-width: none; font-size: 15px; }
+  .brain__flow { height: 62vw; }
+  .brain__stages { grid-template-columns: 1fr; gap: 28px; }
+  .brain__stage-title { font-size: 22px; }
+  .brain__stage-text { margin-top: 8px; font-size: 13.5px; }
+  .brain__stage:nth-child(n) .brain__stage-text { max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) { .brain__bar::after { transition: none; } }

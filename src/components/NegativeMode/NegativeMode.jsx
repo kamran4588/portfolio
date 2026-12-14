@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { supportsRefraction } from "../GlassNav/liquidGlass";
+import { playGlitch } from "../../lib/audioEngine";
 import "./NegativeMode.css";
 
 /* =========================================================
@@ -28,7 +29,7 @@ const HEAT = ["--heat-0", "--heat-1", "--heat-2", "--heat-3", "--heat-4"];
 export default function NegativeMode({ active }) {
   const [on, setOn] = useState(false);          // full negative
   const [slices, setSlices] = useState([]);     // tearing bands
-  const first = useRef(true);
+  const prev = useRef(active);     // only glitch when the switch really changes (not on page load)
   const canvasRef = useRef(null);
 
   // the negative itself: invert the whole document
@@ -38,7 +39,9 @@ export default function NegativeMode({ active }) {
   useEffect(() => () => document.documentElement.classList.remove("is-negative"), []);
 
   useEffect(() => {
-    if (first.current) { first.current = false; setOn(active); return; }
+    if (prev.current === active) { setOn(active); return; }
+    prev.current = active;
+    playGlitch(active ? "on" : "off");      // glitch sound, in sync with the visual glitch
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) { setOn(active); return; }
 

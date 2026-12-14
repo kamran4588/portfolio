@@ -40,11 +40,31 @@ export const SITE = {
     { title: "Project Name", domain: "Domain", year: "YEAR", description: "Short description of the project goes here — the problem, your role and the outcome.", cover: null, href: "#" },
   ],
 
+  /* ---------- How my brain works (section under Selected Works) ---------- */
+  brain: {
+    title: ["HOW MY BRAIN", "WORKS"],
+    // [text, bold?] parts of the paragraph
+    intro: [
+      ["Research is noisy, with interviews, data, patterns and edge cases everywhere. I break all of it into ", false],
+      ["small, honest bits", true],
+      [", then connect the ones that belong together until a clear, meaningful insight shows up.", false],
+    ],
+    stages: [
+      { n: "01", name: "Collect",    text: "I gather everything: interviews, analytics, reviews, competitors and field notes." },
+      { n: "02", name: "Break down", text: "I split the mess into small, honest findings, one pixel each." },
+      { n: "03", name: "Connect",    text: "I link findings across sources until real patterns start to show." },
+      { n: "04", name: "Insight",    text: "I turn the strongest pattern into a clear, actionable design direction." },
+    ],
+  },
+
   // sound — put your MP3s in /public/audio with these names
   audio: {
     on:    "/audio/sound-on.mp3",   // 1–2s sting when sound turns on
     music: "/audio/music.mp3",      // main track, loops
     off:   "/audio/sound-off.mp3",  // 1–2s sting when sound turns off
+    glitchOn:  "/audio/glitch-on.mp3",   // zero gravity ON  (switching into the negative)
+    glitchOff: "/audio/glitch-off.mp3",  // zero gravity OFF (switching back)
+    glitchNeedsSoundOn: false,           // false: plays even while SOUND OFF · true: only while SOUND ON
     volume: 0.8,
   },
 };

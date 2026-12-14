@@ -153,3 +153,30 @@
 ## Loader scroll lock
 - While the 0 → 100 loader runs the page can't scroll (wheel, touch, keys blocked, `html.is-loading` overflow hidden); after it, the page starts at the top (scroll restoration off)
 - v2 glitch: horizontal tearing (bands slide sideways via feOffset backdrop filters — Chrome/Edge; invert-only elsewhere), page jitters sideways, heat-coloured pixel bursts + streaks snapped to the grid (like the Resume / logo glitch). Tweak in `NEG`
+- AFK ghost is mouse-only: any touch (thumb scroll) turns it off for the visit, and mouse events faked by touch screens are ignored — it never appears where the thumb stops on phones
+- Phones: the ghost appears where the thumb last lifted, 4s after scrolling stops (on a card: the nearest white spot, within ~350px); a new touch dissolves it. Negative-mode glitch only plays when the switch really changes (never on page load / loader)
+- Zero-gravity glitch sound: /public/audio/glitch-on.mp3 (sweeps down into the negative + sub thump) and glitch-off.mp3 (sweeps back up + bright tick), ~0.65s, synthesised (bit-crushed noise stutters + pitch zap). Plays through the sound engine (waveform reacts, over the music). Only while SOUND ON — set `audio.glitchNeedsSoundOn: false` in site.js to always play. Replace the MP3s to use your own sounds
+- Glitch sounds v2 (soft): each blip is placed on a measured flicker of the visual glitch (14 for on, 16 for off), muffled stutters + rounded tones (lower when the screen goes dark, higher when bright), soft whoosh gliding down/up, soft hum / tiny click ending; nothing above ~4kHz; about half as loud as v1
+- Glitch sounds v3 (signal lost): soft static hiss + crackle cutting in/out on each measured flicker, faint 217Hz interference buzz on the dark flickers, static colour drifts down (on) / up (off), tiny hum / click ending, light and level-matched. Plays even with SOUND OFF (`glitchNeedsSoundOn: false`)
+- Glitch sounds v4 (zap gravity switch): a light electric zap (fast pitch dive + spark, sometimes zap-zap stutter) on each measured flicker, over a gravity power-shift that dives 320→80Hz (on) / rises 80→320Hz (off) with a phaser whoosh; soft thud (on) / rising ping (off) ending; level-matched, peak ≈ −8dB. Still plays with SOUND OFF
+- Glitch sounds v5 (spacey gravity switch): the v4 zaps + gravity shift, now in stereo with a ~1.2s hall reverb, left/right ping-pong echoes and a slow pitch warp in the tail; glitch 0–0.65s in sync, tail fades by ~1.4s (file 1.6s)
+- Glitch sounds v6 (soft negative flip): muffled low zaps + soft stutters on each flicker, reversed-reverb swell into the switch (the 'inversion' feel), gentler echoes + hall reverb with a slight warp, soft thud (on) / airy ping (off); nothing above ~3kHz, ~30% quieter peaks than v5
+
+## Selected Works cover hover pixels (`components/CoverPixels`)
+- Hover a cover → pixel blocks (~18px, 32 across) build up at its corners / edges (uneven: a fresh mix of strong & light corners each hover, slightly heavier bottom), flicker at 12fps, dissolve on leave
+- Colours come from the cover image itself at each block (read at block resolution, matching object-fit: cover), pushed to lighter tints / darker shades; with no image yet they use the placeholder grey
+- Keyboard focus on a card triggers it too; reduced motion = no flicker
+- Tweak in `CP` (blocks, reach, amount, corner boost, bottom bias, opacity range, tint/shade)
+- Note: cover images must be on your own site (/public) for the colours to be read; images from other sites fall back to grey
+- v2: only the left/right sides (fading out toward the top, starting 30% down) and the bottom panel; never the top, centre stays clear (reach 2.4 blocks); each image / hover gets its own random strength for left, right, bottom-left, bottom-right
+- v3: a light top band is back (CP.top 0.42, thinner); sides run full height, lighter near the top (CP.sideTop 0.45); measured over 12 hovers: top ≈ ¼ of the bottom, ≈ ⅓ of the sides, centre ≈ empty
+
+## How my brain works (`components/BrainSection` + `components/BrainFlow`)
+- Under Selected Works. Text in `SITE.brain` (site.js): two-line heading, paragraph with bold words, 4 stages (01 Collect / 02 Break down / 03 Connect / 04 Insight)
+- Matched to the 1892 design: heading Medium 51.97 / 68px lines #1C1C1C · paragraph Regular ~23.2 / 35px #323232, bold words SemiBold #171717 · stage titles Regular ~32.8 #1C1C1C · stage text Medium 17.96 / 23 #313131 · stage columns at x 101 / 573 / 986 / 1415 — measured identical at 1892
+- Pixel flow: noisy blue cloud (left, tall) → funnel → thin band → twisting yellow double helix (two out-of-phase strands + rungs), heat blue / yellow + tints, ~13.5px pixels with 2px gaps; pixels drift, helix slowly twists (30fps, pauses off-screen)
+- Cursor near the flow → pixels are pushed out into a ring around it (phones: while the finger is on it)
+- Hover / focus a stage → only its part of the flow stays bright, other stages fade to 32%, a pixel progress bar runs under it
+- Tweak in `FLOW` (BrainFlow.jsx): counts, helix period / amplitude / twist, ring radius, dim level, which part each stage lights up
+- v2: flow travels left → right (01 → 04): helix twist reversed + a gentle ripple (`FLOW.ripple`) moving left → right through the cloud and band; cursor ring radius 9 → 12 pixels
+- v3: colours swapped — left cloud yellow with ~18% red (heat-3), right helix blue; flow ~2× faster (helix twist 0.75, `FLOW.speed` 1.9); cursor ring radius 16; the progress bar's black run follows the cursor across the hovered stage (square by square)

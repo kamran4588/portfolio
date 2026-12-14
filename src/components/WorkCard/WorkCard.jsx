@@ -1,3 +1,4 @@
+import CoverPixels from "../CoverPixels/CoverPixels";
 import "./WorkCard.css";
 
 /* =========================================================
@@ -13,6 +14,8 @@ export default function WorkCard({ title, domain, year, description, cover, href
         ) : (
           <span className="work-card__placeholder">Cover Page of Project</span>
         )}
+        {/* hover: pixel blocks at the corners, coloured from the image */}
+        <CoverPixels src={cover} />
       </div>
       <div className="work-card__meta">
         <h3 className="work-card__title">{title}</h3>
