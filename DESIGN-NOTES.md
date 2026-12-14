@@ -186,3 +186,7 @@
 - Cover pixels on phones: touching a cover (also when the touch starts a scroll) triggers them; they stay ~1.1s after the thumb lifts (`CP.touchHoldMs`)
 - AFK ghost in the brain section: allowed by the heading / paragraph, blocked over the pixel flow and the 4 stages (data-no-afk on those two only)
 - Gap Selected Works → How my brain works tightened: 331 → ~220px at 1892 (brain padding-top 3.7vw; phones 40px)
+- Phone flow v3: closer to the first draft — pixels 1.55% of width (~6px), 72% of the points, helix period 0.3 (~1.5 clear twists), strong colours
+- Phone heat trail while scrolling: the point is anchored to the last real finger position and moves exactly with every scroll step (touch events come in bursts during a drag-scroll); after lifting it glides with the momentum scroll for 0.7s (`HEAT.glideMs`), then fades. touchSmoothing 0.62
+- Ghost: on phones, if the thumb lifts on a no-ghost zone ([data-no-afk]: the brain flow / stages) there is no ghost at all — it is no longer moved to the nearest white spot next to it. Lifting on the heading / paragraph still brings it.
+- Phone flow ring: `FLOW.phone.ringRadius` 8 → 14 (~78px radius on a 390px phone) so the push is visible around a thumb

@@ -12,7 +12,7 @@ import { heatField } from "../HeatTrail/HeatTrail";
    Desktop (mouse) only. Tweak everything in AFK below.
    ========================================================= */
 export const AFK = {
-  delay: 1000,          // ms without moving before the ghost appears
+  delay: 4000,          // ms without moving before the ghost appears
   cell: 5.5,            // pixel size (same as the cursor heat trail)
   sizes: [7, 8, 9],     // ghost width in pixels (≈ the cursor heat circle): start → bite 1 → bite 2+
   chunkFrom: [70, 120], // px — how far away each chunk starts (random in this range)
@@ -181,6 +181,8 @@ export default function AfkGhost() {
       if (touching || st !== "off" || !mouse.in || document.hidden) return;
       if (!spotFree(mouse.x, mouse.y)) {
         if (!mouse.touch) return;                         // desktop: resting on a card / button → no ghost
+        // a no-ghost zone (the brain flow / stages) stays ghost-free: don't move the ghost out next to it
+        if (document.elementFromPoint(mouse.x, mouse.y)?.closest("[data-no-afk]")) return;
         // phone: the thumb lifted on a card → use the nearest white spot (within ~350px)
         let found = null;
         for (let d = 22; d <= 352 && !found; d += 22)

@@ -21,7 +21,7 @@ export const FLOW = {
   stages: [[0, 0.34], [0.22, 0.56], [0.48, 0.78], [0.7, 1]],   // which part of the flow each stage lights up
   fps: 30,
   // phones (flow narrower than 600px): bigger + fewer + stronger pixels, a flatter helix
-  phone: { pitch: 0.021, countScale: 0.42, helix: { period: 0.56, amp: 0.38, rungEvery: 0.06 }, ringRadius: 7, strong: true },
+  phone: { pitch: 0.0155, countScale: 0.72, helix: { period: 0.3, amp: 0.36, rungEvery: 0.04 }, ringRadius: 14, strong: true },   // ~1.5 clear twists
 };
 
 // seeded random (the same layout every visit)

@@ -18,7 +18,8 @@ export const HEAT = {
   maxRadius: 38,       // px — size at full speed
   speedForMax: 1800,   // px/s — speed that gives the biggest blob
   smoothing: 0.5,      // cursor smoothing (higher = tighter to the cursor)
-  touchSmoothing: 0.8, // the same for a thumb (tighter: touch events come in bursts while scrolling)
+  touchSmoothing: 0.62, // the same for a thumb
+  glideMs: 700,        // phones: after the thumb lifts mid-scroll, the trail keeps gliding with the page this long
   decay: 0.84,         // cooling per frame (lower = shorter, faster tail)
   noHeatMargin: 0,     // px kept clear around the header (0 = stops right at its bottom edge)
   // glitch, like the pixel button: rings shimmer, strays pop, cells chip
@@ -268,13 +269,29 @@ export default function HeatTrail() {
       target.x = e.clientX; target.y = e.clientY; target.inside = true; target.touch = false; start();
     };
     const onLeave = () => { target.inside = false; };
-    // phones: the trail follows your thumb and fades when you lift it
+    // phones: the trail follows your thumb. While you drag-scroll, it also moves with every scroll
+    // step (touch events come in bursts then), and after you lift it glides with the page briefly.
+    // anchor = the last real finger position + the scroll at that moment; between finger updates
+    // (and while gliding) the point moves exactly with the page: y = anchorY − (scroll − anchorScroll)
+    let touching = false, glideUntil = 0, anchorY = 0, anchorScroll = 0;
+    const onScroll = () => {
+      if (!target.touch) return;
+      if (touching || performance.now() < glideUntil) {
+        target.y = anchorY - (window.scrollY - anchorScroll); target.inside = true; start();
+      }
+    };
     const onTouch = (e) => {
       const t = e.touches[0];
       if (!t) return;
+      touching = true; anchorY = t.clientY; anchorScroll = window.scrollY;
       target.x = t.clientX; target.y = t.clientY; target.inside = true; target.touch = true; start();
     };
-    const onTouchEnd = (e) => { if (!e.touches.length) target.inside = false; };
+    const onTouchEnd = (e) => {
+      if (e.touches.length) return;
+      touching = false;
+      glideUntil = performance.now() + HEAT.glideMs;          // keep gliding with the momentum scroll …
+      setTimeout(() => { if (!touching && performance.now() >= glideUntil - 5) target.inside = false; }, HEAT.glideMs);   // … then fade
+    };
     // ripple: mouse click → ripple; on touch screens only a DOUBLE-TAP ripples
     // (so grabbing the page to scroll never triggers it)
     const addRipple = (x, y) => {
@@ -322,6 +339,7 @@ export default function HeatTrail() {
     window.addEventListener("touchend", onTapEnd, { passive: true });
     window.visualViewport?.addEventListener("resize", onResize);
     window.addEventListener("touchmove", onTouch, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("touchend", onTouchEnd, { passive: true });
     window.addEventListener("touchcancel", onTouchEnd, { passive: true });
     document.documentElement.addEventListener("pointerleave", onLeave);
@@ -336,6 +354,7 @@ export default function HeatTrail() {
       window.removeEventListener("touchend", onTapEnd);
       window.visualViewport?.removeEventListener("resize", onResize);
       window.removeEventListener("touchmove", onTouch);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("touchend", onTouchEnd);
       window.removeEventListener("touchcancel", onTouchEnd);
       document.documentElement.removeEventListener("pointerleave", onLeave);
