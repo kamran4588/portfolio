@@ -6,6 +6,7 @@ import HeroField from "../../components/HeroField/HeroField";
 import AfkGhost from "../../components/AfkGhost/AfkGhost";
 import NegativeMode from "../../components/NegativeMode/NegativeMode";
 import BrainSection from "../../components/BrainSection/BrainSection";
+import PlaygroundSection from "../../components/PlaygroundSection/PlaygroundSection";
 import WorkCard from "../../components/WorkCard/WorkCard";
 import useZeroGravity from "../../hooks/useZeroGravity";
 import useWeightHover from "../../hooks/useWeightHover";
@@ -89,6 +90,9 @@ export default function Home({ ready }) {
 
         {/* how my brain works: research → pixels → insight */}
         <BrainSection />
+
+        {/* playground preview: rotating curved carousel + arrow to the playground page */}
+        <PlaygroundSection />
       </main>
     </div>
   );

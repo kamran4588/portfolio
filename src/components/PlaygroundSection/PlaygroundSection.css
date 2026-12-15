@@ -1,0 +1,98 @@
+/* =========================================================
+   PLAYGROUND — sizes from the 1892px design (vw = px / 18.92)
+   Heading + paragraph match "How my brain works".
+   ========================================================= */
+.play {
+  position: relative;
+  /* top: same gap as Selected Works → How my brain works (180px at 1892, incl. the brain's bottom padding) */
+  padding: clamp(40px, 3.44vw, 80px) var(--pad) clamp(64px, 6.1vw, 140px);
+}
+
+/* heading: Geist Medium 51.97, #1C1C1C */
+.play__title {
+  font: var(--fw-medium) clamp(28px, 2.747vw, 64px) / 1.308 var(--font-display);
+  letter-spacing: 0;
+  color: #1C1C1C;
+}
+
+/* paragraph on the left, round arrow button on the right */
+.play__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: clamp(14px, 1.8vw, 44px);
+}
+.play__intro {
+  max-width: 43vw;
+  font: var(--fw-regular) clamp(15px, 1.227vw, 28px) / 1.51 var(--font-body);
+  color: #323232;
+}
+.play__intro strong { font-weight: var(--fw-semibold); color: #171717; }
+
+/* black pixel circle with an arrow (the pixel-glitch button) — 55px at 1892 */
+.play__btn.pxbtn {
+  --px-notch: clamp(5px, 0.37vw, 9px);
+  flex: none;
+  width: clamp(44px, 2.9vw, 66px);
+  height: clamp(44px, 2.9vw, 66px);
+  padding: 0;
+  margin-right: max(0px, calc(4.55vw - var(--pad)));   /* right edge 86px from the screen edge, like the design */
+}
+.play__btn svg { display: block; width: clamp(12px, 0.74vw, 18px); height: auto; }
+
+/* the rotating carousel — full width, cards on the inside of a cylinder */
+.play__ring {
+  position: relative;
+  margin: clamp(2px, 0.26vw, 8px) calc(var(--pad) * -1) 0;    /* ~75px paragraph → cards at 1892 */
+  overflow: hidden;
+  perspective-origin: 50% 50%;
+  cursor: grab;
+  touch-action: pan-y;          /* sideways = drag the carousel, up/down = scroll the page */
+  user-select: none;
+  -webkit-user-select: none;
+}
+.play__ring.is-drag { cursor: grabbing; }
+
+/* one card: light grey square (853 × 853 at 1892), the work centred inside */
+.play__card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  background: #F8F8F8;
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+  backface-visibility: hidden;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+.play__card img,
+.play__card video {
+  display: block;
+  width: 62%;
+  height: 62%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.play__card.is-cover img,
+.play__card.is-cover video { width: 100%; height: 100%; object-fit: cover; }
+.play__card:focus-visible { outline: 2px solid var(--heat-1); outline-offset: -2px; }
+
+/* placeholder until an image is added */
+.play__ph {
+  font: var(--fw-medium) clamp(12px, 0.85vw, 18px) / 1.2 var(--font-body);
+  color: #8A8D94;
+}
+
+@media (max-width: 1024px) {
+  .play__intro { max-width: 70vw; }
+}
+@media (max-width: 767px) {
+  .play { padding-top: 96px; }                    /* same gap as Selected Works → brain on phones */
+  .play__ring { margin-top: 20px; }
+  .play__title { font-size: clamp(28px, 8vw, 40px); }
+  .play__intro { max-width: none; font-size: 15px; }
+}

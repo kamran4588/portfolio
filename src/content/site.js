@@ -13,7 +13,7 @@ export const SITE = {
     { id: "home",       label: "Home",       href: "#home" },
     { id: "works",      label: "Works",      href: "#works" },
     { id: "about",      label: "About",      href: "#about" },
-    { id: "playground", label: "Playground", href: "#playground" },
+    { id: "playground", label: "Playground", href: "/playground" },   // its own page (not the preview section below)
   ],
 
   resumeUrl: "/resume.pdf",     // drop resume.pdf into /public — button shows "Coming soon" until then
@@ -54,6 +54,31 @@ export const SITE = {
       { n: "02", name: "Break down", text: "I split the mess into small, honest findings, one pixel each." },
       { n: "03", name: "Connect",    text: "I link findings across sources until real patterns start to show." },
       { n: "04", name: "Insight",    text: "I turn the strongest pattern into a clear, actionable design direction." },
+    ],
+  },
+
+  /* ---------- Playground preview (section under How my brain works) ---------- */
+  playground: {
+    title: "PLAYGROUND",
+    intro: [
+      ["Side projects, experiments and ideas I couldn't stop thinking about. ", false],
+      ["No briefs, no deadlines", true],
+      [", just curiosity with a cursor.", false],
+    ],
+    href: "/playground",          // where the round arrow button (and the cards) go
+    cta: "Open the playground",   // screen-reader label of the arrow button
+    // Pieces, in order. Files go in /public/images/playground/
+    //   image: a picture or GIF · video: an .mp4 (muted, loops) + poster: its first frame
+    //   aspect: width ÷ height of the card (all cards have the same height; leave out for a square)
+    //   fit: "cover" fills the whole card · leave out to centre it inside the grey card
+    items: [
+      { title: "Portfolio hero loop", video: "/images/playground/portfolio-loop.mp4", poster: "/images/playground/portfolio-loop-poster.webp", aspect: 16 / 9, fit: "cover" },
+      { title: "Voxel QR avatar", video: "/images/playground/voxel-qr.mp4", poster: "/images/playground/voxel-qr-poster.webp", fit: "cover" },
+      { title: "Listening state for a voice input", video: "/images/playground/listening.mp4", poster: "/images/playground/listening-poster.webp", fit: "cover" },
+      { title: "Patchlock Kit character sheet", image: "/images/playground/patchlock-kit.webp", aspect: 2576 / 1964, fit: "cover" },
+      { title: "JUMP type loop", video: "/images/playground/jump-loop.mp4", poster: "/images/playground/jump-loop-poster.webp", fit: "cover" },
+      { title: "Product designer rainbow button", video: "/images/playground/rainbow-button.mp4", poster: "/images/playground/rainbow-button-poster.webp", fit: "cover" },
+      { title: "YALA media player", video: "/images/playground/yala-player.mp4", poster: "/images/playground/yala-player-poster.webp", fit: "cover" },
     ],
   },
 
