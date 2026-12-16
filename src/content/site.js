@@ -82,6 +82,43 @@ export const SITE = {
     ],
   },
 
+  /* ---------- Footer (shown at the bottom of every page) ---------- */
+  footer: {
+    headline: "Bring the mess. I'll bring the design.",
+    email: "your.email@gmail.com",          // ← YOUR EMAIL (the arrow + EMAIL ME buttons open it)
+    emailLabel: "Email me",
+    madeWith: { label: "Made with", text: "Figma to VS Code, with love and lots of pixels." },
+    basedIn: {
+      label: "Based in",
+      place: "Uttar pradesh, IN ·",
+      timeZone: null,                       // e.g. "Asia/Kolkata" to show your live local time after the place
+      text: "Made with research, coffee and a lot of pixels",
+    },
+    socials: {
+      label: "Find me",
+      separator: ".",
+      // one array per line (like the design: Linkedin . Behance / Instagram)
+      lines: [
+        [
+          { label: "Linkedin", href: "https://www.linkedin.com/in/your-handle" },   // ← YOUR LINKS
+          { label: "Behance", href: "https://www.behance.net/your-handle" },
+        ],
+        [{ label: "Instagram", href: "https://www.instagram.com/your-handle" }],
+      ],
+    },
+  },
+
+  /* ---------- Footer game (the strip at the very bottom) ---------- */
+  game: {
+    type: "affinity",                       // Affinity sort (settings + words: src/components/BlockGame/games/affinity.js)
+    picker: false,
+    button: "play",
+    buttonHover: null,                       // optional text that swaps in on hover, e.g. "Got a minute?"
+    paused: { title: "Taking a research break.", resume: "Resume" },
+    again: "Try again",
+    top: "Back to top ↑",
+  },
+
   // sound — put your MP3s in /public/audio with these names
   audio: {
     on:    "/audio/sound-on.mp3",   // 1–2s sting when sound turns on

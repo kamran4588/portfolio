@@ -7,6 +7,7 @@ import AfkGhost from "../../components/AfkGhost/AfkGhost";
 import NegativeMode from "../../components/NegativeMode/NegativeMode";
 import BrainSection from "../../components/BrainSection/BrainSection";
 import PlaygroundSection from "../../components/PlaygroundSection/PlaygroundSection";
+import Footer from "../../components/Footer/Footer";
 import WorkCard from "../../components/WorkCard/WorkCard";
 import useZeroGravity from "../../hooks/useZeroGravity";
 import useWeightHover from "../../hooks/useWeightHover";
@@ -94,6 +95,9 @@ export default function Home({ ready }) {
         {/* playground preview: rotating curved carousel + arrow to the playground page */}
         <PlaygroundSection />
       </main>
+
+      {/* footer: CTA, info, block game — goes at the bottom of every page */}
+      <Footer />
     </div>
   );
 }
