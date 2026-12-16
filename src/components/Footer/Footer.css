@@ -32,11 +32,12 @@
   letter-spacing: 0;
 }
 
-/* three columns starting at 204 / 871 / 1467 px of 1892 */
+/* three columns, evenly spaced: same gap between them, same margin left + right (204px at 1892) */
 .foot__info {
-  display: grid;
-  grid-template-columns: 35.25vw 31.5vw 1fr;
-  padding: 0 var(--pad) 0 10.78vw;
+  display: flex;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 0 10.78vw;
   margin-top: clamp(56px, 6.9vw, 150px);
   margin-bottom: clamp(64px, 6.3vw, 140px);   /* bigger breathing room before the game */
 }
@@ -83,6 +84,6 @@
 @media (max-width: 767px) {
   .foot { padding-top: 56px; }
   .foot__title { max-width: 92vw; }
-  .foot__info { grid-template-columns: 1fr; gap: 28px; padding: 0 var(--pad); margin-top: 56px; }
+  .foot__info { display: grid; grid-template-columns: 1fr; gap: 28px; padding: 0 var(--pad); margin-top: 56px; }
   .foot__text { max-width: none; }
 }

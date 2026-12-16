@@ -110,8 +110,7 @@ export default {
     });
     for (const s of strays) { g.globalAlpha = s.a * 0.5; g.fillStyle = c.colors[s.c]; g.fillRect(c.ox + s.x * fs + fg / 2, c.oy + s.y * fs + fg / 2, fs - fg, fs - fg); }
     g.globalAlpha = 1;
-    const size = c.phone ? 11 : 13, cy = c.oy + (flat + 0.95) * c.cell;
-    LANES.forEach((L, i) => chip(c, L.label, c.ox + (lx0 + (i + 0.5) * lw) * c.cell, cy, L.c, L.ink, size));
+    // (no lane names in the preview — just the sticky notes; the names show once you play)
     const gp = Math.max(2, Math.round(c.cell * 0.1)), s = ns * c.cell - gp;
     for (const n of notes) {
       if (born[n.y * c.cols + n.x] > now) continue;

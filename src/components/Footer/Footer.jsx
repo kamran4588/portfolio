@@ -19,7 +19,13 @@ const localTime = (tz) => {
 
 export default function Footer() {
   const F = SITE.footer;
-  const mail = `mailto:${F.email}`;
+  // the buttons open a new email to you straight away (Gmail compose, in a new tab) —
+  // a plain mailto link does nothing on computers without a mail app.
+  // F.emailOpen: "gmail" (default) or "mailapp" (the visitor's own mail app via mailto)
+  const mail = F.emailOpen === "mailapp"
+    ? `mailto:${F.email}`
+    : `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(F.email)}`;
+  const newTab = F.emailOpen === "mailapp" ? {} : { target: "_blank", rel: "noopener noreferrer" };
   const [time, setTime] = useState(() => (F.basedIn.timeZone ? localTime(F.basedIn.timeZone) : ""));
 
   useEffect(() => {
@@ -33,12 +39,12 @@ export default function Footer() {
       <div className="foot__cta">
         <h2 className="foot__title" data-float="0.6">{F.headline}</h2>
         <div className="foot__btns" data-float="0.5">
-          <PixelButton href={mail} className="foot__arrow" aria-hidden="true" tabIndex={-1}>
+          <PixelButton href={mail} className="foot__arrow" aria-hidden="true" tabIndex={-1} {...newTab}>
             <svg viewBox="0 0 7 7" width="16" height="16" shapeRendering="crispEdges" aria-hidden="true">
               <path fill="currentColor" d="M0 3h5v1H0zM3 1h1v1H3zM4 2h1v1H4zM5 3h1v1H5zM4 4h1v1H4zM3 5h1v1H3z" />
             </svg>
           </PixelButton>
-          <PixelButton href={mail} className="foot__email" aria-label={`${F.emailLabel}: ${F.email}`}>
+          <PixelButton href={mail} className="foot__email" aria-label={`${F.emailLabel}: ${F.email}`} {...newTab}>
             {F.emailLabel}
           </PixelButton>
         </div>

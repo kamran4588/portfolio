@@ -85,8 +85,9 @@ export const SITE = {
   /* ---------- Footer (shown at the bottom of every page) ---------- */
   footer: {
     headline: "Bring the mess. I'll bring the design.",
-    email: "your.email@gmail.com",          // ← YOUR EMAIL (the arrow + EMAIL ME buttons open it)
+    email: "kf401458@gmail.com",            // the arrow + EMAIL ME buttons open it
     emailLabel: "Email me",
+    emailOpen: "gmail",                     // "gmail" = opens a new Gmail email to you (new tab) · "mailapp" = the visitor's mail app
     madeWith: { label: "Made with", text: "Figma to VS Code, with love and lots of pixels." },
     basedIn: {
       label: "Based in",
@@ -100,10 +101,10 @@ export const SITE = {
       // one array per line (like the design: Linkedin . Behance / Instagram)
       lines: [
         [
-          { label: "Linkedin", href: "https://www.linkedin.com/in/your-handle" },   // ← YOUR LINKS
-          { label: "Behance", href: "https://www.behance.net/your-handle" },
+          { label: "Linkedin", href: "https://www.linkedin.com/in/mohammad-kamran-siddiqui-043689421" },
+          { label: "Behance", href: "https://www.behance.net/kamran5" },
         ],
-        [{ label: "Instagram", href: "https://www.instagram.com/your-handle" }],
+        [{ label: "Instagram", href: "https://www.instagram.com/kamran_458_/" }],
       ],
     },
   },
