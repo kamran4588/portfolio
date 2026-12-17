@@ -81,7 +81,10 @@
 .play__card.is-cover video { width: 100%; height: 100%; object-fit: cover; }
 .play__card:focus-visible { outline: 2px solid var(--heat-1); outline-offset: -2px; }
 
-/* placeholder until an image is added */
+/* placeholder until an image is added — also shown if a file can't be found */
+.play__card:has(> img, > video):not(.is-missing) .play__ph { display: none; }
+.play__card.is-missing > img,
+.play__card.is-missing > video { display: none; }
 .play__ph {
   font: var(--fw-medium) clamp(12px, 0.85vw, 18px) / 1.2 var(--font-body);
   color: #8A8D94;

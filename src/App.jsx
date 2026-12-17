@@ -1,13 +1,63 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import Loader from "./components/Loader/Loader";
 import Home from "./pages/Home/Home";
+import Playground from "./pages/Playground/Playground";
+import PageTransition from "./components/PageTransition/PageTransition";
+import { runTransition, registerNavigate } from "./lib/pageTransition";
+
+// tiny router: /playground → the playground page, everything else → home.
+// Switching pages happens in place (no reload) behind the pixel transition.
+const pageOf = (path) => (path.replace(/\/+$/, "") === "/playground" ? "playground" : "home");
+const PAGE = pageOf(window.location.pathname);
 
 // shows in the browser console (F12) so you can confirm the latest files are running
-const BUILD = "2026-12-13 · home layout v2 · nav-blend v1 · glass v5 · mobile v6 (nav css-anchored to pill, soft frost) · heat-layer v3 (behind content, steady on scroll) · nav medium (per layout ref) + invert on phone · hero type = figma 1892 · hero heat field v4 · header frost v7 · field ignition wave · ragged bottom · frost v8 · field balanced minimal v2 (sides only) · hero spacing per ref · bg #FFFFFF · works per design · desc wrap · afk ghost v3 (white page only) · negative zero-g v2 (tearing + pixel bursts) · afk ghost on phones (last tap) · no glitch on load · loader scroll lock · cover hover pixels v3 (light top) · brain section v3 (warm → blue, bar follows cursor) · phone: brain touch + steady trail · phone flow v2 · cover touch · ghost ok by brain heading · tighter section gap · phone flow v3 · trail glides with scroll · no ghost from the flow · bigger phone ring · phone trail rides the page · playground section v1 · playground gaps · smaller playground cards · playground pieces · nav opens playground page · jump piece · speed 65 · jump before button · footer + block game v2 (wireframe text) · see-through footer · still skyline · affinity sort v2 · no heat over footer links · sticky-note preview · ragged top + more space · affinity v4 · stakeholder interrupt + deadline sprint · even footer columns · real social links · preview without lane names · email set · email opens Gmail compose";
+const BUILD = "2026-12-13 · home layout v2 · nav-blend v1 · glass v5 · mobile v6 (nav css-anchored to pill, soft frost) · heat-layer v3 (behind content, steady on scroll) · nav medium (per layout ref) + invert on phone · hero type = figma 1892 · hero heat field v4 · header frost v7 · field ignition wave · ragged bottom · frost v8 · field balanced minimal v2 (sides only) · hero spacing per ref · bg #FFFFFF · works per design · desc wrap · afk ghost v3 (white page only) · negative zero-g v2 (tearing + pixel bursts) · afk ghost on phones (last tap) · no glitch on load · loader scroll lock · cover hover pixels v3 (light top) · brain section v3 (warm → blue, bar follows cursor) · phone: brain touch + steady trail · phone flow v2 · cover touch · ghost ok by brain heading · tighter section gap · phone flow v3 · trail glides with scroll · no ghost from the flow · bigger phone ring · phone trail rides the page · playground section v1 · playground gaps · smaller playground cards · playground pieces · nav opens playground page · jump piece · speed 65 · jump before button · footer + block game v2 (wireframe text) · see-through footer · still skyline · affinity sort v2 · no heat over footer links · sticky-note preview · ragged top + more space · affinity v4 · stakeholder interrupt + deadline sprint · even footer columns · real social links · preview without lane names · email set · email opens Gmail compose · playground page v1.1 (header shown, headings per layout) · 9x finalist skins · UI & interaction row · motion row + voxel · all playground media · one motion row · full playground package · pixel page transition v1";
 console.info(`%c[portfolio] ${BUILD}`, "color:#3B5BD9;font-weight:600");
 
 export default function App() {
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(PAGE === "home");   // the loader plays on the home page only (first visit)
+  const [page, setPage] = useState(PAGE);
+  const pageRef = useRef(page);
+  pageRef.current = page;
+
+  // go to a page inside the site: pixels cover → swap page → pixels clear
+  useEffect(() => {
+    const show = (url, push) => runTransition(() => {
+      if (push) history.pushState(null, "", url.pathname + url.search + url.hash);
+      document.documentElement.classList.remove("is-gaming");
+      flushSync(() => setPage(pageOf(url.pathname)));
+      const target = url.hash && document.getElementById(decodeURIComponent(url.hash.slice(1)));
+      if (target) target.scrollIntoView({ behavior: "instant", block: "start" });
+      else window.scrollTo({ top: 0, behavior: "instant" });
+    });
+    const go = (href) => {
+      const url = new URL(href, window.location.href);
+      if (url.origin !== window.location.origin) { window.location.href = url.href; return; }
+      if (pageOf(url.pathname) === pageRef.current) {                    // same page: just scroll
+        const target = url.hash && document.getElementById(url.hash.slice(1));
+        target ? target.scrollIntoView({ behavior: "smooth" }) : window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      show(url, true);
+    };
+    // every link to another page of the site goes through the transition
+    const onClick = (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target.closest?.("a[href]");
+      if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
+      const url = new URL(a.getAttribute("href"), window.location.href);
+      if (url.origin !== window.location.origin || pageOf(url.pathname) === pageRef.current) return;
+      if (/\.(pdf|png|jpe?g|webp|gif|mp4|zip)$/i.test(url.pathname)) return;   // files open normally
+      e.preventDefault();
+      show(url, true);
+    };
+    const onPop = () => { if (pageOf(window.location.pathname) !== pageRef.current) show(new URL(window.location.href), false); };
+    document.addEventListener("click", onClick);
+    window.addEventListener("popstate", onPop);
+    const off = registerNavigate(go);
+    return () => { document.removeEventListener("click", onClick); window.removeEventListener("popstate", onPop); off(); };
+  }, []);
 
   // while the 0 → 100 loader runs the page can't scroll; afterwards it starts at the top
   useEffect(() => {
@@ -33,7 +83,8 @@ export default function App() {
   return (
     <>
       {loading && <Loader onComplete={() => setLoading(false)} />}
-      <Home ready={!loading} />
+      {page === "playground" ? <Playground key="playground" /> : <Home key="home" ready={!loading} />}
+      <PageTransition />
     </>
   );
 }

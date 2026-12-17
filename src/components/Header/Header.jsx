@@ -12,12 +12,12 @@ import "./Header.css";
    The whole bar is a curved glass lens: anything passing
    underneath gets pulled up and bent (like the reference).
    ========================================================= */
-export default function Header() {
+export default function Header({ page = "home" }) {
   const headerRef = useRef(null);
   const filterRef = useRef(null);
   const imageRef = useRef(null);
   const lensId = "lens" + useId().replace(/[^a-zA-Z0-9]/g, "");
-  const [active, setActive] = useState("home");
+  const [active, setActive] = useState(page === "home" ? "home" : page);   // other pages: their own nav item stays lit
   const [tipOpen, setTipOpen] = useState(false);
   const navSlotRef = useRef(null);
   const navLayerRef = useRef(null);
@@ -92,6 +92,7 @@ export default function Header() {
 
   // scroll spy: a section becomes active once its top reaches the upper third of the screen
   useEffect(() => {
+    if (page !== "home") return;                          // only the home page has sections to follow
     const sections = SITE.nav.map((n) => document.getElementById(n.id)).filter(Boolean);
     if (!sections.length) return;
     let raf = 0;

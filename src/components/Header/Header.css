@@ -71,7 +71,7 @@
     transform var(--dur-slow) var(--ease-out);
   transition-delay: calc(var(--d, 0) * 90ms);
 }
-.home.is-ready .header .reveal { opacity: 1; transform: none; }
+:is(.home.is-ready, .pgpage) .header .reveal {   /* playground page: no loader, show at once */ opacity: 1; transform: none; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 1100px) {
@@ -99,7 +99,7 @@
   opacity: 0;
   transition: opacity var(--dur-slow) ease .1s;
 }
-.home.is-ready .nav-blend { opacity: 1; }
+:is(.home.is-ready, .pgpage) .nav-blend { opacity: 1; }
 .nav-blend .nav__list { pointer-events: auto; }
 
 /* colours chosen so that, against the page background, they come out
@@ -128,8 +128,8 @@
     opacity: 0;
     transition: opacity var(--dur-slow) ease .2s, transform var(--dur-slow) var(--ease-out) .2s;
   }
-  .home.is-ready .header__nav-slot,
-  .home.is-ready .nav-blend { opacity: 1; transform: translate(-50%, 0); }
+  :is(.home.is-ready, .pgpage) .header__nav-slot,
+  :is(.home.is-ready, .pgpage) .nav-blend { opacity: 1; transform: translate(-50%, 0); }
   .header__nav-slot {
     border-radius: 999px;
     /* Safari / Firefox (no refraction): light frost so the nav reads */

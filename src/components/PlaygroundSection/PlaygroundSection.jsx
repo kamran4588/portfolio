@@ -30,11 +30,19 @@ export const PLAY = {
   room: 1.22,        // carousel height × card size — space for the taller edge cards (lower = tighter to the paragraph)
 };
 
-export default function PlaygroundSection() {
+// used on the home page (preview, defaults from SITE.playground) and on the playground page
+// (one per section: <PlaygroundSection id title intro items showButton={false} linkCards={false} />)
+export default function PlaygroundSection({
+  id = "playground-preview",          // not "playground": the nav link opens the playground page instead
+  title, intro, items: itemsProp, href,
+  showButton = true,                  // the round arrow → playground page
+  linkCards = true,                   // cards link somewhere (home preview) or are just pieces to look at
+}) {
   const P = SITE.playground;
   const ringRef = useRef(null);
   const cardsRef = useRef([]);
-  const items = P.items;
+  const items = itemsProp || P.items;
+  const heading = title ?? P.title, text = intro ?? P.intro, link = href ?? P.href;
   const n = items.length;
   const SLOTS = n * Math.max(2, Math.ceil(10 / n));   // enough copies to fill the curve, always whole sets
   const aspectOf = (s) => items[s % n].aspect || 1;
@@ -138,6 +146,14 @@ export default function PlaygroundSection() {
     };
     // a drag is not a click on a card
     const click = (e) => { if (drag.moved > 6) { e.preventDefault(); e.stopPropagation(); } };
+    // trackpad / shift + wheel sideways spins the row (up/down still scrolls the page)
+    const wheel = (e) => {
+      const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0;
+      if (!dx) return;
+      e.preventDefault();
+      offset += dx; vel = 0;
+      if (!raf) place();
+    };
     const enter = (e) => { if (e.pointerType === "mouse") hovering = true; };
     const leave = () => { hovering = false; };
 
@@ -153,7 +169,9 @@ export default function PlaygroundSection() {
     ring.addEventListener("click", click, true);
     ring.addEventListener("pointerenter", enter);
     ring.addEventListener("pointerleave", leave);
+    ring.addEventListener("wheel", wheel, { passive: false });
     return () => {
+      ring.removeEventListener("wheel", wheel);
       cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
       ring.removeEventListener("pointerdown", down);
       ring.removeEventListener("pointermove", move);
@@ -166,41 +184,46 @@ export default function PlaygroundSection() {
   }, [SLOTS]);
 
   return (
-    <section id="playground-preview" className="play">   {/* not "playground": the nav link opens the playground page instead */}
-      <h2 className="play__title" data-float="0.6">{P.title}</h2>
+    <section id={id} className="play">
+      <h2 className="play__title" data-float="0.6">{heading}</h2>
       <div className="play__row">
         <p className="play__intro" data-float="0.5">
-          {P.intro.map(([text, bold], i) => (bold ? <strong key={i}>{text}</strong> : <span key={i}>{text}</span>))}
+          {typeof text === "string" ? text : text.map(([t, bold], i) => (bold ? <strong key={i}>{t}</strong> : <span key={i}>{t}</span>))}
         </p>
-        <PixelButton href={P.href} className="play__btn" aria-label={P.cta}>
+        {showButton && <PixelButton href={link} className="play__btn" aria-label={P.cta}>
           {/* pixel arrow → */}
           <svg viewBox="0 0 7 7" width="14" height="14" shapeRendering="crispEdges" aria-hidden="true">
             <path fill="currentColor" d="M0 3h5v1H0zM3 1h1v1H3zM4 2h1v1H4zM5 3h1v1H5zM4 4h1v1H4zM3 5h1v1H3z" />
           </svg>
-        </PixelButton>
+        </PixelButton>}
       </div>
 
       {/* data-no-afk: no AFK ghost over the carousel */}
       <div className="play__ring" ref={ringRef} data-no-afk>
         {Array.from({ length: SLOTS }, (_, s) => {
           const it = items[s % n], copy = s >= n;
+          const Card = linkCards || it.href ? "a" : "div";
           return (
-            <a
+            <Card
               key={s}
               ref={(el) => (cardsRef.current[s] = el)}
               className={`play__card ${it.fit === "cover" ? "is-cover" : ""}`}
-              href={it.href || P.href}
+              {...(Card === "a" ? { href: it.href || link } : { role: "img" })}
               draggable={false}
               aria-hidden={copy || undefined}
               tabIndex={copy ? -1 : undefined}
               aria-label={it.title}
             >
               {it.video
-                ? <video src={it.video} poster={it.poster} muted loop playsInline preload="none" draggable={false} aria-hidden="true" />
+                ? <video src={it.video} poster={it.poster} muted loop playsInline preload="none" draggable={false} aria-hidden="true"
+                    onError={(e) => e.currentTarget.parentElement.classList.add("is-missing")} />
                 : it.image
-                  ? <img src={it.image} alt="" draggable={false} loading="lazy" />
-                  : <span className="play__ph">{it.title}</span>}
-            </a>
+                  ? <img src={it.image} alt="" draggable={false} loading="lazy"
+                      onError={(e) => e.currentTarget.parentElement.classList.add("is-missing")} />
+                  : null}
+              {/* shown when there's no file yet, or the file can't be found */}
+              <span className="play__ph">{it.title}</span>
+            </Card>
           );
         })}
       </div>

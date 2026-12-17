@@ -1,0 +1,8 @@
+/* playground page (sizes from the 1892 layout):
+   first heading ~294px from the top, sections ~1090px apart */
+.pgpage__main { padding-top: clamp(96px, 13.7vw, 300px); }
+.pgpage__main .play { padding-top: clamp(24px, 1.5vw, 40px); padding-bottom: clamp(40px, 3vw, 70px); }
+.pgpage__main .play:first-child { padding-top: 0; }
+@media (max-width: 767px) {
+  .pgpage__main .play { padding-top: 32px; }
+}

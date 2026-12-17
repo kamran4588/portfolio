@@ -1,3 +1,4 @@
+import { navigate } from "../../lib/pageTransition";
 import { useLayoutEffect, useRef } from "react";
 import "./Nav.css";
 
@@ -58,6 +59,7 @@ export default function Nav({ items, active, onNavigate, className = "", ...rest
     const id = item.href?.startsWith("#") ? item.href.slice(1) : null;
     if (!id) { onNavigate?.(item, e); return; }            // a real page (e.g. /playground): let the link open it
     const target = document.getElementById(id);
+    if (!target) { e.preventDefault(); navigate("/" + item.href); return; }   // on another page: go home to that section (with the transition)
     e.preventDefault();
     if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
     history.replaceState(null, "", item.href);
