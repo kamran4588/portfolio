@@ -8,7 +8,9 @@ import NegativeMode from "../../components/NegativeMode/NegativeMode";
 import BrainSection from "../../components/BrainSection/BrainSection";
 import PlaygroundSection from "../../components/PlaygroundSection/PlaygroundSection";
 import Footer from "../../components/Footer/Footer";
+import ClickHint from "../../components/ClickHint/ClickHint";
 import WorkCard from "../../components/WorkCard/WorkCard";
+import HeroPhoto from "../../components/HeroPhoto/HeroPhoto";
 import useZeroGravity from "../../hooks/useZeroGravity";
 import useWeightHover from "../../hooks/useWeightHover";
 import { SITE } from "../../content/site";
@@ -37,7 +39,7 @@ export default function Home({ ready }) {
   return (
     <div className={`home ${ready ? "is-ready" : ""}`} ref={rootRef}>
       <HeatTrail />
-      <HeroField ready={ready} />
+      {SITE.heroSidePixels && <HeroField ready={ready} />}
       {ready && <AfkGhost />}
       <NegativeMode active={zeroG} />
       <Header />
@@ -75,6 +77,8 @@ export default function Home({ ready }) {
           </div>
 
           <div className="hero__controls">
+            {/* square photo + "Based in India" — grows 50% on hover, heat-glitches as the cursor moves */}
+            <HeroPhoto data-float="0.5" src={SITE.heroBadge.photo} alt={SITE.heroBadge.alt} caption={SITE.heroBadge.caption} />
             <GravityToggle className="hero__gravity" on={zeroG} onChange={setZeroG} />
           </div>
         </section>
@@ -98,6 +102,7 @@ export default function Home({ ready }) {
 
       {/* footer: CTA, info, block game — goes at the bottom of every page */}
       <Footer />
+      <ClickHint />
     </div>
   );
 }

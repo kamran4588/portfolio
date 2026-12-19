@@ -25,8 +25,18 @@ export const SITE = {
   intro: [
     { text: "I’m Kamran, a " },
     { text: "product designer", em: true },
-    { text: " uncovering friction through actionable research and frictionless products, from raw field notes to validated prototypes that drive real adoption." },
+    { text: " I’m Kamran, a product designer focused on spotting real user friction and designing simple, validated solutions." },
   ],
+
+  // pixel heat blobs on the left + right edges of the hero (HeroField). true = on, false = off
+  heroSidePixels: false,
+
+  // small square photo at the bottom-left of the hero (lines up with the zero-gravity toggle)
+  heroBadge: {
+    photo: "/images/portrait-square.webp",
+    alt: "Mohammad Kamran Siddiqui in a pink cap and cream knit sweater",
+    caption: "Based in India",
+  },
 
   // portrait — not on the home page any more; kept for the About page
   portrait: "/images/portrait.webp",
@@ -75,9 +85,9 @@ export const SITE = {
       { title: "Portfolio hero loop", video: "/images/playground/portfolio-loop.mp4", poster: "/images/playground/portfolio-loop-poster.webp", aspect: 16 / 9, fit: "cover" },
       { title: "Voxel QR avatar", video: "/images/playground/voxel-qr.mp4", poster: "/images/playground/voxel-qr-poster.webp", fit: "cover" },
       { title: "Listening state for a voice input", video: "/images/playground/listening.mp4", poster: "/images/playground/listening-poster.webp", fit: "cover" },
-      { title: "Patchlock Kit character sheet", image: "/images/playground/patchlock-kit.webp", aspect: 2576 / 1964, fit: "cover" },
+      { title: "Upcoming payments card", image: "/images/playground/comp-upcoming-payments-card.webp", fit: "cover" },
       { title: "JUMP type loop", video: "/images/playground/jump-loop.mp4", poster: "/images/playground/jump-loop-poster.webp", fit: "cover" },
-      { title: "Product designer rainbow button", video: "/images/playground/rainbow-button.mp4", poster: "/images/playground/rainbow-button-poster.webp", fit: "cover" },
+      { title: "Weather stats", image: "/images/playground/screen-weather-stats.webp", fit: "cover" },
       { title: "YALA media player", video: "/images/playground/yala-player.mp4", poster: "/images/playground/yala-player-poster.webp", fit: "cover" },
     ],
   },
@@ -149,6 +159,7 @@ export const SITE = {
           { title: "Water-drop button", video: "/images/playground/water-drop-button.mp4", poster: "/images/playground/water-drop-button-poster.webp", fit: "cover" },
           { title: "AI image workflow dashboard", image: "/images/playground/screen-ai-workflow-dashboard.webp", aspect: 1.29, fit: "cover" },
           { title: "Phone app flow", video: "/images/playground/shani-phone.mp4", poster: "/images/playground/shani-phone-poster.webp", fit: "cover" },
+          { title: "Medicine tracker home", image: "/images/playground/screen-medicine-tracker.webp", fit: "cover" },
           { title: "YALA media player", video: "/images/playground/yala-player.mp4", poster: "/images/playground/yala-player-poster.webp", fit: "cover" },
         ],
       },
@@ -162,6 +173,7 @@ export const SITE = {
           { title: "Reminder time picker", image: "/images/playground/screen-reminder.webp", fit: "cover" },
           { title: "Dose-T device app", image: "/images/playground/screen-dose-t.webp", fit: "cover" },
           { title: "Voice setup", image: "/images/playground/screen-voice-setup.webp", fit: "cover" },
+          { title: "Medicine tracker home", image: "/images/playground/screen-medicine-tracker.webp", fit: "cover" },
           { title: "AI image workflow dashboard", image: "/images/playground/screen-ai-workflow-dashboard.webp", aspect: 1.29, fit: "cover" },
         ],
       },
@@ -171,11 +183,10 @@ export const SITE = {
         intro: "Little building blocks, made to fit anywhere.",
         items: [
           { title: "BTTC weekly balance card", image: "/images/playground/comp-bttc-weekly-card.webp", fit: "cover" },
-          { title: "DVF skills prism card", video: "/images/playground/comp-dvf-prism-card.mp4", poster: "/images/playground/comp-dvf-prism-card-poster.webp", fit: "cover" },
           { title: "Wallet account stack", image: "/images/playground/comp-wallet-account-stack.webp", fit: "cover" },
           { title: "Voice picker card", image: "/images/playground/comp-voice-picker-card.webp", fit: "cover" },
-          { title: "YALA media player", video: "/images/playground/comp-yala-player.mp4", poster: "/images/playground/comp-yala-player-poster.webp", fit: "cover" },
           { title: "Bluetooth scanning card", image: "/images/playground/comp-bluetooth-scanning.webp", fit: "cover" },
+          { title: "Upcoming payments card", image: "/images/playground/comp-upcoming-payments-card.webp", fit: "cover" },
         ],
       },
       {
@@ -186,6 +197,8 @@ export const SITE = {
           { title: "Water-drop button", video: "/images/playground/water-drop-button.mp4", poster: "/images/playground/water-drop-button-poster.webp", fit: "cover" },
           { title: "Listening state for a voice input", video: "/images/playground/listening.mp4", poster: "/images/playground/listening-poster.webp", fit: "cover" },
           { title: "Pixel keycap logo", video: "/images/playground/pixel-keycap.mp4", poster: "/images/playground/pixel-keycap-poster.webp", fit: "cover" },
+          { title: "DVF skills card", video: "/images/playground/dvf-prism-card.mp4", poster: "/images/playground/dvf-prism-card-poster.webp", fit: "cover" },
+          { title: "YALA media player", video: "/images/playground/yala-player.mp4", poster: "/images/playground/yala-player-poster.webp", fit: "cover" },
         ],
       },
       {

@@ -35,19 +35,21 @@ const CONFIG = {
   tintFrom: 0.42,      // only blocks moved at least this much get tinted (higher = less colour)
 };
 
-export default function PixelPortrait({ src, alt, className = "", ...rest }) {
+export default function PixelPortrait({ src, alt, className = "", config, ...rest }) {
   const wrapRef = useRef(null);
   const imgRef = useRef(null);
   const canvasRef = useRef(null);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // per-use overrides (e.g. the small hero photo uses finer blocks)
+    const C = { ...CONFIG, ...config, glitch: { ...CONFIG.glitch, ...(config && config.glitch) } };
 
     const wrap = wrapRef.current, img = imgRef.current, canvas = canvasRef.current;
     const g = canvas.getContext("2d");
     const source = document.createElement("canvas");
     const sg = source.getContext("2d");
-    const B = CONFIG.block;
+    const B = C.block;
 
     let cssW = 0, cssH = 0, dpr = 1, cols = 0, rows = 0;
     let dx = new Float32Array(0), dy = new Float32Array(0);
@@ -80,18 +82,18 @@ export default function PixelPortrait({ src, alt, className = "", ...rest }) {
       if (!ready) return;
 
       // the void only exists while moving: energy comes from movement and fades when still
-      cur.energy *= CONFIG.energyFade;
+      cur.energy *= C.energyFade;
       if (!cur.inside) cur.energy *= 0.7;
       const goal = Math.min(1, cur.energy);
       cur.amp += (goal - cur.amp) * 0.35;
       if (cur.amp < 0.01 && cur.energy < 0.01) { cur.amp = 0; cur.energy = 0; }
-      const tick = Math.floor(now / (1000 / CONFIG.glitch.fps));
+      const tick = Math.floor(now / (1000 / C.glitch.fps));
 
       // drag field relaxes back
       let dragging = false;
       for (let k = 0; k < dx.length; k++) {
         if (dx[k] === 0 && dy[k] === 0) continue;
-        dx[k] *= CONFIG.recover; dy[k] *= CONFIG.recover;
+        dx[k] *= C.recover; dy[k] *= C.recover;
         if (Math.abs(dx[k]) < 0.4 && Math.abs(dy[k]) < 0.4) dx[k] = dy[k] = 0;
         else dragging = true;
       }
@@ -106,7 +108,7 @@ export default function PixelPortrait({ src, alt, className = "", ...rest }) {
       g.clearRect(0, 0, canvas.width, canvas.height);
       g.drawImage(source, 0, 0);
 
-      const R = CONFIG.radius, zone = R * 1.7, bp = B * dpr;
+      const R = C.radius, zone = R * 1.7, bp = B * dpr;
       const tints = [];                         // [x, y, w] drawn after all blocks move
 
       for (let j = 0; j < rows; j++) {
@@ -120,7 +122,7 @@ export default function PixelPortrait({ src, alt, className = "", ...rest }) {
             const ox = cx - cur.x, oy = cy - cur.y, d = Math.hypot(ox, oy);
             if (d < zone) {
               wr = 1 - d / zone;
-              const h = cur.amp * R * CONFIG.push * Math.pow(wr, 0.9) * 1.6;
+              const h = cur.amp * R * C.push * Math.pow(wr, 0.9) * 1.6;
               if (d < h * 0.55) voided = true;
               else if (d > 0) { sx -= (ox / d) * h; sy -= (oy / d) * h; }
             }
@@ -139,17 +141,17 @@ export default function PixelPortrait({ src, alt, className = "", ...rest }) {
           const qx = Math.round((sx - B / 2) / B) * bp, qy = Math.round((sy - B / 2) / B) * bp;
           g.drawImage(source, qx, qy, bp, bp, x, y, bp, bp);
 
-          const wd = Math.min(1, Math.hypot(fx, fy) / (CONFIG.maxDrag * 0.3));
+          const wd = Math.min(1, Math.hypot(fx, fy) / (C.maxDrag * 0.3));
           const w = Math.max(wr * cur.amp, wd);
-          if (w > CONFIG.tintFrom) tints.push(x, y, w, k);
+          if (w > C.tintFrom) tints.push(x, y, w, k);
         }
       }
 
       // glitchy heat tint on the stretched blocks
-      if (CONFIG.tint > 0 && tints.length) {
-        const G = CONFIG.glitch, strays = [];
+      if (C.tint > 0 && tints.length) {
+        const G = C.glitch, strays = [];
         g.globalCompositeOperation = "source-atop";
-        g.globalAlpha = CONFIG.tint;
+        g.globalAlpha = C.tint;
         for (let n = 0; n < tints.length; n += 4) {
           const k = tints[n + 3], h1 = hash01(k * 31 + tick * 7919), h2 = hash01(k * 17 + tick * 104729);
           if (h1 < G.holes) continue;                                   // blinks out this tick
@@ -186,11 +188,11 @@ export default function PixelPortrait({ src, alt, className = "", ...rest }) {
 
       if (cur.last) {
         const vx = x - cur.last.x, vy = y - cur.last.y, speed = Math.hypot(vx, vy);
-        cur.energy = Math.min(1.4, cur.energy + speed * CONFIG.energyGain);   // movement opens the void
+        cur.energy = Math.min(1.4, cur.energy + speed * C.energyGain);   // movement opens the void
         if (speed > 0.5) {
           const ux = vx / speed, uy = vy / speed;
-          const L = CONFIG.dragLength, T = CONFIG.dragBand, reach = L + T;
-          const strength = Math.pow(speed, CONFIG.dragPower) * CONFIG.dragAmount;   // fast ≫ slow
+          const L = C.dragLength, T = C.dragBand, reach = L + T;
+          const strength = Math.pow(speed, C.dragPower) * C.dragAmount;   // fast ≫ slow
           const c0 = Math.max(0, Math.floor((x - reach) / B)), c1 = Math.min(cols - 1, Math.ceil((x + reach) / B));
           const r0 = Math.max(0, Math.floor((y - reach) / B)), r1 = Math.min(rows - 1, Math.ceil((y + reach) / B));
           for (let j = r0; j <= r1; j++) {
@@ -202,8 +204,8 @@ export default function PixelPortrait({ src, alt, className = "", ...rest }) {
               const w = taper * Math.exp(-(across * across) / (2 * T * T * (0.35 + 0.65 * taper)));
               if (w < 0.04) continue;
               const k = j * cols + i, m = strength * w;
-              dx[k] = Math.max(-CONFIG.maxDrag, Math.min(CONFIG.maxDrag, dx[k] + ux * m));
-              dy[k] = Math.max(-CONFIG.maxDrag, Math.min(CONFIG.maxDrag, dy[k] + uy * m));
+              dx[k] = Math.max(-C.maxDrag, Math.min(C.maxDrag, dx[k] + ux * m));
+              dy[k] = Math.max(-C.maxDrag, Math.min(C.maxDrag, dy[k] + uy * m));
             }
           }
         }

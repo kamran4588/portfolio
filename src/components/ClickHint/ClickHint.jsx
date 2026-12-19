@@ -4,7 +4,8 @@ import "./ClickHint.css";
 
 /* =========================================================
    CLICK HINT — a small dark pixel tag that follows the mouse:
-   "[ CLICK TO OPEN ]" over a work card, "[ SCROLL TO ZOOM ]" over
+   "[ OPEN THE CASE ]" over a home project card, "[ CLICK TO OPEN ]"
+   over a playground card, "[ SCROLL TO ZOOM ]" over
    the piece in the pop-up ("[ DRAG TO MOVE ]" once zoomed in).
    Hidden while dragging and on touch screens.
    ========================================================= */
@@ -12,6 +13,7 @@ export const HINT = {
   text: "[ CLICK TO OPEN ]",          // over a card
   zoom: "[ SCROLL TO ZOOM ]",         // over a piece in the pop-up
   move: "[ DRAG TO MOVE ]",           // …once it's zoomed in
+  work: "[ OPEN THE CASE ]",          // over a project card on the home page
   offsetY: 34,      // px above the pointer
   follow: 0.28,     // how quickly it trails the pointer (0–1)
 };
@@ -39,6 +41,7 @@ export default function ClickHint() {
         const box = e.target.closest?.(".plb__box");
         if (box && !dragging) { v = true; say(box.dataset.zoomed === "1" ? HINT.move : HINT.zoom); }
       } else if (e.target.closest?.(".play__card.is-open") && !dragging) { v = true; say(HINT.text); }
+      else if (e.target.closest?.(".work-card__cover") && !dragging) { v = true; say(HINT.work); }   // the cover only, not the text
       if (v && (first || !on)) { cx = x; cy = y; first = false; }   // appear right at the pointer
       show(v);
       if (!raf) raf = requestAnimationFrame(loop);

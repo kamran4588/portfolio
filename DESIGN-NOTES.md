@@ -260,3 +260,5 @@
 - UI COMPONENTS row (UI tab): only the 4 new components — BTTC weekly balance card, wallet account stack, voice picker card, Bluetooth scanning card.
 - UI COMPONENTS row: + DVF skills prism card (from the GIF → mp4) and YALA media player (new video); 6 pieces, stills and videos mixed.
 - Tabs order: ALL · UI · LIVE APP · CODED UI ↗. CODED UI is a link tab (href in SITE.playgroundPage.tabs) — opens https://mohdkamransiddiqui.vercel.app in a new tab, arrow keys skip it, the venom can still grab it.
+- Home: ClickHint added — '[ OPEN THE CASE ]' trails the mouse over the project cards (same dark pixel tag as CLICK TO OPEN, sizes scale with the screen like the cards).
+- OPEN THE CASE hint shows over the project cover only (.work-card__cover), not the title / text.

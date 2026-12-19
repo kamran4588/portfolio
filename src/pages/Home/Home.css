@@ -64,8 +64,12 @@ main {
 /* zero-gravity toggle, right-aligned at the end of the hero */
 .hero__controls {
   display: flex;
-  justify-content: flex-end;
-  margin-top: clamp(40px, 3.6vw, 103px);
+  justify-content: space-between;
+  align-items: flex-end;            /* photo caption and toggle share one bottom line */
+  /* design: the photo + toggle row tucks up beside the last line of the intro
+     (photo top ≈ 32px above the intro's last line at 1892). Negative on purpose —
+     the row sits in the empty side space, never over the centred text. */
+  margin-top: clamp(-68px, -1.8vw, -18px);
   opacity: 0;
   transition: opacity .8s ease .95s;
 }
@@ -112,7 +116,7 @@ main {
   .hero { padding-top: 185px; }
   .works { padding-bottom: 120px; }      /* room above the bottom nav pill */
   .hero__heading { font-size: clamp(30px, 9.4vw, 52px); }   /* keeps "builds from insight" on one line at 0 letter-spacing */
-  .hero__controls { justify-content: center; }
+  .hero__controls { justify-content: space-between; margin-top: 32px; }   /* phone: text is full width, so the row sits below it */
   .works__grid { grid-template-columns: 1fr; gap: 36px; }
 }
 
