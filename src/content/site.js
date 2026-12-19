@@ -100,16 +100,17 @@ export const SITE = {
         sections: ["ui-visual", "ui-components", "ui-micro"],   // the UI work split three ways
       },
       {
-        id: "coded", label: "CODED UI", title: "60 DAYS OF UI",
-        intro: "One component a day for 60 days, designed and coded from scratch. Some shipped clean, some shipped weird, all shipped.",
-        sections: [],
-        empty: "The challenge page is on its way. Check back soon.",
-      },
-      {
         id: "live", label: "LIVE APP", title: "LIVE APPS",
         intro: "Things you can actually open, tap and break. Designed by me, running on the real internet.",
         sections: [],
         empty: "Cooking. Check back soon.",
+      },
+      {
+        id: "coded", label: "CODED UI", title: "60 DAYS OF UI",
+        href: "https://mohdkamransiddiqui.vercel.app",   // opens the coded-UI site in a new tab (no panel here)
+        intro: "One component a day for 60 days, designed and coded from scratch. Some shipped clean, some shipped weird, all shipped.",
+        sections: [],
+        empty: "The challenge page is on its way. Check back soon.",
       },
     ],
     sections: [

@@ -363,13 +363,15 @@ export default function PlayTabs({ tabs, active, onChange }) {
   }, []);
 
   const onKey = (e) => {
-    const n = tabs.length;
+    // arrows move between the real tabs (a link tab is skipped — it's reached with Tab instead)
+    const real = tabs.map((t, i) => (t.href ? -1 : i)).filter((i) => i >= 0);
+    const at = real.indexOf(activeIdx), n = real.length;
     let to = -1;
-    if (e.key === "ArrowRight") to = (activeIdx + 1) % n;
-    if (e.key === "ArrowLeft") to = (activeIdx - 1 + n) % n;
-    if (e.key === "Home") to = 0;
-    if (e.key === "End") to = n - 1;
-    if (to < 0) return;
+    if (e.key === "ArrowRight") to = real[(at + 1) % n];
+    if (e.key === "ArrowLeft") to = real[(at - 1 + n) % n];
+    if (e.key === "Home") to = real[0];
+    if (e.key === "End") to = real[n - 1];
+    if (to === undefined || to < 0) return;
     e.preventDefault();
     pull.current = { idx: to, t0: performance.now(), y: null };
     kick.current();
@@ -381,7 +383,21 @@ export default function PlayTabs({ tabs, active, onChange }) {
     <div className="ptabs" ref={barRef} data-no-heat data-no-afk>
       <div className="ptabs__list" ref={listRef} role="tablist" aria-label="Playground" onKeyDown={onKey}>
         <span className={`ptabs__pill ${ready ? "is-ready" : ""}`} ref={pillRef} aria-hidden="true" />
-        {tabs.map((t, i) => (
+        {tabs.map((t, i) => t.href ? (
+          // a link tab (e.g. CODED UI): opens its site in a new tab; the hand can still grab it
+          <a
+            key={t.id}
+            ref={(el) => (tabRefs.current[i] = el)}
+            href={t.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i={i}
+            className="ptabs__tab is-link"
+            aria-label={`${t.label} (opens in a new tab)`}
+          >
+            <span className="ptabs__label">{t.label}<span className="ptabs__ext" aria-hidden="true"> ↗</span></span>
+          </a>
+        ) : (
           <button
             key={t.id}
             ref={(el) => (tabRefs.current[i] = el)}

@@ -259,3 +259,4 @@
 - UI & INTERACTION row order mixed (screens between the other pieces). Pop-up pan fix: pointerdown preventDefault + dragstart blocked + draggable=false + user-drag none, so the browser never starts its own 'drag the picture' — dragging pans the zoomed piece.
 - UI COMPONENTS row (UI tab): only the 4 new components — BTTC weekly balance card, wallet account stack, voice picker card, Bluetooth scanning card.
 - UI COMPONENTS row: + DVF skills prism card (from the GIF → mp4) and YALA media player (new video); 6 pieces, stills and videos mixed.
+- Tabs order: ALL · UI · LIVE APP · CODED UI ↗. CODED UI is a link tab (href in SITE.playgroundPage.tabs) — opens https://mohdkamransiddiqui.vercel.app in a new tab, arrow keys skip it, the venom can still grab it.

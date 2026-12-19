@@ -8,9 +8,8 @@
   --tpad: clamp(6px, 0.55vw, 12px);      /* tray padding around the tabs */
 }
 .ptabs__pill, .ptabs__tab { --n: var(--tabn); }
-.ptabs__list, .ptabs__edge { --n: var(--trayn); }
+.ptabs__list { --n: var(--trayn); }
 .ptabs__list,
-.ptabs__edge,
 .ptabs__pill,
 .ptabs__tab::before {
   clip-path: polygon(
@@ -26,13 +25,6 @@
   gap: clamp(6px, 0.9vw, 20px);
   padding: var(--tpad);
   background: #FFFFFF;
-}
-/* a 1px pixel outline + soft lift behind the white tray, so it reads on the white page */
-.ptabs__edge {
-  position: absolute;
-  inset: -1px;
-  background: rgba(28, 28, 28, 0.09);
-  pointer-events: none;
 }
 
 /* the dark selected pill (moves between tabs) */
@@ -74,6 +66,14 @@
 }
 .ptabs__tab:hover .ptabs__label { color: #1C1C1C; }
 .ptabs__tab.is-active .ptabs__label { color: #FFFFFF; }
+.ptabs__tab.is-link {                      /* a link styled like a tab */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.ptabs__ext { display: inline-block; transition: transform .25s var(--ease-snap); }
+.ptabs__tab.is-link:hover .ptabs__ext { transform: translate(2px, -2px); }
 .ptabs__tab:focus-visible { outline: 2px solid #3B5BD9; outline-offset: 3px; }
 
 /* the venom tendrils (drawn on a canvas that spills around the bar) */
