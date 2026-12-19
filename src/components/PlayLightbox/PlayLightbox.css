@@ -1,0 +1,104 @@
+/* backdrop: the page behind dims + blurs (clicking it closes) */
+.plb {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;                     /* over the header, under the page transition */
+  display: grid;
+  place-items: center;
+}
+.plb__bg {
+  position: absolute;
+  inset: 0;
+  background: rgba(28, 28, 28, var(--plb-dim));
+  -webkit-backdrop-filter: blur(var(--plb-blur));
+  backdrop-filter: blur(var(--plb-blur));
+}
+
+/* the white panel — hugs the piece: a white frame around it, the × in a row on top */
+.plb__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(12px, 1.3vw, 28px);
+  background: #fff;
+  will-change: clip-path, transform;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.08);
+}
+
+/* heat pixels while it pops — inside the panel (clipped with it), never clickable */
+.plb__fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* the row above the piece: pixel × on the left, zoom level / tip on the right */
+.plb__close {
+  position: relative;
+  z-index: 1;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: clamp(10px, 0.9vw, 20px);
+}
+.plb__zoom {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 0.7vw, 14px);
+  font: var(--fw-medium) clamp(11px, 0.7vw, 14px) / 1 var(--font-body);
+  letter-spacing: 0.04em;
+  color: #7A7A7A;
+}
+.plb__pct { color: #1C1C1C; font-variant-numeric: tabular-nums; }
+.plb__reset {
+  border: 0;
+  padding: 4px 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: #3B5BD9;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.plb__tip { display: none; }                     /* touch screens only — desktop gets the cursor tag */
+@media (hover: none) { .plb__tip { display: inline; } }
+.plb__x.pxbtn {
+  --px-notch: clamp(4px, 0.32vw, 7px);
+  width: clamp(34px, 2.85vw, 60px);
+  height: clamp(34px, 2.85vw, 60px);
+  padding: 0;
+}
+.plb__x svg { display: block; width: clamp(11px, 0.95vw, 20px); height: auto; }
+
+/* the piece itself, exactly its own shape (sized in JS) — nothing cropped, no empty sides */
+.plb__box {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;                /* pinch / drag zoom instead of page gestures */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  cursor: zoom-in;
+  background: #F8F8F8;               /* only shows while it loads */
+}
+.plb__box img,
+.plb__box video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;              /* the box handles the gestures */
+}
+.plb__box[data-zoomed="1"] { cursor: grab; }
+.plb__box.is-dragging { cursor: grabbing; }

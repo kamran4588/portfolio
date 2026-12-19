@@ -1,8 +1,58 @@
 /* playground page (sizes from the 1892 layout):
    first heading ~294px from the top, sections ~1090px apart */
-.pgpage__main { padding-top: clamp(96px, 13.7vw, 300px); }
+.pgpage__main { padding-top: clamp(84px, 10.2vw, 224px); }   /* navbar → page heading */
 .pgpage__main .play { padding-top: clamp(24px, 1.5vw, 40px); padding-bottom: clamp(40px, 3vw, 70px); }
 .pgpage__main .play:first-child { padding-top: 0; }
+.pgpage__main .play:last-child { padding-bottom: clamp(12px, 0.9vw, 24px); }   /* same cards → footer gap as home */
 @media (max-width: 767px) {
   .pgpage__main .play { padding-top: 32px; }
+}
+
+/* ---- top: heading + line + tabs (from the 1892 layout: 101px heading, 23px line,
+   44px tabs; heading cap ~219px from the top, tabs → first row heading ~141px) ---- */
+.pghero {
+  padding: 0 var(--pad);
+  margin-bottom: clamp(48px, 7.1vw, 160px);
+  text-align: center;
+}
+.pghero__title {
+  width: fit-content;                    /* hover area = the word itself */
+  margin: 0 auto;
+  font: var(--fw-semibold) clamp(40px, 5.34vw, 128px) / 1.1 var(--font-display);
+  letter-spacing: -0.01em;
+  color: #1C1C1C;
+}
+.pghero__intro {
+  max-width: 45vw;
+  margin: clamp(14px, 2.2vw, 52px) auto 0;
+  font: var(--fw-regular) clamp(15px, 1.227vw, 28px) / 1.51 var(--font-body);
+  color: #323232;
+}
+.pghero__tabs { margin-top: clamp(40px, 6.68vw, 150px); }   /* line → tabs = 2× heading → line (by eye: 140px vs 70px at 1892) */
+
+/* switching tabs: the new heading/line and rows rise in */
+.pghero__char { font-weight: inherit; }
+.pghero__swap { display: inline-block; }
+.pghero__intro .pghero__swap { display: block; }
+.pghero__swap.is-switch,
+.pgpage__rows.is-switch { animation: pg-switch .55s cubic-bezier(0.22, 1, 0.36, 1) backwards;   /* nothing left behind afterwards */ }
+.pgpage__rows.is-switch { animation-delay: .06s; }
+@keyframes pg-switch {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.pgpage__empty {
+  margin: 0;
+  padding: clamp(32px, 4vw, 90px) var(--pad) clamp(48px, 6vw, 130px);
+  text-align: center;
+  font: var(--fw-regular) clamp(14px, 1vw, 22px) / 1.5 var(--font-body);
+  color: #7A7A7A;
+}
+
+@media (max-width: 767px) {
+  .pghero__intro { max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pghero__swap.is-switch, .pgpage__rows.is-switch { animation: none; }
 }

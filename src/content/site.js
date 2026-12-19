@@ -86,11 +86,39 @@ export const SITE = {
   // items work exactly like playground.items above (image / video + poster / aspect / fit).
   // Add as many sections as you like; each one gets its own curved carousel.
   playgroundPage: {
+    // heading + line + tabs at the top of the page. Each tab has its own heading and line;
+    // `sections` = which rows below it shows ("all" = every row). A tab with no rows shows `empty`.
+    tabs: [
+      {
+        id: "all", label: "ALL", title: "PLAYGROUND",
+        intro: "Side projects, experiments and ideas I couldn't stop thinking about. No briefs, no deadlines, just curiosity with a cursor.",
+        sections: ["skins", "ui-interaction", "motion", "posters"],
+      },
+      {
+        id: "ui", label: "UI", title: "UI WORK",
+        intro: "Screens, systems and the small details that make an interface feel right. Pixel-pushed until it clicks.",
+        sections: ["ui-visual", "ui-components", "ui-micro"],   // the UI work split three ways
+      },
+      {
+        id: "coded", label: "CODED UI", title: "60 DAYS OF UI",
+        intro: "One component a day for 60 days, designed and coded from scratch. Some shipped clean, some shipped weird, all shipped.",
+        sections: [],
+        empty: "The challenge page is on its way. Check back soon.",
+      },
+      {
+        id: "live", label: "LIVE APP", title: "LIVE APPS",
+        intro: "Things you can actually open, tap and break. Designed by me, running on the real internet.",
+        sections: [],
+        empty: "Cooking. Check back soon.",
+      },
+    ],
     sections: [
       {
         id: "skins",
         title: "9X SUPERCELL MAKE FINALIST",
         intro: "Skins and characters that made it to the final round, nine times over.",
+        // Supercell icon on the right — put your logo file at public/images/playground/supercell-logo.png
+        badge: { src: "/images/playground/supercell-logo.png", alt: "Supercell" },
         items: [
           { title: "Patchlock Kit character sheet", image: "/images/playground/patchlock-kit.webp", aspect: 2576 / 1964, fit: "cover" },
           { title: "Sunflower guardian character sheet", image: "/images/playground/skin-sunflower.webp", aspect: 1800 / 1372, fit: "cover" },
@@ -108,15 +136,55 @@ export const SITE = {
         title: "UI & INTERACTION",
         intro: "Screens, components and the small moments that make them feel alive.",
         items: [
+          // mixed on purpose: the screens sit between the other pieces, not in one block
           { title: "DVF skills card", video: "/images/playground/dvf-prism-card.mp4", poster: "/images/playground/dvf-prism-card-poster.webp", fit: "cover" },
-          { title: "Voice setup screen", image: "/images/playground/voice-setup.webp", fit: "cover" },
+          { title: "Weather stats", image: "/images/playground/screen-weather-stats.webp", fit: "cover" },
           { title: "Pixel keycap logo", video: "/images/playground/pixel-keycap.mp4", poster: "/images/playground/pixel-keycap-poster.webp", fit: "cover" },
+          { title: "Reminder time picker", image: "/images/playground/screen-reminder.webp", fit: "cover" },
           { title: "Portfolio hero loop", video: "/images/playground/portfolio-loop.mp4", poster: "/images/playground/portfolio-loop-poster.webp", aspect: 16 / 9, fit: "cover" },
+          { title: "Dose-T device app", image: "/images/playground/screen-dose-t.webp", fit: "cover" },
           { title: "Listening state for a voice input", video: "/images/playground/listening.mp4", poster: "/images/playground/listening-poster.webp", fit: "cover" },
-          { title: "Reminder time picker", image: "/images/playground/reminder.webp", fit: "cover" },
+          { title: "Voice setup", image: "/images/playground/screen-voice-setup.webp", fit: "cover" },
           { title: "Water-drop button", video: "/images/playground/water-drop-button.mp4", poster: "/images/playground/water-drop-button-poster.webp", fit: "cover" },
+          { title: "AI image workflow dashboard", image: "/images/playground/screen-ai-workflow-dashboard.webp", aspect: 1.29, fit: "cover" },
           { title: "Phone app flow", video: "/images/playground/shani-phone.mp4", poster: "/images/playground/shani-phone-poster.webp", fit: "cover" },
           { title: "YALA media player", video: "/images/playground/yala-player.mp4", poster: "/images/playground/yala-player-poster.webp", fit: "cover" },
+        ],
+      },
+      // ---- UI tab only: the UI work split into three rows (pieces can sit in more than one) ----
+      {
+        id: "ui-visual",
+        title: "UI SCREENS",
+        intro: "Full screens, styled down to the last pixel.",
+        items: [
+          { title: "Weather stats", image: "/images/playground/screen-weather-stats.webp", fit: "cover" },
+          { title: "Reminder time picker", image: "/images/playground/screen-reminder.webp", fit: "cover" },
+          { title: "Dose-T device app", image: "/images/playground/screen-dose-t.webp", fit: "cover" },
+          { title: "Voice setup", image: "/images/playground/screen-voice-setup.webp", fit: "cover" },
+          { title: "AI image workflow dashboard", image: "/images/playground/screen-ai-workflow-dashboard.webp", aspect: 1.29, fit: "cover" },
+        ],
+      },
+      {
+        id: "ui-components",
+        title: "UI COMPONENTS",
+        intro: "Little building blocks, made to fit anywhere.",
+        items: [
+          { title: "BTTC weekly balance card", image: "/images/playground/comp-bttc-weekly-card.webp", fit: "cover" },
+          { title: "DVF skills prism card", video: "/images/playground/comp-dvf-prism-card.mp4", poster: "/images/playground/comp-dvf-prism-card-poster.webp", fit: "cover" },
+          { title: "Wallet account stack", image: "/images/playground/comp-wallet-account-stack.webp", fit: "cover" },
+          { title: "Voice picker card", image: "/images/playground/comp-voice-picker-card.webp", fit: "cover" },
+          { title: "YALA media player", video: "/images/playground/comp-yala-player.mp4", poster: "/images/playground/comp-yala-player-poster.webp", fit: "cover" },
+          { title: "Bluetooth scanning card", image: "/images/playground/comp-bluetooth-scanning.webp", fit: "cover" },
+        ],
+      },
+      {
+        id: "ui-micro",
+        title: "MICRO-ANIMATIONS",
+        intro: "Tiny moves that make a screen feel alive.",
+        items: [
+          { title: "Water-drop button", video: "/images/playground/water-drop-button.mp4", poster: "/images/playground/water-drop-button-poster.webp", fit: "cover" },
+          { title: "Listening state for a voice input", video: "/images/playground/listening.mp4", poster: "/images/playground/listening-poster.webp", fit: "cover" },
+          { title: "Pixel keycap logo", video: "/images/playground/pixel-keycap.mp4", poster: "/images/playground/pixel-keycap-poster.webp", fit: "cover" },
         ],
       },
       {
@@ -129,6 +197,19 @@ export const SITE = {
           { title: "Logo animation", video: "/images/playground/logo-animation.mp4", poster: "/images/playground/logo-animation-poster.webp", aspect: 16 / 9, fit: "cover" },
           { title: "ILLUSION type loop", video: "/images/playground/illusion-loop.mp4", poster: "/images/playground/illusion-loop-poster.webp", fit: "cover" },
           { title: "Voxel QR avatar", video: "/images/playground/voxel-qr.mp4", poster: "/images/playground/voxel-qr-poster.webp", fit: "cover" },
+        ],
+      },
+      {
+        id: "posters",
+        title: "POSTER DESIGN",
+        intro: "Loud type, strange characters and big feelings, each squeezed into a single frame.",
+        // square posters fill the card; the others sit whole inside it with a margin (fit: "frame")
+        items: [
+          { title: "The Last Lightkeeper", image: "/images/playground/poster-last-lightkeeper.webp", fit: "frame" },
+          { title: "The Catcher", image: "/images/playground/poster-the-catcher.webp", fit: "cover" },
+          { title: "Journey", image: "/images/playground/poster-journey.webp", fit: "frame" },
+          { title: "Fear of Death", image: "/images/playground/poster-fear-of-death.webp", fit: "frame" },
+          { title: "Kamran-458, The Saviour of This World", image: "/images/playground/poster-saviour-of-this-world.webp", fit: "cover" },
         ],
       },
     ],

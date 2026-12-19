@@ -5,7 +5,8 @@
 .play {
   position: relative;
   /* top: same gap as Selected Works → How my brain works (180px at 1892, incl. the brain's bottom padding) */
-  padding: clamp(40px, 3.44vw, 80px) var(--pad) clamp(64px, 6.1vw, 140px);
+  /* bottom: small, so cards → footer headline matches the other section gaps (~10vw) */
+  padding: clamp(40px, 3.44vw, 80px) var(--pad) clamp(12px, 0.9vw, 24px);
 }
 
 /* heading: Geist Medium 51.97, #1C1C1C */
@@ -17,6 +18,7 @@
 
 /* paragraph on the left, round arrow button on the right */
 .play__row {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -27,6 +29,20 @@
   max-width: 43vw;
   font: var(--fw-regular) clamp(15px, 1.227vw, 28px) / 1.51 var(--font-body);
   color: #323232;
+}
+/* small brand icon on the right (e.g. Supercell on the finalist row) — 68px at 1892 */
+.play__badge {
+  flex: none;
+  width: clamp(36px, 3.6vw, 72px);
+  height: clamp(36px, 3.6vw, 72px);
+  object-fit: contain;
+  border-radius: clamp(7px, 0.6vw, 12px);
+  /* out of the flow so it doesn't push the intro down: bottom lines up with the
+     intro line, top sits just under the heading, a little in from the edge */
+  position: absolute;
+  right: clamp(0px, 1.6vw, 36px);
+  bottom: 0;
+  display: block;
 }
 .play__intro strong { font-weight: var(--fw-semibold); color: #171717; }
 
@@ -79,6 +95,11 @@
 }
 .play__card.is-cover img,
 .play__card.is-cover video { width: 100%; height: 100%; object-fit: cover; }
+/* a piece whose shape doesn't match the card (e.g. a tall poster): shown whole, with a margin */
+.play__card.is-frame img,
+.play__card.is-frame video { width: 84%; height: 84%; object-fit: contain; }
+.play__card.is-open { cursor: pointer; }
+.play__ring.is-drag .play__card.is-open { cursor: grabbing; }
 .play__card:focus-visible { outline: 2px solid var(--heat-1); outline-offset: -2px; }
 
 /* placeholder until an image is added — also shown if a file can't be found */
@@ -98,4 +119,9 @@
   .play__ring { margin-top: 20px; }
   .play__title { font-size: clamp(28px, 8vw, 40px); }
   .play__intro { max-width: none; font-size: 15px; }
+}
+
+/* phones: keep the intro clear of the badge */
+@media (max-width: 767px) {
+  .play__row.has-badge { padding-right: 52px; }
 }

@@ -17,7 +17,10 @@ export default function Header({ page = "home" }) {
   const filterRef = useRef(null);
   const imageRef = useRef(null);
   const lensId = "lens" + useId().replace(/[^a-zA-Z0-9]/g, "");
-  const [active, setActive] = useState(page === "home" ? "home" : page);   // other pages: their own nav item stays lit
+  // other pages: their own nav item stays lit · home: start on the section in the URL (/#works → Works),
+  // so arriving from another page the line is already where it stretched to
+  const [active, setActive] = useState(() =>
+    page === "home" ? (SITE.nav.find((i) => i.href && i.href === window.location.hash)?.id || "home") : page);
   const [tipOpen, setTipOpen] = useState(false);
   const navSlotRef = useRef(null);
   const navLayerRef = useRef(null);

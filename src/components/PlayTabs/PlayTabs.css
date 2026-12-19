@@ -1,0 +1,94 @@
+/* Tab bar — sizes from the layout at 1892: tabs 44px tall, 15px labels, 17px apart,
+   on a white pixel-cornered tray. Pixel (stepped) corners everywhere. */
+.ptabs {
+  position: relative;
+  display: inline-block;
+  --tabn: clamp(2px, 0.16vw, 4px);       /* corner step of a tab */
+  --trayn: clamp(3px, 0.26vw, 6px);      /* corner step of the white tray (a bit chunkier) */
+  --tpad: clamp(6px, 0.55vw, 12px);      /* tray padding around the tabs */
+}
+.ptabs__pill, .ptabs__tab { --n: var(--tabn); }
+.ptabs__list, .ptabs__edge { --n: var(--trayn); }
+.ptabs__list,
+.ptabs__edge,
+.ptabs__pill,
+.ptabs__tab::before {
+  clip-path: polygon(
+    0 calc(2 * var(--n)), var(--n) calc(2 * var(--n)), var(--n) var(--n), calc(2 * var(--n)) var(--n), calc(2 * var(--n)) 0,
+    calc(100% - 2 * var(--n)) 0, calc(100% - 2 * var(--n)) var(--n), calc(100% - var(--n)) var(--n), calc(100% - var(--n)) calc(2 * var(--n)), 100% calc(2 * var(--n)),
+    100% calc(100% - 2 * var(--n)), calc(100% - var(--n)) calc(100% - 2 * var(--n)), calc(100% - var(--n)) calc(100% - var(--n)), calc(100% - 2 * var(--n)) calc(100% - var(--n)), calc(100% - 2 * var(--n)) 100%,
+    calc(2 * var(--n)) 100%, calc(2 * var(--n)) calc(100% - var(--n)), var(--n) calc(100% - var(--n)), var(--n) calc(100% - 2 * var(--n)), 0 calc(100% - 2 * var(--n))
+  );
+}
+.ptabs__list {
+  position: relative;
+  display: flex;
+  gap: clamp(6px, 0.9vw, 20px);
+  padding: var(--tpad);
+  background: #FFFFFF;
+}
+/* a 1px pixel outline + soft lift behind the white tray, so it reads on the white page */
+.ptabs__edge {
+  position: absolute;
+  inset: -1px;
+  background: rgba(28, 28, 28, 0.09);
+  pointer-events: none;
+}
+
+/* the dark selected pill (moves between tabs) */
+.ptabs__pill {
+  position: absolute;
+  top: var(--tpad);
+  bottom: var(--tpad);
+  z-index: 1;
+  background: #1C1C1C;
+  opacity: 0;
+}
+.ptabs__pill.is-ready { opacity: 1; }
+
+.ptabs__tab {
+  position: relative;                    /* no z-index: its layers join the tray's stack */
+  height: clamp(34px, 2.33vw, 52px);
+  padding: 0 clamp(14px, 1.95vw, 44px);
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: var(--fw-medium) clamp(12px, 0.8vw, 18px) / 1 var(--font-body);
+  letter-spacing: 0.02em;
+  color: #5A5A5A;
+  -webkit-tap-highlight-color: transparent;
+}
+.ptabs__tab::before {                     /* light grey tab */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: #EBEBEB;
+  transition: background .2s;
+}
+.ptabs__tab:hover::before { background: #E2E2E2; }
+.ptabs__label {
+  position: relative;
+  z-index: 2;                             /* above the dark pill */
+  transition: color .25s .08s;
+}
+.ptabs__tab:hover .ptabs__label { color: #1C1C1C; }
+.ptabs__tab.is-active .ptabs__label { color: #FFFFFF; }
+.ptabs__tab:focus-visible { outline: 2px solid #3B5BD9; outline-offset: 3px; }
+
+/* the venom tendrils (drawn on a canvas that spills around the bar) */
+.ptabs__venom {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* a tab the venom has grabbed: twitches a little */
+.ptabs__tab.is-venom { animation: ptabs-twitch .16s steps(2, jump-none) infinite; }
+.ptabs__tab.is-venom .ptabs__label { color: #1C1C1C; }
+@keyframes ptabs-twitch {
+  0%   { transform: translate(0, 0); }
+  50%  { transform: translate(1px, -1px); }
+  100% { transform: translate(-1px, 1px); }
+}
+@media (prefers-reduced-motion: reduce) { .ptabs__tab.is-venom { animation: none; } }
