@@ -22,20 +22,20 @@
 html.is-gaming .header,
 html.is-gaming .nav-blend { opacity: 0 !important; visibility: hidden; pointer-events: none; transition: opacity .3s; }
 
-/* the play button in the middle of the strip (215 × 80 at 1892) */
+/* the play button in the middle of the strip — vs EMAIL ME (210 × 68): ~79% as wide, ~96% as tall → 165 × 65 at 1892 */
 .bgame__play.pxbtn {
-  --px-notch: clamp(4px, 0.53vw, 12px);
+  --px-notch: clamp(4px, 0.43vw, 10px);
   --px-cell: 6px;
   position: absolute;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
   z-index: 2;
-  gap: clamp(10px, 0.8vw, 18px);
-  height: clamp(48px, 4.23vw, 96px);
-  min-width: clamp(140px, 11.36vw, 260px);   /* 215px at 1892 */
-  padding: 0 clamp(20px, 1.85vw, 44px);
-  font: var(--fw-medium) clamp(15px, 1.43vw, 32px) / 1 var(--font-body);
+  gap: clamp(6px, 0.5vw, 12px);
+  height: clamp(42px, 3.44vw, 78px);
+  min-width: clamp(110px, 8.73vw, 198px);
+  padding: 0 clamp(14px, 1.2vw, 27px);
+  font: var(--fw-medium) clamp(12px, .89vw, 20px) / 1 var(--font-body);
   text-transform: none;
   letter-spacing: 0;
 }
@@ -76,7 +76,7 @@ html.is-gaming .nav-blend { opacity: 0 !important; visibility: hidden; pointer-e
 }
 .bgame__picker button[aria-pressed="true"] { background: #1C1C1C; border-color: #1C1C1C; color: #FFF; }
 .bgame__picker button:focus-visible { outline: 2px solid var(--heat-1); outline-offset: 2px; }
-.bgame__icon { width: clamp(12px, 0.9vw, 20px); height: auto; animation: bgame-turn 2s steps(1) infinite; }
+.bgame__icon { width: clamp(9px, 0.65vw, 15px); height: auto; animation: bgame-turn 2s steps(1) infinite; }
 @keyframes bgame-turn { 0% { transform: rotate(0) } 25% { transform: rotate(90deg) } 50% { transform: rotate(180deg) } 75% { transform: rotate(270deg) } }
 
 /* HUD: score top-left, close top-right, controls bottom-right (like the reference) */
