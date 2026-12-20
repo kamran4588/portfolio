@@ -12,16 +12,16 @@ import "./HeroPhoto.css";
    ========================================================= */
 const FX = {
   cell: 4,          // px — glitch pixel size
-  duration: 560,    // ms — how long the grow glitch lasts
+  duration: 420,    // ms — how long the grow glitch lasts
   fps: 16,          // choppy flicker rhythm
-  edge: 0.42,       // chance a cell on the outer edge lights up (fades inward)
+  edge: 0.2,        // chance a cell on the outer edge lights up (fades inward)
   depth: 3,         // cells — how deep the edge band reaches
-  inner: 0.025,     // sparse heat cells inside the photo
-  strays: 0.07,     // stray cells just outside the edge
-  slices: 2,        // photo slices that jump sideways per tick
-  shift: 6,         // px — max slice jump
-  notch: 0.2,       // chance an edge step of the photo gets bitten in (ragged pixel edge)
-  notchDepth: 2,    // cells — deepest bite
+  inner: 0.01,      // sparse heat cells inside the photo
+  strays: 0.03,     // stray cells just outside the edge
+  slices: 1,        // photo slices that jump sideways per tick
+  shift: 3,         // px — max slice jump
+  notch: 0.1,       // chance an edge step of the photo gets bitten in (ragged pixel edge)
+  notchDepth: 1,    // cells — deepest bite
 };
 
 /* ragged, pixel-stepped outline for the photo while it glitches (bites go inward only) */
@@ -35,7 +35,7 @@ function raggedClip(w, h, C, p) {
   return `polygon(${pts.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(",")})`;
 }
 // finer ripple glitch for this small photo (the big portrait uses the defaults)
-const RIPPLE = { block: 3, radius: 16, dragBand: 6, dragLength: 30, maxDrag: 70 };
+const RIPPLE = { block: 3, radius: 12, dragBand: 5, dragLength: 22, maxDrag: 40, dragAmount: 0.8, energyGain: 0.03, tint: 0.35 };
 
 export default function HeroPhoto({ src, alt, caption, ...rest }) {
   const rootRef = useRef(null);
