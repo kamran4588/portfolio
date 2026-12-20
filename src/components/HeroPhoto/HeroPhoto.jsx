@@ -4,7 +4,8 @@ import "./HeroPhoto.css";
 
 /* =========================================================
    HERO PHOTO — small square photo + caption (bottom-left of the hero)
-   • Hover / focus: the photo grows 50% from its bottom-left corner.
+   • Mouse: hover grows the photo 50%. Touch: tap grows it, tap it again
+     (or tap anywhere else) to shrink it back.
    • While it grows (and shrinks back) a short heat-map glitch runs:
      heat pixels crawl along the moving edge, a few stray pixels pop
      outside it, and thin slices of the photo jump sideways.
@@ -112,6 +113,20 @@ export default function HeroPhoto({ src, alt, caption, ...rest }) {
     };
 
     const burst = () => { size(); until = performance.now() + FX.duration; lastTick = -1; if (!raf) raf = requestAnimationFrame(frame); };
+
+    // phones / tablets: tap the photo to grow it, tap it again (or anywhere else) to shrink it
+    const onTap = (e) => {
+      if (e.pointerType === "mouse") return;            // mouse uses hover
+      root.classList.toggle("is-open");
+      burst();
+    };
+    const onOutside = (e) => {
+      if (!root.classList.contains("is-open") || root.contains(e.target)) return;
+      root.classList.remove("is-open");
+      burst();
+    };
+    root.addEventListener("pointerup", onTap);
+    document.addEventListener("pointerdown", onOutside, true);
     root.addEventListener("mouseenter", burst);
     root.addEventListener("mouseleave", burst);
     root.addEventListener("focusin", burst);
@@ -124,6 +139,8 @@ export default function HeroPhoto({ src, alt, caption, ...rest }) {
       root.removeEventListener("mouseleave", burst);
       root.removeEventListener("focusin", burst);
       root.removeEventListener("focusout", burst);
+      root.removeEventListener("pointerup", onTap);
+      document.removeEventListener("pointerdown", onOutside, true);
       window.removeEventListener("resize", size);
     };
   }, []);

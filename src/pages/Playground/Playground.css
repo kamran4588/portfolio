@@ -18,7 +18,7 @@
 .pghero__title {
   width: fit-content;                    /* hover area = the word itself */
   margin: 0 auto;
-  font: var(--fw-semibold) clamp(40px, 5.34vw, 128px) / 1.1 var(--font-display);
+  font: var(--fw-semibold) clamp(32px, 3.7vw, 80px) / 1.1 var(--font-display);   /* same size as the home hero heading: 70px at 1892 */
   letter-spacing: -0.01em;
   color: #1C1C1C;
 }

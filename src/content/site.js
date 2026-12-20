@@ -25,11 +25,12 @@ export const SITE = {
   intro: [
     { text: "I’m Kamran, a " },
     { text: "product designer", em: true },
-    { text: " I’m Kamran, a product designer focused on spotting real user friction and designing simple, validated solutions." },
+    { text: " turning raw research and complex ideas into products with intuitive experiences." },
   ],
 
-  // pixel heat blobs on the left + right edges of the hero (HeroField). true = on, false = off
-  heroSidePixels: false,
+  // hero side effects (true = on, false = off)
+  heroSideWave: true,      // soft blue pixel columns waving down both sides (the early look) — HeroSideWave
+  heroSidePixels: false,   // heat-map pixel blobs in the corners — HeroField
 
   // small square photo at the bottom-left of the hero (lines up with the zero-gravity toggle)
   heroBadge: {
@@ -82,13 +83,13 @@ export const SITE = {
     //   aspect: width ÷ height of the card (all cards have the same height; leave out for a square)
     //   fit: "cover" fills the whole card · leave out to centre it inside the grey card
     items: [
-      { title: "Portfolio hero loop", video: "/images/playground/portfolio-loop.mp4", poster: "/images/playground/portfolio-loop-poster.webp", aspect: 16 / 9, fit: "cover" },
-      { title: "Voxel QR avatar", video: "/images/playground/voxel-qr.mp4", poster: "/images/playground/voxel-qr-poster.webp", fit: "cover" },
+      { title: "Component orbit", video: "/images/playground/component-orbit.mp4", poster: "/images/playground/component-orbit-poster.webp", interactive: "/interactive/component-orbit.html", aspect: 16 / 9, fit: "cover" },
       { title: "Listening state for a voice input", video: "/images/playground/listening.mp4", poster: "/images/playground/listening-poster.webp", fit: "cover" },
+      { title: "Voxel QR avatar", video: "/images/playground/voxel-qr.mp4", poster: "/images/playground/voxel-qr-poster.webp", fit: "cover" },
+      { title: "Keycap globe", video: "/images/playground/keycap-globe.mp4", poster: "/images/playground/keycap-globe-poster.webp", interactive: "/interactive/keycap-globe.html", aspect: 16 / 9, fit: "cover" },
       { title: "Upcoming payments card", image: "/images/playground/comp-upcoming-payments-card.webp", fit: "cover" },
       { title: "JUMP type loop", video: "/images/playground/jump-loop.mp4", poster: "/images/playground/jump-loop-poster.webp", fit: "cover" },
-      { title: "Weather stats", image: "/images/playground/screen-weather-stats.webp", fit: "cover" },
-      { title: "YALA media player", video: "/images/playground/yala-player.mp4", poster: "/images/playground/yala-player-poster.webp", fit: "cover" },
+      { title: "YALA media player", video: "/images/playground/yala-player.mp4", videoSound: "/images/playground/yala-player-sound.mp4", poster: "/images/playground/yala-player-poster.webp", fit: "cover" },
     ],
   },
 
@@ -100,17 +101,17 @@ export const SITE = {
     // `sections` = which rows below it shows ("all" = every row). A tab with no rows shows `empty`.
     tabs: [
       {
-        id: "all", label: "ALL", title: "PLAYGROUND",
+        id: "all", label: "ALL", title: "Playground",
         intro: "Side projects, experiments and ideas I couldn't stop thinking about. No briefs, no deadlines, just curiosity with a cursor.",
         sections: ["skins", "ui-interaction", "motion", "posters"],
       },
       {
-        id: "ui", label: "UI", title: "UI WORK",
+        id: "ui", label: "UI", title: "UI work",
         intro: "Screens, systems and the small details that make an interface feel right. Pixel-pushed until it clicks.",
-        sections: ["ui-visual", "ui-components", "ui-micro"],   // the UI work split three ways
+        sections: ["interactions", "ui-visual", "ui-components", "ui-micro"],   // the UI work split three ways
       },
       {
-        id: "live", label: "LIVE APP", title: "LIVE APPS",
+        id: "live", label: "LIVE APP", title: "Live apps",
         intro: "Things you can actually open, tap and break. Designed by me, running on the real internet.",
         sections: [],
         empty: "Cooking. Check back soon.",
@@ -160,7 +161,7 @@ export const SITE = {
           { title: "AI image workflow dashboard", image: "/images/playground/screen-ai-workflow-dashboard.webp", aspect: 1.29, fit: "cover" },
           { title: "Phone app flow", video: "/images/playground/shani-phone.mp4", poster: "/images/playground/shani-phone-poster.webp", fit: "cover" },
           { title: "Medicine tracker home", image: "/images/playground/screen-medicine-tracker.webp", fit: "cover" },
-          { title: "YALA media player", video: "/images/playground/yala-player.mp4", poster: "/images/playground/yala-player-poster.webp", fit: "cover" },
+          { title: "YALA media player", video: "/images/playground/yala-player.mp4", videoSound: "/images/playground/yala-player-sound.mp4", poster: "/images/playground/yala-player-poster.webp", fit: "cover" },
         ],
       },
       // ---- UI tab only: the UI work split into three rows (pieces can sit in more than one) ----
@@ -174,6 +175,7 @@ export const SITE = {
           { title: "Dose-T device app", image: "/images/playground/screen-dose-t.webp", fit: "cover" },
           { title: "Voice setup", image: "/images/playground/screen-voice-setup.webp", fit: "cover" },
           { title: "Medicine tracker home", image: "/images/playground/screen-medicine-tracker.webp", fit: "cover" },
+          { title: "Croma shopping home", image: "/images/playground/screen-croma-home.webp", fit: "cover" },
           { title: "AI image workflow dashboard", image: "/images/playground/screen-ai-workflow-dashboard.webp", aspect: 1.29, fit: "cover" },
         ],
       },
@@ -190,15 +192,28 @@ export const SITE = {
         ],
       },
       {
+        id: "interactions",
+        title: "INTERACTIONS",
+        intro: "Real, working pieces. Open one and play with it.",
+        // cover = video; `interactive` = the live, working version that opens in the pop-up
+        items: [
+          { title: "Component orbit", video: "/images/playground/component-orbit.mp4", poster: "/images/playground/component-orbit-poster.webp", interactive: "/interactive/component-orbit.html", aspect: 16 / 9, fit: "cover" },
+          { title: "YALA pixel player", video: "/images/playground/yala-player.mp4", poster: "/images/playground/yala-player-poster.webp", interactive: "/interactive/yala-pixel-player.html", fit: "cover" },
+          { title: "Keycap globe", video: "/images/playground/keycap-globe.mp4", poster: "/images/playground/keycap-globe-poster.webp", interactive: "/interactive/keycap-globe.html", aspect: 16 / 9, fit: "cover" },
+          { title: "Listening state for a voice input", video: "/images/playground/listening.mp4", poster: "/images/playground/listening-poster.webp", interactive: "/interactive/voice-listening.html", fit: "cover" },
+          { title: "Works wall", video: "/images/playground/works-wall.mp4", poster: "/images/playground/works-wall-poster.webp", interactive: "/interactive/works-wall.html", aspect: 16 / 9, fit: "cover" },
+        ],
+      },
+      {
         id: "ui-micro",
         title: "MICRO-ANIMATIONS",
         intro: "Tiny moves that make a screen feel alive.",
         items: [
           { title: "Water-drop button", video: "/images/playground/water-drop-button.mp4", poster: "/images/playground/water-drop-button-poster.webp", fit: "cover" },
-          { title: "Listening state for a voice input", video: "/images/playground/listening.mp4", poster: "/images/playground/listening-poster.webp", fit: "cover" },
           { title: "Pixel keycap logo", video: "/images/playground/pixel-keycap.mp4", poster: "/images/playground/pixel-keycap-poster.webp", fit: "cover" },
           { title: "DVF skills card", video: "/images/playground/dvf-prism-card.mp4", poster: "/images/playground/dvf-prism-card-poster.webp", fit: "cover" },
-          { title: "YALA media player", video: "/images/playground/yala-player.mp4", poster: "/images/playground/yala-player-poster.webp", fit: "cover" },
+          { title: "Portfolio hero loop", video: "/images/playground/portfolio-loop.mp4", poster: "/images/playground/portfolio-loop-poster.webp", aspect: 16 / 9, fit: "cover" },
+          { title: "Plan a 3-day UI challenge", video: "/images/playground/ui-challenge-loop.mp4", poster: "/images/playground/ui-challenge-loop-poster.webp", aspect: 16 / 9, fit: "cover" },
         ],
       },
       {
@@ -224,6 +239,8 @@ export const SITE = {
           { title: "Journey", image: "/images/playground/poster-journey.webp", fit: "frame" },
           { title: "Fear of Death", image: "/images/playground/poster-fear-of-death.webp", fit: "frame" },
           { title: "Kamran-458, The Saviour of This World", image: "/images/playground/poster-saviour-of-this-world.webp", fit: "cover" },
+          { title: "The Path of Least Resistance", image: "/images/playground/poster-least-resistance.webp", fit: "frame" },
+          { title: "One Signal, Many Voices", image: "/images/playground/poster-many-voices.webp", fit: "frame" },
         ],
       },
     ],

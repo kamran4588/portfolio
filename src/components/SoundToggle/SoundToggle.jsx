@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import ScrambleText from "../ScrambleText/ScrambleText";
 import useMagnetic from "../../hooks/useMagnetic";
-import { soundOn, soundOff, getFrequencies } from "../../lib/audioEngine";
+import { soundOn, soundOff, getFrequencies, isSoundOn } from "../../lib/audioEngine";
 import "./SoundToggle.css";
 
 /* =========================================================
@@ -12,10 +12,12 @@ import "./SoundToggle.css";
 const BARS = 24;
 
 export default function SoundToggle(props) {
-  const [on, setOn] = useState(false);
+  // the music lives in a page-independent engine, so a new page's header
+  // starts in whatever state the sound is already in
+  const [on, setOn] = useState(isSoundOn);
   const [hoverTick, setHoverTick] = useState(0);
   const canvasRef = useRef(null);
-  const onRef = useRef(false);
+  const onRef = useRef(isSoundOn());
   const pointer = useRef({ x: 0, inside: false });
 
   // the line is pulled toward the cursor (label stays put)
@@ -28,8 +30,8 @@ export default function SoundToggle(props) {
     next ? soundOn() : soundOff();
   };
 
-  // stop the music if the component unmounts
-  useEffect(() => () => { if (onRef.current) soundOff(); }, []);
+  // NOTE: no cleanup on unmount on purpose — switching pages must not stop the music.
+  // Only clicking the toggle turns it off.
 
   /* ---------- waveform loop ---------- */
   useEffect(() => {
@@ -37,7 +39,7 @@ export default function SoundToggle(props) {
     const c2d = canvas.getContext("2d");
     const freq = new Uint8Array(256);
     const heights = new Float32Array(BARS);
-    let amp = 0, hover = 0, raf = 0, cssW = 0, cssH = 0, dpr = 1;
+    let amp = 0, hover = 0, raf = 0, cssW = 0, cssH = 0, dpr = 1, flatDrawn = false;
 
     const fit = () => {
       const r = canvas.getBoundingClientRect();
@@ -45,6 +47,7 @@ export default function SoundToggle(props) {
       cssW = r.width; cssH = r.height;
       canvas.width = Math.round(cssW * dpr);
       canvas.height = Math.round(cssH * dpr);
+      flatDrawn = false;
     };
     fit();
     const ro = new ResizeObserver(fit);
@@ -56,6 +59,10 @@ export default function SoundToggle(props) {
       hover += ((pointer.current.inside ? 1 : 0) - hover) * 0.12;
       const hasAudio = getFrequencies(freq);
 
+      // sound off, settled and not hovered → the flat line is already drawn; skip the work
+      if (!onRef.current && amp < 0.003 && hover < 0.003) {
+        if (!flatDrawn) flatDrawn = true; else { raf = requestAnimationFrame(draw); return; }
+      } else flatDrawn = false;
       const ink = getComputedStyle(canvas).color;
       c2d.setTransform(dpr, 0, 0, dpr, 0, 0);
       c2d.clearRect(0, 0, cssW, cssH);

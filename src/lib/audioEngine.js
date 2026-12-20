@@ -111,6 +111,18 @@ export async function playGlitch(direction) {
   if (t) playFromStart(t);
 }
 
+/** Turn the site music down while something else plays sound (e.g. a video in the pop-up). */
+export function duck(on) {
+  if (!ctx || !master) return;
+  const vol = SITE.audio.volume ?? 0.8;
+  ramp(master, on ? vol * 0.12 : vol, 0.4);
+}
+
+/** Is SOUND ON right now? (the toggle reads this when a new page mounts it) */
+export function isSoundOn() {
+  return isOn;
+}
+
 /** Fills `arr` (Uint8Array(256)) with frequency data. Returns false if audio not started. */
 export function getFrequencies(arr) {
   if (!analyser) return false;

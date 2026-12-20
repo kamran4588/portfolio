@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import PixelButton from "../PixelButton/PixelButton";
 import { subscribeLightbox, closeLightbox, getLightbox } from "../../lib/playLightbox";
+import { duck } from "../../lib/audioEngine";
 import "./PlayLightbox.css";
 
 /* =========================================================
@@ -17,6 +18,8 @@ export const LB = {
   margin: 0.016,      // gap around the panel × screen width (≈ 26px at 1600) — it covers almost the whole page
   marginMin: 16,      // px, never less (phones)
   marginMax: 32,      // px, never more
+  liveAspect: 16 / 9, // live, working pieces open in a browser-shaped window (an item can set its own `liveAspect`)
+  liveFillBelow: 700, // px screen width: below this a live piece fills the pop-up instead
   // the panel HUGS the piece: as big as fits on screen in the piece's own shape, plus a white frame
   // (padding is in PlayLightbox.css: .plb__panel), the × sits in its own row above the piece
   open: 620,          // ms
@@ -62,6 +65,8 @@ export default function PlayLightbox() {
     const m = cur?.el?.querySelector?.("img, video");
     const nw = m && (m.naturalWidth || m.videoWidth), nh = m && (m.naturalHeight || m.videoHeight);
     aspect.current = nw && nh ? nw / nh : cur?.item?.aspect || 1;
+    // live pieces are web pages → give them a real browser-shaped window, not the cover's shape
+    if (cur?.item?.interactive) aspect.current = cur.item.liveAspect || LB.liveAspect;
   };
   // size the piece as big as fits on screen in its own shape — the panel hugs it
   const fit = () => {
@@ -74,7 +79,8 @@ export default function PlayLightbox() {
     const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
     const headH = head.offsetHeight + parseFloat(getComputedStyle(head).marginBottom || 0);
     const availW = vw - 2 * m - padX, availH = vh - 2 * m - padY - headH;
-    const a = aspect.current;
+    // phones: a live page just fills the space it gets
+    const a = cur.item.interactive && vw < LB.liveFillBelow ? availW / availH : aspect.current;
     const w = Math.min(availW, availH * a), h = w / a;
     box.style.width = Math.round(w) + "px"; box.style.height = Math.round(h) + "px";
   };
@@ -207,11 +213,40 @@ export default function PlayLightbox() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cur]);
 
+  // ---- video with sound (item.videoSound): started inside the click (see playLightbox.js),
+  //      adopted here, so it plays with its voice on. If a browser still says no, a clear
+  //      "Tap for sound" chip sits on the video. ----
+  const [vidMuted, setVidMuted] = useState(true);
+  const slotRef = useRef(null);
+  useEffect(() => {
+    if (!cur || !cur.soundVideo) return;
+    const v = cur.soundVideo, slot = slotRef.current;
+    if (!slot) return;
+    v.addEventListener("loadedmetadata", onMedia);
+    slot.replaceWith(v);                    // the real <video> takes the slot's place in the box
+    slotRef.current = v;
+    let gone = false;
+    (cur.soundPlay || v.play())
+      .then(() => { if (!gone) { v.muted = false; setVidMuted(false); duck(true); } })
+      .catch(() => { if (gone) return; v.muted = true; setVidMuted(true); v.play().catch(() => {}); });
+    if (v.readyState >= 1) onMedia({ target: v });
+    return () => { gone = true; v.removeEventListener("loadedmetadata", onMedia); duck(false); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cur]);
+  const toggleVidSound = () => {
+    const v = cur && cur.soundVideo;
+    if (!v) return;
+    v.muted = !v.muted;
+    setVidMuted(v.muted);
+    duck(!v.muted);
+    if (!v.muted) v.play().catch(() => {});
+  };
+
   // ---- zoom: scroll / pinch to zoom toward the pointer, drag to move, double-click to reset ----
   const [zoomPct, setZoomPct] = useState(100);
   const zoomApi = useRef({ reset: () => {} });
   useEffect(() => {
-    if (!cur) return;
+    if (!cur || cur.item.interactive) return;   // live pieces handle their own mouse / touch
     const box = boxRef.current;
     if (!box) return;
     let z = 1, tx = 0, ty = 0;            // target
@@ -355,7 +390,14 @@ export default function PlayLightbox() {
           </PixelButton>
           {/* right side of the × row: zoom level + reset once zoomed; on touch screens a one-line tip */}
           <div className="plb__zoom" aria-live="polite">
-            {zoomPct > 101
+            {it.videoSound && (
+              <button type="button" className="plb__reset plb__sound" onClick={toggleVidSound} aria-pressed={!vidMuted}>
+                {vidMuted ? "Sound off" : "Sound on"}
+              </button>
+            )}
+            {it.interactive
+              ? <span className="plb__tip plb__livetag">Live · go ahead, play with it</span>
+              : zoomPct > 101
               ? <>
                   <span className="plb__pct">{zoomPct}%</span>
                   <button type="button" className="plb__reset" onClick={() => zoomApi.current.reset()}>Reset</button>
@@ -365,10 +407,36 @@ export default function PlayLightbox() {
         </div>
         {/* heat pixels while it pops — inside the panel, so they stay in the white box */}
         <canvas className="plb__fx" ref={fxRef} aria-hidden="true" />
-        <div className="plb__box plb__in" ref={boxRef} style={{ opacity: 0 }}>
-          {it.video
+        <div className={`plb__box plb__in ${it.interactive ? "is-live" : ""}`} ref={boxRef} style={{ opacity: 0 }}>
+          {it.interactive
+            ? <iframe src={it.interactive} title={`${it.title} — live`} allow="autoplay; fullscreen" loading="eager"
+                onLoad={(e) => {
+                  // Esc inside the live piece still closes the pop-up (same site, so we can listen in)
+                  try { e.currentTarget.contentWindow.addEventListener("keydown", (k) => { if (k.key === "Escape") close(); }); } catch { /* ignore */ }
+                  // never show the live page's own scrollbars (it can still scroll with wheel / touch)
+                  const f = e.currentTarget;
+                  try {
+                    const st = f.contentDocument.createElement("style");
+                    st.textContent = "html,body{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none;width:0;height:0}";
+                    f.contentDocument.head.appendChild(st);
+                  } catch { /* ignore */ }
+                  // a piece wider than the window (small phones) → scale it down to fit instead of side-scrolling
+                  setTimeout(() => {
+                    try {
+                      const d = f.contentDocument.documentElement;
+                      const over = d.scrollWidth / f.clientWidth;
+                      if (over > 1.01) d.style.zoom = String(1 / over);
+                    } catch { /* ignore */ }
+                  }, 600);
+                }} />
+            : cur.soundVideo
+            ? <span className="plb__vslot" ref={slotRef} />
+            : it.video
             ? <video src={it.video} poster={it.poster} muted loop playsInline autoPlay preload="auto" draggable={false} onLoadedMetadata={onMedia} />
             : it.image ? <img src={it.image} alt={it.title} draggable={false} onLoad={onMedia} /> : null}
+          {cur.soundVideo && vidMuted && (
+            <button type="button" className="plb__tapsound" onClick={toggleVidSound}>Tap for sound</button>
+          )}
         </div>
       </div>
     </div>

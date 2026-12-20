@@ -336,6 +336,12 @@ export default function PlayTabs({ tabs, active, onChange }) {
       if (inside || was) kick.current();
     };
     const leave = () => { hover.current = { ...hover.current, in: false }; kick.current(); };
+    // the page scrolls under a still cursor → re-check, so the hand lets go (and stops working) once the tabs move away
+    let lastPt = null;
+    const remember = (e) => { lastPt = { clientX: e.clientX, clientY: e.clientY }; };
+    const onScroll = () => { if (lastPt && hover.current.in) move({ pointerType: "mouse", ...lastPt }); };
+    window.addEventListener("pointermove", remember, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     // phones: the thumb acts as the cursor — touching / sliding near the tabs wakes the hand,
     // lifting it lets the hand pull back a moment later
     let liftT = 0;
@@ -351,7 +357,9 @@ export default function PlayTabs({ tabs, active, onChange }) {
     window.addEventListener("touchend", lift, { passive: true });
     window.addEventListener("touchcancel", lift, { passive: true });
     document.documentElement.addEventListener("pointerleave", leave);
+    const offScroll = () => { window.removeEventListener("pointermove", remember); window.removeEventListener("scroll", onScroll); };
     return () => {
+      offScroll();
       clearTimeout(liftT);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("touchstart", touch);

@@ -5,6 +5,7 @@ import PlaygroundSection from "../../components/PlaygroundSection/PlaygroundSect
 import Footer from "../../components/Footer/Footer";
 import PlayLightbox from "../../components/PlayLightbox/PlayLightbox";
 import ClickHint from "../../components/ClickHint/ClickHint";
+import LazyMount from "../../components/LazyMount/LazyMount";
 import PlayTabs from "../../components/PlayTabs/PlayTabs";
 import { useRef, useState } from "react";
 import useWeightHover from "../../hooks/useWeightHover";
@@ -26,7 +27,8 @@ export default function Playground() {
   useWeightHover(titleRef, ".pghero__char");            // letters get bolder near the cursor, like the home heading                       // only animate on a tab switch (the page has its own entrance)
   const pick = (id) => { if (id !== tab) { switched.current = true; setTab(id); } };
   const cur = P.tabs.find((t) => t.id === tab) || P.tabs[0];
-  const rows = cur.sections === "all" ? P.sections : P.sections.filter((s) => cur.sections.includes(s.id));
+  // rows follow the order written in the tab's `sections` list
+  const rows = cur.sections === "all" ? P.sections : cur.sections.map((id) => P.sections.find((s) => s.id === id)).filter(Boolean);
   return (
     <div className="pgpage">
       <HeatTrail />
@@ -53,6 +55,8 @@ export default function Playground() {
         <div className={`pgpage__rows ${switched.current ? "is-switch" : ""}`} id="ptab-panel" role="tabpanel" aria-labelledby={`ptab-${cur.id}`} key={cur.id}>
         {rows.length === 0 && <p className="pgpage__empty">{cur.empty}</p>}
         {rows.map((s) => (
+          // each row builds only when it comes near the screen → the page opens light
+          <LazyMount key={s.id} minHeight="46vw">
           <PlaygroundSection
             key={s.id}
             id={s.id}
@@ -65,6 +69,7 @@ export default function Playground() {
             openCards
             badge={s.badge}
           />
+          </LazyMount>
         ))}
         </div>
       </main>

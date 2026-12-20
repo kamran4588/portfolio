@@ -284,7 +284,10 @@ export default function HeatTrail() {
       F.alive = alive;
       listeners.forEach((fn) => fn());
 
-      if (alive || target.inside || ripples.length) raf = requestAnimationFrame(frame);
+      // keep going only while something glows, the cursor is still gliding, or the page scrolls;
+      // a resting cursor over an empty page costs nothing (the next move restarts it)
+      const gliding = target.inside && (!pos.init || Math.abs(target.x - pos.x) > 0.4 || Math.abs(target.y - pos.y) > 0.4 || dS !== 0);
+      if (alive || gliding || ripples.length) raf = requestAnimationFrame(frame);
       else running = false;
     };
 

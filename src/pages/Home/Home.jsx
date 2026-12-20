@@ -3,10 +3,12 @@ import Header from "../../components/Header/Header";
 import GravityToggle from "../../components/GravityToggle/GravityToggle";
 import HeatTrail from "../../components/HeatTrail/HeatTrail";
 import HeroField from "../../components/HeroField/HeroField";
+import HeroSideWave from "../../components/HeroSideWave/HeroSideWave";
 import AfkGhost from "../../components/AfkGhost/AfkGhost";
 import NegativeMode from "../../components/NegativeMode/NegativeMode";
 import BrainSection from "../../components/BrainSection/BrainSection";
 import PlaygroundSection from "../../components/PlaygroundSection/PlaygroundSection";
+import LazyMount from "../../components/LazyMount/LazyMount";
 import Footer from "../../components/Footer/Footer";
 import ClickHint from "../../components/ClickHint/ClickHint";
 import WorkCard from "../../components/WorkCard/WorkCard";
@@ -47,6 +49,7 @@ export default function Home({ ready }) {
       <main>
         {/* ---------- hero ---------- */}
         <section id="home" className="hero">
+          {SITE.heroSideWave && <HeroSideWave ready={ready} />}
           {/* camera layer — gets the slow cinematic drift in zero gravity */}
           <div className="hero__stage" ref={stageRef}>
             <h1 className="hero__heading" aria-label={SITE.heroHeading.join(" ")} ref={headingRef}>
@@ -97,7 +100,7 @@ export default function Home({ ready }) {
         <BrainSection />
 
         {/* playground preview: rotating curved carousel + arrow to the playground page */}
-        <PlaygroundSection />
+        <LazyMount minHeight="46vw"><PlaygroundSection /></LazyMount>
       </main>
 
       {/* footer: CTA, info, block game — goes at the bottom of every page */}

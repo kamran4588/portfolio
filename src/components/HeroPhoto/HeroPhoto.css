@@ -2,6 +2,7 @@
    The photo grows 50% on hover from its bottom-left corner. It is absolutely placed inside a
    fixed-size box, so growing never moves anything else on the page. */
 .hero-photo {
+  -webkit-tap-highlight-color: transparent;
   --me: clamp(52px, 4.12vw, 104px);
   position: relative;
   z-index: 3;                        /* above the heat trail, like the toggle */
@@ -19,7 +20,12 @@
   background: #CFC3B7;
   transition: width .45s var(--ease-out), height .45s var(--ease-out);
 }
-.hero-photo:hover .hero-photo__img,
+/* grown: mouse hover (only on devices that really hover — phones get "sticky" hover)
+   or the tap toggle (.is-open, set in HeroPhoto.jsx) */
+@media (hover: hover) {
+  .hero-photo:hover .hero-photo__img { width: calc(var(--me) * 1.5); height: calc(var(--me) * 1.5); }
+}
+.hero-photo.is-open .hero-photo__img,
 .hero-photo:focus-within .hero-photo__img {
   width: calc(var(--me) * 1.5);
   height: calc(var(--me) * 1.5);

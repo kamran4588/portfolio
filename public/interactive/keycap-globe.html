@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keycap Globe · micro-interaction</title>
+<style>
+@font-face{font-family:Inter;font-weight:700;src:url(./vendor/fonts/inter-latin-700-normal.woff2) format("woff2")}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#02040a}
+body{background:
+  radial-gradient(70% 55% at 50% 108%, rgba(54,120,255,.85) 0%, rgba(30,80,220,.35) 45%, rgba(10,30,90,0) 100%),
+  linear-gradient(#02040a 0%, #040a1c 55%, #0b2470 100%);}
+#refl,#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+#refl{opacity:.22;filter:blur(5px);pointer-events:none}
+#gl{cursor:grab;touch-action:none}
+#gl.grabbing{cursor:grabbing}
+#gl.hover{cursor:pointer}
+.hint{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);font:500 12px/1 Inter,system-ui,sans-serif;letter-spacing:.02em;color:rgba(190,212,255,.55);user-select:none;pointer-events:none}
+</style>
+<script type="importmap">{"imports":{
+  "three":"./vendor/three/three.module.min.js",
+  "three/addons/":"./vendor/three/addons/"}}</script>
+</head><body>
+<canvas id="refl"></canvas>
+<div class="hint">Drag to spin · Click a key to send a wave</div>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// ---------- renderer / scene ----------
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setClearColor(0x000000,0);
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.domElement.id='gl'; document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const pm=new THREE.PMREMGenerator(renderer);
+scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture; scene.environmentIntensity=0.55;
+const camera=new THREE.PerspectiveCamera(30,1,0.1,100); camera.position.set(0,0,16.3);
+
+const key=new THREE.DirectionalLight(0xe6eeff,3.0); key.position.set(-5,7,8); scene.add(key);
+const rim=new THREE.DirectionalLight(0x3d7bff,2.6); rim.position.set(4,-6,-3); scene.add(rim);
+const under=new THREE.PointLight(0x2f6bff,60,14,1.6); under.position.set(0,-4.2,2.5); scene.add(under);
+scene.add(new THREE.HemisphereLight(0x9fbcff,0x0a1a40,0.35));
+
+const R=2.3, N=168, BASE=0.62, HT=0.4;
+const pitchG=new THREE.Group(); pitchG.position.y=0.55; scene.add(pitchG);   // drag pitch
+const tilt=new THREE.Group(); tilt.rotation.x=0.32; tilt.rotation.z=-0.12; pitchG.add(tilt);
+const globe=new THREE.Group(); tilt.add(globe);                                 // spin (yaw)
+const core=new THREE.Mesh(new THREE.SphereGeometry(R-0.02,64,48),new THREE.MeshStandardMaterial({color:0x040a18,roughness:0.9}));
+globe.add(core);
+
+// ---------- keycap geometry (tapered rounded box, slightly dished top) ----------
+function capGeo(){
+  const g=new RoundedBoxGeometry(1,HT/BASE,1,5,0.16);
+  const p=g.attributes.position, hh=HT/BASE/2;
+  for(let i=0;i<p.count;i++){
+    let x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+    const t=(y+hh)/(2*hh); const s=1-0.2*t;
+    x*=s; z*=s;
+    if(y>hh-0.05){ y-=0.035*(1-(x*x+z*z)/0.17); }
+    p.setXYZ(i,x,y+hh,z);
+  }
+  g.computeVertexNormals(); g.scale(BASE,BASE,BASE); return g;
+}
+const CAP=capGeo();
+const TOP=HT+0.003;
+
+// ---------- textures ----------
+function canvasTex(size,draw,srgb=true){
+  const c=document.createElement('canvas'); c.width=c.height=size; const g=c.getContext('2d'); draw(g,size);
+  const t=new THREE.CanvasTexture(c); if(srgb) t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return t;
+}
+let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647; return (seed-1)/2147483646;};
+const terrazzo=canvasTex(256,(g,s)=>{g.fillStyle='#e8eef9';g.fillRect(0,0,s,s);
+  const cols=['#1e4fe0','#0b1d47','#7fb0ff','#a9c6f5','#3a6fd8'];
+  for(let i=0;i<260;i++){g.fillStyle=cols[i%5];g.globalAlpha=0.85;g.beginPath();
+    const x=rnd()*s,y=rnd()*s,r=0.8+rnd()*2.6;g.ellipse(x,y,r,r*(0.5+rnd()*0.6),rnd()*3,0,7);g.fill();}});
+terrazzo.wrapS=terrazzo.wrapT=THREE.RepeatWrapping;
+const grain=canvasTex(256,(g,s)=>{const d=g.createImageData(s,s);for(let i=0;i<d.data.length;i+=4){const v=120+rnd()*120;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255;}g.putImageData(d,0,0);},false);
+grain.wrapS=grain.wrapT=THREE.RepeatWrapping; grain.repeat.set(3,3);
+const brushed=canvasTex(256,(g,s)=>{g.fillStyle='#808080';g.fillRect(0,0,s,s);for(let i=0;i<500;i++){const v=90+rnd()*90|0;g.strokeStyle=`rgb(${v},${v},${v})`;g.globalAlpha=.5;g.beginPath();const y=rnd()*s;g.moveTo(0,y);g.lineTo(s,y+rnd()*2-1);g.stroke();}},false);
+
+// ---------- CMF finishes (all blue family) ----------
+const MP=(o)=>new THREE.MeshPhysicalMaterial(o);
+const FIN=[
+ {w:6,name:'frost',   m:MP({color:0xe9eff9,roughness:0.55,roughnessMap:grain,clearcoat:0.25,clearcoatRoughness:0.4}),ink:'#18306e'},
+ {w:4,name:'terrazzo',m:MP({map:terrazzo,roughness:0.42,clearcoat:0.5,clearcoatRoughness:0.25}),ink:'#0b1d47'},
+ {w:4,name:'ice',     m:MP({color:0xbcd3ff,roughness:0.5,roughnessMap:grain,sheen:0.6,sheenColor:0xffffff}),ink:'#1b3e9c'},
+ {w:6,name:'cobalt',  m:MP({color:0x1766e8,roughness:0.28,clearcoat:1,clearcoatRoughness:0.12}),ink:'#e8f0ff'},
+ {w:4,name:'sky',     m:MP({color:0x4c9cff,roughness:0.45,roughnessMap:grain}),ink:'#ffffff'},
+ {w:6,name:'midnight',m:MP({color:0x0a1631,roughness:0.22,clearcoat:1,clearcoatRoughness:0.08}),ink:'#8fb6ff'},
+ {w:3,name:'navy',    m:MP({color:0x13296a,roughness:0.6,roughnessMap:grain,sheen:0.4,sheenColor:0x5b86ff}),ink:'#ffffff'},
+ {w:3,name:'anodized',m:MP({color:0x7d9fe0,metalness:0.9,roughness:0.32,roughnessMap:brushed}),ink:'#0a1840'},
+ {w:2,name:'cyan',    m:MP({color:0x35c8ff,roughness:0.3,clearcoat:0.8}),ink:'#06264f'},
+ {w:5,name:'glass',   m:MP({color:0xe4eeff,roughness:0.05,transmission:1,thickness:0.5,ior:1.42,attenuationColor:0x8cc0ff,attenuationDistance:2.2,clearcoat:1}),ink:'#bfe0ff',glass:true},
+];
+const bag=[]; FIN.forEach((f,i)=>{for(let k=0;k<f.w;k++)bag.push(i);});
+
+// ---------- legends ----------
+const GLYPHS=['Fx','Px','UI','Aa','Ux','⌘','#','pen','layers','check','arrow','search','frame','grid','spark','cursor','half','bezier'];
+function drawGlyph(g,s,name,ink){
+  g.clearRect(0,0,s,s); g.strokeStyle=g.fillStyle=ink; g.lineWidth=s*0.095; g.lineCap='round'; g.lineJoin='round';
+  const c=s/2, u=s/100;
+  const P=(pts,close)=>{g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x*u,y*u):g.moveTo(x*u,y*u));if(close)g.closePath();g.stroke();};
+  if(['Fx','Px','UI','Aa','Ux','⌘','#'].includes(name)){
+    g.font=`700 ${name.length>1?s*0.4:s*0.48}px Inter`; g.textAlign='center'; g.textBaseline='middle'; g.fillText(name,c,c+s*0.02); return;}
+  switch(name){
+    case 'pen': P([[50,22],[68,52],[56,72],[44,72],[32,52]],true); P([[50,22],[50,50]]); g.beginPath();g.arc(50*u,54*u,4*u,0,7);g.fill(); P([[42,80],[58,80]]); break;
+    case 'layers': P([[50,26],[76,40],[50,54],[24,40]],true); P([[24,52],[50,66],[76,52]]); P([[24,64],[50,78],[76,64]]); break;
+    case 'check': P([[28,52],[44,68],[74,34]]); break;
+    case 'arrow': P([[26,50],[74,50]]); P([[56,32],[74,50],[56,68]]); break;
+    case 'search': g.beginPath();g.arc(44*u,44*u,16*u,0,7);g.stroke(); P([[56,56],[74,74]]); break;
+    case 'frame': P([[36,24],[36,76]]);P([[64,24],[64,76]]);P([[24,36],[76,36]]);P([[24,64],[76,64]]); break;
+    case 'grid': for(const x of [30,50,70])for(const y of [30,50,70]){g.beginPath();g.arc(x*u,y*u,5*u,0,7);g.fill();} break;
+    case 'spark': g.beginPath();g.moveTo(50*u,22*u);g.quadraticCurveTo(54*u,46*u,78*u,50*u);g.quadraticCurveTo(54*u,54*u,50*u,78*u);g.quadraticCurveTo(46*u,54*u,22*u,50*u);g.quadraticCurveTo(46*u,46*u,50*u,22*u);g.fill(); break;
+    case 'cursor': g.beginPath();g.moveTo(34*u,24*u);g.lineTo(70*u,56*u);g.lineTo(52*u,58*u);g.lineTo(42*u,76*u);g.closePath();g.fill(); break;
+    case 'half': g.beginPath();g.arc(50*u,50*u,24*u,0,7);g.stroke(); g.beginPath();g.arc(50*u,50*u,24*u,-Math.PI/2,Math.PI/2);g.fill(); break;
+    case 'bezier': g.beginPath();g.moveTo(24*u,70*u);g.bezierCurveTo(30*u,24*u,70*u,76*u,76*u,30*u);g.stroke(); for(const [x,y] of [[24,70],[76,30]]){g.fillRect((x-6)*u,(y-6)*u,12*u,12*u);} break;
+  }
+}
+const texCache={};
+function legendTex(name,ink){const k=name+ink; if(!texCache[k]) texCache[k]=canvasTex(128,(g,s)=>drawGlyph(g,s,name,ink)); return texCache[k];}
+const LEG=new THREE.PlaneGeometry(BASE*0.56,BASE*0.56).rotateX(-Math.PI/2);
+const INNER=new RoundedBoxGeometry(BASE*0.46,HT*0.62,BASE*0.46,3,0.05); INNER.translate(0,HT*0.36,0);
+
+// ---------- build caps on a fibonacci sphere ----------
+const caps=[]; const up=new THREE.Vector3(0,1,0), north=new THREE.Vector3(0,1,0);
+const ga=Math.PI*(3-Math.sqrt(5));
+for(let i=0;i<N;i++){
+  const y=1-(i+0.5)/N*2, r=Math.sqrt(1-y*y), th=ga*i;
+  const n=new THREE.Vector3(Math.cos(th)*r,y,Math.sin(th)*r).normalize();
+  let tz=north.clone().sub(n.clone().multiplyScalar(n.dot(north))); if(tz.lengthSq()<1e-4) tz.set(1,0,0); tz.normalize().negate();
+  const tx=new THREE.Vector3().crossVectors(n,tz).normalize();
+  const q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(tx,n,tz));
+  q.multiply(new THREE.Quaternion().setFromAxisAngle(up,(rnd()-0.5)*0.25));
+  const fi=bag[Math.floor(rnd()*bag.length)], f=FIN[fi];
+  const pivot=new THREE.Group(); pivot.quaternion.copy(q);
+  const body=new THREE.Group(); pivot.add(body);
+  const mat=f.glass?f.m:f.m.clone(); if(!f.glass){mat.emissive=new THREE.Color(0x4a8dff);mat.emissiveIntensity=0;} const mesh=new THREE.Mesh(CAP,mat); body.add(mesh); mesh.userData.cap=i;
+  const glyph=GLYPHS[Math.floor(rnd()*GLYPHS.length)];
+  let inner=null, lm;
+  if(f.glass){
+    inner=new THREE.Mesh(INNER,new THREE.MeshStandardMaterial({color:0x0d2a7a,emissive:0x4da3ff,emissiveIntensity:1.6,roughness:0.4}));
+    body.add(inner);
+    lm=new THREE.MeshBasicMaterial({map:legendTex(glyph,'#d9ecff'),transparent:true,depthWrite:false,toneMapped:false});
+    const lg=new THREE.Mesh(LEG,lm); lg.position.y=HT*0.67+0.002; lg.scale.setScalar(0.9); body.add(lg);
+  } else {
+    lm=new THREE.MeshStandardMaterial({map:legendTex(glyph,f.ink),transparent:true,depthWrite:false,roughness:0.5,metalness:0,polygonOffset:true,polygonOffsetFactor:-2});
+    const lg=new THREE.Mesh(LEG,lm); lg.position.y=HT-0.004; body.add(lg);
+  }
+  globe.add(pivot);
+  caps.push({n,pivot,body,inner,mat,mesh,base:R-0.02,lm,glass:!!f.glass,ph:rnd()*6.28,hover:0,lift:0});
+}
+// floating base offset
+caps.forEach(c=>c.pivot.position.copy(c.n).multiplyScalar(c.base));
+
+
+const capMeshes=caps.map(c=>c.mesh);
+
+// ---------- interaction state ----------
+const AUTO=0.35;            // idle spin, rad/s
+const GAIN=0.0045;          // rad per px dragged
+let yaw=0, pitch=0, yawVel=AUTO, pitchVel=0;
+let dragging=false, down=null, last=null, hoverIdx=-1;
+const waves=[];             // {o: globe-local unit vector, t0}
+const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
+const el=renderer.domElement;
+
+function pick(x,y){
+  const r=el.getBoundingClientRect(); ndc.set((x-r.left)/r.width*2-1,-((y-r.top)/r.height*2-1));
+  ray.setFromCamera(ndc,camera); return ray.intersectObjects(capMeshes,false)[0]||null;
+}
+el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId); down={x:e.clientX,y:e.clientY}; last={x:e.clientX,y:e.clientY,t:performance.now()}; });
+el.addEventListener('pointermove',e=>{
+  if(down){
+    if(!dragging && Math.hypot(e.clientX-down.x,e.clientY-down.y)>4){dragging=true; el.classList.add('grabbing');}
+    if(dragging){
+      const now=performance.now(), dt=Math.max(8,now-last.t)/1000, dx=e.clientX-last.x, dy=e.clientY-last.y;
+      yaw+=dx*GAIN; pitch=THREE.MathUtils.clamp(pitch+dy*GAIN,-1.1,1.1);
+      yawVel=THREE.MathUtils.lerp(yawVel,dx*GAIN/dt,0.6); pitchVel=THREE.MathUtils.lerp(pitchVel,dy*GAIN/dt,0.6);
+      last={x:e.clientX,y:e.clientY,t:now};
+    }
+    return;
+  }
+  const h=pick(e.clientX,e.clientY); hoverIdx=h?h.object.userData.cap:-1; el.classList.toggle('hover',hoverIdx>=0);
+});
+el.addEventListener('pointerup',e=>{
+  if(!dragging){ // a click → wave from the hit point
+    const h=pick(e.clientX,e.clientY);
+    if(h){ const o=globe.worldToLocal(h.point.clone()).normalize(); waves.push({o,t0:performance.now()/1000}); }
+  }
+  if(performance.now()-last.t>80){yawVel*=0.2; pitchVel=0;}   // held still before release → no fling
+  dragging=false; down=null; el.classList.remove('grabbing');
+});
+el.addEventListener('pointerleave',()=>{hoverIdx=-1; el.classList.remove('hover');});
+
+// ---------- wave ----------
+const gauss=x=>Math.exp(-x*x);
+function waveAt(c,now){
+  let lift=0,tiltAmt=0,glow=0;
+  for(const w of waves){
+    const tau=now-w.t0; if(tau>4.2) continue;
+    const d=Math.acos(THREE.MathUtils.clamp(c.n.dot(w.o),-1,1))*R;
+    const env=Math.exp(-tau/1.25)*Math.min(1,tau/0.05);
+    const press=-0.24*gauss(d/0.5)*gauss((tau-0.2)/0.18);
+    const x=(d-3.4*tau)/0.5;
+    lift+=press+(-0.28*gauss(x)+0.2*gauss(x+1.25))*env*Math.min(1,d/0.35+0.15);
+    tiltAmt+=-0.55*x*gauss(x)*env*Math.min(1,d/0.5);
+    glow+=gauss(x)*env+gauss(d/0.4)*gauss((tau-0.2)/0.25);
+  }
+  return {lift,tiltAmt,glow};
+}
+
+// ---------- reflection + resize ----------
+const refl=document.getElementById('refl'), rctx=refl.getContext('2d');
+function resize(){
+  const w=innerWidth,h=innerHeight; renderer.setSize(w,h,false); camera.aspect=w/h;
+  camera.fov = w/h<1 ? 30*Math.min(1.8,1/(w/h)) : 30; camera.updateProjectionMatrix();
+  refl.width=Math.round(w/3); refl.height=Math.round(h/3);
+}
+addEventListener('resize',resize); resize();
+
+// ---------- loop ----------
+const clock=new THREE.Clock(); let tAll=0;
+await document.fonts.load('700 40px Inter').catch(()=>{});
+for(const k in texCache){const t=texCache[k]; const name=GLYPHS.find(g=>k.startsWith(g)&&k.slice(g.length).startsWith('#')); if(name){drawGlyph(t.image.getContext('2d'),128,name,k.slice(name.length)); t.needsUpdate=true;}}
+
+renderer.setAnimationLoop(()=>{
+  const dt=Math.min(0.05,clock.getDelta()); tAll+=dt; const now=performance.now()/1000;
+  if(!dragging){
+    yawVel+= (AUTO-yawVel)*(1-Math.exp(-dt/0.9));  // fling decays back to idle spin
+    yaw+=yawVel*dt;
+    pitchVel+=(-pitch*9 - pitchVel*6)*dt;           // pitch springs back to rest
+    pitch+=pitchVel*dt;
+  }
+  globe.rotation.y=yaw; pitchG.rotation.x=pitch;
+  while(waves.length && now-waves[0].t0>4.5) waves.shift();
+  caps.forEach((c,i)=>{
+    const w=waveAt(c,now);
+    c.hover+=((i===hoverIdx&&!dragging?1:0)-c.hover)*(1-Math.exp(-dt/0.08));
+    c.pivot.position.copy(c.n).multiplyScalar(c.base+w.lift+0.07*c.hover+0.008*Math.sin(tAll*1.6+c.ph));
+    c.body.rotation.x=w.tiltAmt*0.5;
+    const g=Math.min(1,w.glow+0.35*c.hover);
+    if(c.inner) c.inner.material.emissiveIntensity=1.6+3*g; else c.mat.emissiveIntensity=1.3*g;
+  });
+  renderer.render(scene,camera);
+  // mirrored, blurred copy below the globe as a floor reflection
+  const fy=0.761*refl.height;   // floor line
+  rctx.clearRect(0,0,refl.width,refl.height); rctx.save(); rctx.translate(0,2*fy); rctx.scale(1,-1);
+  rctx.drawImage(el,0,0,refl.width,refl.height); rctx.restore();
+  rctx.globalCompositeOperation='destination-in';
+  const gr=rctx.createLinearGradient(0,fy,0,refl.height); gr.addColorStop(0,'rgba(0,0,0,1)'); gr.addColorStop(1,'rgba(0,0,0,0.2)');
+  rctx.fillStyle=gr; rctx.fillRect(0,0,refl.width,refl.height); rctx.clearRect(0,0,refl.width,fy); rctx.globalCompositeOperation='source-over';
+});
+</script>
+</body></html>

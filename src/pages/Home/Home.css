@@ -9,9 +9,11 @@ main {
 /* ---------- hero ---------- */
 .hero {
   position: relative;
-  padding: clamp(120px, 10.41vw, 232px) var(--pad) 0;   /* space above the heading (matches the reference: 197 at 1892) */
+  padding: clamp(120px, 11.47vw, 256px) var(--pad) 0;   /* space above the heading: 217 at 1892 (heading ink top at 232) */
 }
 .hero__stage {
+  position: relative;
+  z-index: 1;                 /* above the side pixel wave */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -23,8 +25,8 @@ main {
   display: flex;
   flex-direction: column;
   align-items: center;
-  /* Figma (1892 frame): Geist SemiBold 99.37 / 121%, letter-spacing 0 → 99.37 / 1892 = 5.252vw */
-  font: var(--fw-semibold) clamp(40px, 5.252vw, 112px) / 1.21 var(--font-display);
+  /* Figma (1892 frame): Geist SemiBold 70 / 121%, letter-spacing 0 → 70 / 1892 = 3.7vw (was 99.37) */
+  font: var(--fw-semibold) clamp(32px, 3.7vw, 80px) / 1.21 var(--font-display);
   letter-spacing: 0;
   color: var(--ink);
 }
@@ -50,6 +52,7 @@ main {
   /* Figma (1892 frame): Geist 27.42 / 135% → 27.42 / 1892 = 1.449vw */
   font: var(--fw-regular) clamp(15px, 1.449vw, 31px) / 1.35 var(--font-body);
   color: #3E3E3E;
+  /* wraps by width like the design: "…and complex / ideas into products…" */
   opacity: 0;
   transform: translateY(10px);
   transition: opacity .8s ease .75s, transform .8s var(--ease-out) .75s;
@@ -66,10 +69,9 @@ main {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;            /* photo caption and toggle share one bottom line */
-  /* design: the photo + toggle row tucks up beside the last line of the intro
-     (photo top ≈ 32px above the intro's last line at 1892). Negative on purpose —
-     the row sits in the empty side space, never over the centred text. */
-  margin-top: clamp(-68px, -1.8vw, -18px);
+  /* design: the photo + toggle row starts just under the intro
+     (photo top ≈ 10px below the intro's last line at 1892) */
+  margin-top: clamp(0px, .2vw, 6px);
   opacity: 0;
   transition: opacity .8s ease .95s;
 }
@@ -82,7 +84,7 @@ main {
 
 /* ---------- selected works ---------- */
 .works {
-  padding: clamp(48px, 4.863vw, 120px) var(--pad) clamp(64px, 10vh, 120px);
+  padding: clamp(56px, 6.5vw, 150px) var(--pad) clamp(64px, 10vh, 120px);   /* more room after the hero: title ink at 712 @1892 */
 }
 .works__title {
   /* design: Geist Medium 51.97, letter-spacing 0, #1C1C1C */
@@ -115,7 +117,7 @@ main {
 @media (max-width: 767px) {
   .hero { padding-top: 185px; }
   .works { padding-bottom: 120px; }      /* room above the bottom nav pill */
-  .hero__heading { font-size: clamp(30px, 9.4vw, 52px); }   /* keeps "builds from insight" on one line at 0 letter-spacing */
+  .hero__heading { font-size: clamp(28px, 8vw, 40px); }   /* keeps "builds from insight" on one line at 0 letter-spacing */
   .hero__controls { justify-content: space-between; margin-top: 32px; }   /* phone: text is full width, so the row sits below it */
   .works__grid { grid-template-columns: 1fr; gap: 36px; }
 }

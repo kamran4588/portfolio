@@ -11,6 +11,7 @@ import "./ClickHint.css";
    ========================================================= */
 export const HINT = {
   text: "[ CLICK TO OPEN ]",          // over a card
+  live: "[ TRY IT LIVE ]",            // over a card that opens a real, working interaction
   zoom: "[ SCROLL TO ZOOM ]",         // over a piece in the pop-up
   move: "[ DRAG TO MOVE ]",           // …once it's zoomed in
   work: "[ OPEN THE CASE ]",          // over a project card on the home page
@@ -39,8 +40,8 @@ export default function ClickHint() {
       let v = false;
       if (isLightboxOpen()) {
         const box = e.target.closest?.(".plb__box");
-        if (box && !dragging) { v = true; say(box.dataset.zoomed === "1" ? HINT.move : HINT.zoom); }
-      } else if (e.target.closest?.(".play__card.is-open") && !dragging) { v = true; say(HINT.text); }
+        if (box && !dragging && !box.classList.contains("is-live")) { v = true; say(box.dataset.zoomed === "1" ? HINT.move : HINT.zoom); }
+      } else if (e.target.closest?.(".play__card.is-open") && !dragging) { v = true; say(e.target.closest(".play__card").hasAttribute("data-live") ? HINT.live : HINT.text); }
       else if (e.target.closest?.(".work-card__cover") && !dragging) { v = true; say(HINT.work); }   // the cover only, not the text
       if (v && (first || !on)) { cx = x; cy = y; first = false; }   // appear right at the pointer
       show(v);

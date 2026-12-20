@@ -238,6 +238,7 @@ export default function PlaygroundSection({
                 : openCards ? {
                     role: "button",
                     "data-slot": s,                       // a click is caught by the ring (pointer capture), see `click`
+                    ...(it.interactive ? { "data-live": "" } : {}),   // opens a live, working version → "TRY IT LIVE" hint
                     onKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openLightbox({ item: it, el: e.currentTarget, kb: true }); } },
                   }
                 : { role: "img" })}
