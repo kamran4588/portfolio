@@ -24,17 +24,8 @@ export default function Home({ ready }) {
   const headingRef = useRef(null);
   const worksRef = useRef(null);
   const [zeroG, setZeroG] = useState(false);
-  const [worksIn, setWorksIn] = useState(false);
   useZeroGravity(rootRef, stageRef, zeroG);
   useWeightHover(headingRef);   // letters get bolder near the cursor / thumb
-
-  // works section fades up the first time it scrolls into view
-  useEffect(() => {
-    if (!ready) return;
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setWorksIn(true); io.disconnect(); } }, { threshold: 0.12 });
-    io.observe(worksRef.current);
-    return () => io.disconnect();
-  }, [ready]);
 
   let wordIndex = 0;   // running index for the staggered word wipe
 
@@ -87,7 +78,7 @@ export default function Home({ ready }) {
         </section>
 
         {/* ---------- selected works ---------- */}
-        <section id="works" className={`works ${worksIn ? "is-in" : ""}`} ref={worksRef}>
+        <section id="works" className="works" ref={worksRef}>
           <h2 className="works__title" data-float="0.6">{SITE.worksTitle}</h2>
           <div className="works__grid">
             {SITE.works.map((w, i) => (

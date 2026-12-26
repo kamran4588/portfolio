@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inbox Rewind · Clock Scrubber</title>
+<link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+<div class="cs" id="cs">
+  <div class="cs-top">
+    <div class="cs-head">
+      <span class="cs-icon" id="csIcon"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="cs-title">Inbox Rewind</span>
+      <span class="cs-sp"></span>
+      <span class="cs-pill" id="csPill"><span class="dot"></span>Live</span>
+    </div>
+    <div class="cs-sub">Drag the hands to rewind your day.</div>
+    <div class="cs-clock-wrap"><svg class="cs-clock" id="csClock" viewBox="0 0 156 156" tabindex="0" role="slider" aria-label="Time of day"></svg></div>
+    <div class="cs-readout"><span class="cs-time" id="csTime">9:41 AM</span><span class="cs-count" id="csCount"></span></div>
+    <div class="cs-bar" id="csBar"></div>
+    <div class="cs-bar-l"><span>12 AM</span><span>12 PM</span><span>11:59 PM</span></div>
+  </div>
+  <div class="cs-panel">
+    <div class="cs-list" id="csList"><div class="cs-empty" id="csEmpty">No messages yet</div></div>
+    <div class="cs-foot"><span class="l">Latest messages</span><span class="r" id="csTotal"></span></div>
+  </div>
+</div>
+<svg class="cs-cursor" id="csCursor" viewBox="0 0 24 24"></svg>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

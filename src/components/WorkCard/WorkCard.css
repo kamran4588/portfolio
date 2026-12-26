@@ -6,7 +6,7 @@
 
 .work-card__cover {
   position: relative;
-  aspect-ratio: 6 / 5;
+  aspect-ratio: 1328 / 537;  /* wide banner cover (design) */
   overflow: hidden;
   background: #D9D9D9;
   display: grid;
@@ -31,10 +31,10 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 16px;
-  margin-top: clamp(14px, 1.453vw, 44px);
+  margin-top: clamp(14px, 1.8vw, 44px);
 }
 .work-card__title {
-  font: var(--fw-medium) clamp(20px, 2.002vw, 48px) / 1.15 var(--font-display);
+  font: var(--fw-medium) clamp(22px, 2.2vw, 52px) / 1.15 var(--font-display);
   letter-spacing: 0;
   color: #1C1C1C;
 }
@@ -45,12 +45,13 @@
   color: #1C1C1C;
 }
 .work-card__desc {
-  margin-top: clamp(10px, 1.295vw, 32px);
-  max-width: 64%;            /* design: wraps before it reaches under "Domain, YEAR" */
+  margin-top: clamp(10px, 1.5vw, 34px);
+  max-width: 46%;            /* design: wraps before it reaches under "Domain, YEAR" */
   font: var(--fw-medium) clamp(12.5px, .949vw, 22px) / 1.28 var(--font-body);
   color: #313131;
 }
 @media (max-width: 767px) {
+  .work-card__cover { aspect-ratio: 16 / 10; }   /* phones: a banner would be a thin strip */
   .work-card__desc { max-width: 88%; }   /* phones: cards are narrow, use more of the width */
 }
 

@@ -1,0 +1,134 @@
+/* =========================================================
+   ABOUT PAGE — sizes from the layout (1892 frame)
+   left: framed spin 331 × 572 at x 71, sticks 186 from the top · toggle 28 below
+   right: text from x 769 to 1767 · Story 45px · body 18.4px · Milestones 49px · rows 69 apart
+   ========================================================= */
+.about {
+  display: grid;
+  grid-template-columns: 40.6vw 1fr;
+  padding: clamp(110px, 9.73vw, 230px) clamp(20px, 6.6vw, 150px) clamp(80px, 9vw, 200px) 0;
+  align-items: stretch;           /* the left column runs the full height, so its box can stick inside it */
+}
+
+/* ---- left: sticky ---- */
+.about__side { padding-left: clamp(20px, 3.75vw, 88px); }
+.about__stick {
+  position: sticky;
+  top: clamp(96px, 9.83vw, 232px);
+  width: fit-content;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.about__frame {
+  position: relative;
+  width: clamp(200px, 17.5vw, 412px);
+  aspect-ratio: 331 / 572;
+  border: 1px solid #C9CDD3;
+}
+.about__dot {
+  position: absolute;
+  width: clamp(9px, .74vw, 17px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+.about__dot.is-tl { left: 0; top: 0; background: #3B5BD9; }
+.about__dot.is-tr { left: 100%; top: 0; background: #F5C518; }
+.about__dot.is-bl { left: 0; top: 100%; background: #F5C518; }
+.about__dot.is-br { left: 100%; top: 100%; background: #3B5BD9; }
+/* the spin: video (or frames on a canvas) — drag sideways to turn it */
+.spin {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: pan-y;          /* sideways swipes turn it, up/down still scrolls the page */
+  user-select: none;
+  -webkit-user-select: none;
+}
+.spin.is-dragging { cursor: grabbing; }
+.spin__media {
+  position: absolute;
+  inset: 4% 0 3%;
+  width: 100%;
+  height: 93%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity .35s ease;
+  pointer-events: none;
+}
+.spin__media.is-on { opacity: 1; }
+.spin__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+.spin__canvas.is-on { opacity: 1; }
+
+.about__toggle {
+  display: flex;
+  gap: clamp(8px, .82vw, 18px);
+  margin-top: clamp(16px, 1.48vw, 34px);
+}
+.about__toggle .about__tbtn {
+  height: clamp(30px, 2.06vw, 46px);
+  min-width: 0;
+  padding: 0 clamp(14px, 1.45vw, 32px);
+  font-size: clamp(12px, .82vw, 18px);
+  text-transform: none;
+}
+
+/* ---- right: scrolls ---- */
+.about__body { min-width: 0; }
+.about__h1 {
+  margin: 0;
+  font: var(--fw-medium) clamp(28px, 2.38vw, 54px) / 1.15 var(--font-display);
+  letter-spacing: -0.01em;
+  color: #1C1C1C;
+}
+.about__p {
+  margin: clamp(18px, 2.06vw, 48px) 0 0;
+  font: var(--fw-regular) clamp(14px, .97vw, 22px) / 1.27 var(--font-body);
+  color: #5A5D63;
+}
+.about__h1 + .about__p { margin-top: clamp(16px, 1.7vw, 40px); }
+.about__p + .about__p { margin-top: clamp(22px, 2.43vw, 56px); }
+
+.about__wins { margin-top: clamp(56px, 5.7vw, 130px); }
+.about__h2 {
+  margin: 0 0 clamp(12px, 1.2vw, 28px);
+  font: var(--fw-medium) clamp(30px, 2.6vw, 58px) / 1.15 var(--font-display);
+  letter-spacing: -0.01em;
+  color: #1C1C1C;
+}
+.about__list { list-style: none; margin: 0; padding: 0; }
+.about__win {
+  display: grid;
+  grid-template-columns: 4vw 21.2vw 1fr auto;
+  align-items: baseline;
+  padding: clamp(14px, 1.55vw, 34px) 0;
+  font: var(--fw-regular) clamp(14px, .95vw, 21px) / 1.3 var(--font-body);
+  color: #5A5D63;
+  transition: color .25s ease;
+}
+.about__n { color: #6B6F75; }
+.about__name { color: #1C1C1C; }
+.about__year { text-align: right; }
+.about__win:hover .about__name { color: #000; }
+
+/* ---- phones / small tablets: stacked, nothing sticks ---- */
+@media (max-width: 900px) {
+  .about { grid-template-columns: 1fr; padding: 110px var(--pad) 80px; row-gap: 48px; }
+  .about__side { padding-left: 0; }
+  .about__stick { position: static; margin: 0 auto; }
+  .about__frame { width: min(62vw, 300px); }
+  .about__win { grid-template-columns: 34px 1fr auto; row-gap: 4px; }
+  .about__award { grid-column: 2; grid-row: 2; }
+  .about__year { grid-column: 3; grid-row: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spin__media { transition: none; }
+}

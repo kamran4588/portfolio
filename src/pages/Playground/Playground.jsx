@@ -7,6 +7,7 @@ import PlayLightbox from "../../components/PlayLightbox/PlayLightbox";
 import ClickHint from "../../components/ClickHint/ClickHint";
 import LazyMount from "../../components/LazyMount/LazyMount";
 import PlayTabs from "../../components/PlayTabs/PlayTabs";
+import UiGrid from "../../components/UiGrid/UiGrid";
 import { useRef, useState } from "react";
 import useWeightHover from "../../hooks/useWeightHover";
 import { SITE } from "../../content/site";
@@ -21,7 +22,8 @@ import "./Playground.css";
    ========================================================= */
 export default function Playground() {
   const P = SITE.playgroundPage;
-  const [tab, setTab] = useState(P.tabs[0].id);
+  // the playground opens on the UI tab (falls back to the first tab if there is no UI tab)
+  const [tab, setTab] = useState(P.tabs.some((t) => t.id === P.defaultTab) ? P.defaultTab : (P.tabs.find((t) => t.id === "ui") || P.tabs[0]).id);
   const switched = useRef(false);
   const titleRef = useRef(null);
   useWeightHover(titleRef, ".pghero__char");            // letters get bolder near the cursor, like the home heading                       // only animate on a tab switch (the page has its own entrance)
@@ -54,7 +56,9 @@ export default function Playground() {
 
         <div className={`pgpage__rows ${switched.current ? "is-switch" : ""}`} id="ptab-panel" role="tabpanel" aria-labelledby={`ptab-${cur.id}`} key={cur.id}>
         {rows.length === 0 && <p className="pgpage__empty">{cur.empty}</p>}
-        {rows.map((s) => (
+        {/* UI tab: every piece in one grid of equal square tiles */}
+        {cur.id === "ui" && rows.length > 0 && <UiGrid sections={rows} />}
+        {cur.id !== "ui" && rows.map((s) => (
           // each row builds only when it comes near the screen → the page opens light
           <LazyMount key={s.id} minHeight="46vw">
           <PlaygroundSection

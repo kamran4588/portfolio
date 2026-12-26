@@ -12,7 +12,7 @@ export const SITE = {
   nav: [
     { id: "home",       label: "Home",       href: "#home" },
     { id: "works",      label: "Works",      href: "#works" },
-    { id: "about",      label: "About",      href: "#about" },
+    { id: "about",      label: "About",      href: "/about" },   // its own page
     { id: "playground", label: "Playground", href: "/playground" },   // its own page (not the preview section below)
   ],
 
@@ -96,6 +96,32 @@ export const SITE = {
   /* ---------- Playground PAGE (/playground) — one rotating row per section ---------- */
   // items work exactly like playground.items above (image / video + poster / aspect / fit).
   // Add as many sections as you like; each one gets its own curved carousel.
+  // ---- ABOUT PAGE (/about) ----
+  aboutPage: {
+    // the spinning me on the left (transparent videos) — the toggle under it switches between them.
+    // `sprites`: the same spin as frame sheets — used for drag-to-turn, and as the player in browsers that
+    //   can't play the video. `fallback`: animated image shown while those sheets load in such browsers
+    spins: [
+      { id: "real", label: "Realistic", video: "/images/about/me-spin-real.webm", sprites: "/images/about/frames/real-{n}.webp", fallback: "/images/about/me-spin-real.webp", poster: "/images/about/me-spin-real-poster.webp" },
+      { id: "voxel", label: "Voxel", video: "/images/about/me-spin-voxel.webm", sprites: "/images/about/frames/voxel-{n}.webp", fallback: "/images/about/me-spin-voxel.webp", poster: "/images/about/me-spin-voxel-poster.webp" },
+    ],
+    storyTitle: "Story so far...",
+    story: [
+      "I’m Mohammad Kamran Siddiqui, a product designer who loves untangling messy problems until they finally feel simple. I spend most of my time digging into how people actually use things, mapping out flows and sweating the tiny details until the whole experience just clicks.",
+      "This whole thing started back in 6th grade when I was just making thumbnails for fun. Somewhere along the way, noticing everyday socio-economic friction and real-world gaps like women’s safety that made me want to actually fix things, not just make them look nice. That curiosity pulled me through college briefs, late-night hackathons and side projects like Aiiir, my take on rethinking urban air quality.",
+      "I’m also terrible at staying in one lane. One day I’m messing around in Blender and Spline, the next I’m drawing character sheets or trying 2D animation. Lately, I’ve been pairing Design with Vibe coding to push new tech and build games, web pages and live apps that sneak a little micro-productivity into your day.",
+      "And when I finally step away from design? Probably trading combos in Mortal Kombat 1 :)",
+    ],
+    winsTitle: "Milestones & Wins",
+    wins: [
+      { name: "Google Ideate 3.0 (SVIET)", award: "Best Presentation Award & Top 20", year: "2026" },
+      { name: "UX Imperium (NSUT Delhi)", award: "Special Mentioned & Top 5", year: "2026" },
+      { name: "AI Fest (CU)", award: "Top 10", year: "2026" },
+      { name: "Smart India Hackathon (SIH)", award: "Grand Finale Finalist", year: "2025" },
+      { name: "Skin Design (Supercell Make)", award: "9x Finalist", year: "-" },
+    ],
+  },
+
   playgroundPage: {
     // heading + line + tabs at the top of the page. Each tab has its own heading and line;
     // `sections` = which rows below it shows ("all" = every row). A tab with no rows shows `empty`.
@@ -150,7 +176,6 @@ export const SITE = {
         items: [
           // mixed on purpose: the screens sit between the other pieces, not in one block
           { title: "DVF skills card", video: "/images/playground/dvf-prism-card.mp4", poster: "/images/playground/dvf-prism-card-poster.webp", fit: "cover" },
-          { title: "Weather stats", image: "/images/playground/screen-weather-stats.webp", fit: "cover" },
           { title: "Pixel keycap logo", video: "/images/playground/pixel-keycap.mp4", poster: "/images/playground/pixel-keycap-poster.webp", fit: "cover" },
           { title: "Reminder time picker", image: "/images/playground/screen-reminder.webp", fit: "cover" },
           { title: "Portfolio hero loop", video: "/images/playground/portfolio-loop.mp4", poster: "/images/playground/portfolio-loop-poster.webp", aspect: 16 / 9, fit: "cover" },
@@ -170,7 +195,6 @@ export const SITE = {
         title: "UI SCREENS",
         intro: "Full screens, styled down to the last pixel.",
         items: [
-          { title: "Weather stats", image: "/images/playground/screen-weather-stats.webp", fit: "cover" },
           { title: "Reminder time picker", image: "/images/playground/screen-reminder.webp", fit: "cover" },
           { title: "Dose-T device app", image: "/images/playground/screen-dose-t.webp", fit: "cover" },
           { title: "Voice setup", image: "/images/playground/screen-voice-setup.webp", fit: "cover" },
@@ -186,7 +210,7 @@ export const SITE = {
         items: [
           { title: "BTTC weekly balance card", image: "/images/playground/comp-bttc-weekly-card.webp", fit: "cover" },
           { title: "Wallet account stack", image: "/images/playground/comp-wallet-account-stack.webp", fit: "cover" },
-          { title: "Voice picker card", image: "/images/playground/comp-voice-picker-card.webp", fit: "cover" },
+          { title: "Voice picker card", image: "/images/playground/comp-voice-picker-card.webp", fit: "cover", pin: 3 },
           { title: "Bluetooth scanning card", image: "/images/playground/comp-bluetooth-scanning.webp", fit: "cover" },
           { title: "Upcoming payments card", image: "/images/playground/comp-upcoming-payments-card.webp", fit: "cover" },
         ],
@@ -197,7 +221,8 @@ export const SITE = {
         intro: "Real, working pieces. Open one and play with it.",
         // cover = video; `interactive` = the live, working version that opens in the pop-up
         items: [
-          { title: "Component orbit", video: "/images/playground/component-orbit.mp4", poster: "/images/playground/component-orbit-poster.webp", interactive: "/interactive/component-orbit.html", aspect: 16 / 9, fit: "cover" },
+          { title: "Inbox rewind clock", video: "/images/playground/inbox-rewind.mp4", poster: "/images/playground/inbox-rewind-poster.webp", interactive: "/interactive/inbox-rewind/index.html", liveAspect: 4 / 5, aspect: 5 / 4, fit: "cover", pin: 1 },   // pin: 1, 2, 3… → fixed spots at the start of the UI grid
+          { title: "Component orbit", video: "/images/playground/component-orbit.mp4", poster: "/images/playground/component-orbit-poster.webp", interactive: "/interactive/component-orbit.html", aspect: 16 / 9, fit: "cover", pin: 2 },
           { title: "YALA pixel player", video: "/images/playground/yala-player.mp4", poster: "/images/playground/yala-player-poster.webp", interactive: "/interactive/yala-pixel-player.html", fit: "cover" },
           { title: "Keycap globe", video: "/images/playground/keycap-globe.mp4", poster: "/images/playground/keycap-globe-poster.webp", interactive: "/interactive/keycap-globe.html", aspect: 16 / 9, fit: "cover" },
           { title: "Listening state for a voice input", video: "/images/playground/listening.mp4", poster: "/images/playground/listening-poster.webp", interactive: "/interactive/voice-listening.html", fit: "cover" },

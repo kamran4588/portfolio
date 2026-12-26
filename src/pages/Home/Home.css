@@ -93,36 +93,27 @@ main {
   color: #1C1C1C;
   margin-bottom: clamp(24px, 2.97vw, 80px);
 }
+/* one work at a time: one wide card per row, centred, stacked down the page
+   design (1892 frame): card 1675 wide (88.5vw) · cover 1328:537 · 183 from one card's text to the next cover */
 .works__grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: clamp(20px, 2.114vw, 48px);   /* design: 40 between cards */
+  grid-template-columns: 1fr;
+  width: min(88.5vw, 100%);
+  margin: 0 auto;
+  gap: clamp(64px, 9.67vw, 220px);
 }
 
-/* fade up when scrolled into view */
-.works__title,
-.works .work-card {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity .8s ease, transform .9s var(--ease-out);
-}
-.works .work-card { transition-delay: calc(.1s + var(--i) * .1s); }
-.works.is-in .works__title,
-.works.is-in .work-card { opacity: 1; transform: none; }
+/* always visible: no scroll-triggered fade, the works show as soon as the page loads */
 
 /* ---------- responsive ---------- */
-@media (max-width: 1024px) {
-  .works__grid { grid-template-columns: repeat(2, 1fr); }
-}
 @media (max-width: 767px) {
   .hero { padding-top: 185px; }
   .works { padding-bottom: 120px; }      /* room above the bottom nav pill */
   .hero__heading { font-size: clamp(28px, 8vw, 40px); }   /* keeps "builds from insight" on one line at 0 letter-spacing */
   .hero__controls { justify-content: space-between; margin-top: 32px; }   /* phone: text is full width, so the row sits below it */
-  .works__grid { grid-template-columns: 1fr; gap: 36px; }
+  .works__grid { gap: 56px; width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero__word-inner, .hero__intro, .hero__controls,
-  .works__title, .works .work-card { transition: none; clip-path: none; opacity: 1; transform: none; }
+  .hero__word-inner, .hero__intro, .hero__controls { transition: none; clip-path: none; opacity: 1; transform: none; }
 }

@@ -9,12 +9,12 @@ import { useEffect, useRef } from "react";
    Tweak everything in CP below.
    ========================================================= */
 export const CP = {
-  blocks: 32,          // blocks across the cover (577px wide cover → ~18px blocks)
-  reach: 2.4,          // how far in from the sides / bottom they go (in blocks) — keeps the centre clear
+  blockVw: 0.0095,     // block size × screen width (≈ 18px at 1892, same as the old 3-across covers) — fixed, not tied to the cover's width
+  reach: 1.8,          // how far in from the sides / bottom they go (in blocks) — keeps the centre clear (was 2.4)
   sideTop: 0.45,       // sides near the top fill this much (they grow to full strength toward the bottom)
   top: 0.42,           // the top edge: lighter than the bottom and the sides (0 = none, 1 = as much as the bottom)
   cornerBoost: 1.6,    // corners fill more than the middle of the edges
-  amount: 0.47,        // overall fill (0 – 1)
+  amount: 0.18,        // overall fill (0 – 1) — fewer blocks on the big covers (was 0.47)
   bottomBias: 1.25,    // the bottom edge fills a bit more (like the reference)
   fps: 12,             // flicker rhythm
   growMs: 380,         // build-up on hover
@@ -67,7 +67,7 @@ export default function CoverPixels({ src }) {
       W = r.width; H = r.height; if (!W || !H) return;
       dpr = Math.min(2, window.devicePixelRatio || 1);
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-      B = W / CP.blocks; cols = Math.ceil(W / B); rows = Math.ceil(H / B);
+      B = Math.max(8, window.innerWidth * CP.blockVw); cols = Math.ceil(W / B); rows = Math.ceil(H / B);
       sample();
     };
 

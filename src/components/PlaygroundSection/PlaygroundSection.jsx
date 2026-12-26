@@ -24,8 +24,8 @@ export const PLAY = {
   phoneCard: 0.54,   // the same on phones
   phoneGap: 0.04,
   // smaller cards on the playground page (compact sections)
-  pageCard: 0.30,      // card width × screen width (≈ 568px at 1892)
-  pageGap: 0.026,
+  pageCard: 0.24,      // card width × screen width (≈ 454px at 1892) — from the new playground layout
+  pageGap: 0.0206,     // ≈ 39px at 1892
   pagePhoneCard: 0.54,
   pagePhoneGap: 0.04,
   radius: 1.55,      // cylinder radius × screen width — smaller = stronger curve / more stretch at the edges

@@ -20,6 +20,7 @@ export const LB = {
   marginMax: 32,      // px, never more
   liveAspect: 16 / 9, // live, working pieces open in a browser-shaped window (an item can set its own `liveAspect`)
   liveFillBelow: 700, // px screen width: below this a live piece fills the pop-up instead
+  liveBreathe: 24,    // px of room kept round a live piece when it's scaled down to fit
   // the panel HUGS the piece: as big as fits on screen in the piece's own shape, plus a white frame
   // (padding is in PlayLightbox.css: .plb__panel), the × sits in its own row above the piece
   open: 620,          // ms
@@ -420,12 +421,26 @@ export default function PlayLightbox() {
                     st.textContent = "html,body{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none;width:0;height:0}";
                     f.contentDocument.head.appendChild(st);
                   } catch { /* ignore */ }
-                  // a piece wider than the window (small phones) → scale it down to fit instead of side-scrolling
+                  // a piece bigger than the window (wide or tall) → scale the whole page down so it fits with no scrolling
                   setTimeout(() => {
                     try {
-                      const d = f.contentDocument.documentElement;
-                      const over = d.scrollWidth / f.clientWidth;
-                      if (over > 1.01) d.style.zoom = String(1 / over);
+                      const doc = f.contentDocument, d = doc.documentElement, b = doc.body;
+                      // size of what's actually on the page (its visible blocks), plus a little breathing room
+                      let w = 0, h = 0;
+                      [...b.children].forEach((c) => {
+                        const cs = f.contentWindow.getComputedStyle(c);
+                        if (cs.position === "fixed" || cs.display === "none") return;
+                        w = Math.max(w, c.scrollWidth, c.getBoundingClientRect().width);
+                        h += c.getBoundingClientRect().height;
+                      });
+                      w = Math.max(w + LB.liveBreathe, d.scrollWidth > f.clientWidth ? d.scrollWidth : 0);
+                      h = Math.max(h + LB.liveBreathe * 2, d.scrollHeight > f.clientHeight + 2 ? d.scrollHeight : 0);
+                      const over = Math.max(w / f.clientWidth, h / f.clientHeight);
+                      if (over > 1.01) {
+                        d.style.zoom = String(1 / over);
+                        b.style.minHeight = `${f.clientHeight * over}px`;   // keep it centred in the shrunk page
+                        d.style.overflow = "hidden";
+                      }
                     } catch { /* ignore */ }
                   }, 600);
                 }} />
