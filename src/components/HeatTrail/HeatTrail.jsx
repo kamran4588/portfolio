@@ -122,11 +122,27 @@ export default function HeatTrail() {
     };
     setup();
 
-    const noHeatRects = () =>
-      [...document.querySelectorAll("[data-no-heat]")].map((el) => {
-        const r = el.getBoundingClientRect(), m = HEAT.noHeatMargin;
-        return { l: r.left - m, t: r.top - m, r: r.right + m, b: r.bottom + m };
-      });
+    // perf: the "no heat" areas are measured at most ~3× a second (not every frame) and moved
+    // with the scroll in between — same areas, far fewer layout reads.
+    let nh = null, nhT = -1e9, nhSY = 0;
+    const isFixed = (el) => { for (let e = el; e && e !== document.body; e = e.parentElement) if (getComputedStyle(e).position === "fixed") return true; return false; };
+    const noHeatRects = () => {
+      const now = performance.now(), sy = window.scrollY;
+      if (!nh || now - nhT > 300) {
+        nh = [...document.querySelectorAll("[data-no-heat]")].map((el) => {
+          const r = el.getBoundingClientRect(), m = HEAT.noHeatMargin;
+          return { l: r.left - m, t: r.top - m, r: r.right + m, b: r.bottom + m, fixed: isFixed(el) };
+        });
+        nhT = now; nhSY = sy;
+      }
+      const d = sy - nhSY;
+      return d ? nh.map((q) => (q.fixed ? q : { l: q.l, r: q.r, t: q.t - d, b: q.b - d })) : nh;
+    };
+    const resetNoHeat = () => { nh = null; };
+    const resetSoon = () => { setTimeout(resetNoHeat, 60); setTimeout(resetNoHeat, 400); };   // a click can open a pop-up / start the game
+    window.addEventListener("resize", resetNoHeat, { passive: true });
+    window.addEventListener("pointerdown", resetSoon, { passive: true });
+    window.addEventListener("keydown", resetSoon, { passive: true });
     const inRects = (x, y, rects) => rects.some((q) => x > q.l && x < q.r && y > q.t && y < q.b);
 
     const deposit = (x, y, r) => {
@@ -378,6 +394,9 @@ export default function HeatTrail() {
     window.addEventListener("blur", onLeave);
     window.addEventListener("resize", onResize);
     return () => {
+      window.removeEventListener("resize", resetNoHeat);
+      window.removeEventListener("pointerdown", resetSoon);
+      window.removeEventListener("keydown", resetSoon);
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);

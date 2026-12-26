@@ -12,17 +12,25 @@ html, body { overflow-x: clip; }   /* never scroll sideways */
 
 body {
   background-color: var(--bg);
-  /* same fine grid as the loader, so the hand-off is seamless */
-  background-image:
-    linear-gradient(to right,  var(--grid-line) var(--grid-width), transparent var(--grid-width)),
-    linear-gradient(to bottom, var(--grid-line) var(--grid-width), transparent var(--grid-width));
-  background-size: var(--grid-cell) var(--grid-cell);
-  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font-body);
   font-weight: var(--fw-regular);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;   /* perf: "clip" instead of "hidden" — same look, but the body isn't turned into a scroll box */
+}
+/* the fine grid (same as the loader, so the hand-off is seamless).
+   perf: it sits on its own fixed layer instead of `background-attachment: fixed` — same picture,
+   but the browser no longer repaints the whole page background on every scroll frame. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right,  var(--grid-line) var(--grid-width), transparent var(--grid-width)),
+    linear-gradient(to bottom, var(--grid-line) var(--grid-width), transparent var(--grid-width));
+  background-size: var(--grid-cell) var(--grid-cell);
 }
 
 img { max-width: none; }
@@ -46,3 +54,11 @@ button { font: inherit; color: inherit; }
 
 /* no scrolling while the loader runs */
 html.is-loading, html.is-loading body { overflow: hidden; }
+
+/* ---- performance: containment (no visual change) ----
+   Tells the browser a change inside these boxes can't move anything outside them,
+   so a hover / animation inside only re-lays-out and repaints that box. */
+.hero__heading, .pghero__title { contain: layout style; }      /* letters change weight under the cursor */
+.uig__tile, .work-card__cover, .about__frame { contain: layout paint style; }
+/* the footer (with the block game) isn't rendered at all until it's close to the screen */
+.foot { content-visibility: auto; contain-intrinsic-size: auto 900px; }

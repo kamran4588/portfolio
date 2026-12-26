@@ -26,7 +26,9 @@ export default function useWeightHover(ref, charSelector = ".hero__char") {
     // letters are looked up fresh each frame, so re-renders / hot reload never break it
     const getChars = () => [...root.querySelectorAll(charSelector)];
     let weights = [], targets = [];
-    let pointerX = 0, pointerY = 0, active = false, raf = 0;
+    let pointerX = 0, pointerY = 0, active = false, raf = 0, fontSize = 0;
+    const onResize = () => { fontSize = 0; };
+    window.addEventListener("resize", onResize, { passive: true });
 
     const onMove = (e) => {
       if (e.pointerType === "touch") return;               // touches handled by onTouch
@@ -47,7 +49,7 @@ export default function useWeightHover(ref, charSelector = ".hero__char") {
     };
 
     const tick = () => {
-      const size = parseFloat(getComputedStyle(root).fontSize) || 40;
+      const size = fontSize || (fontSize = parseFloat(getComputedStyle(root).fontSize) || 40);
       const spread = size * CONFIG.spread;
       let moving = false;
       const chars = getChars();
@@ -56,9 +58,12 @@ export default function useWeightHover(ref, charSelector = ".hero__char") {
         targets = chars.map(() => CONFIG.rest);
       }
 
+      // perf: read every letter's position first, then write the weights — reading after each write
+      // forced a full layout per letter per frame. Same result, one layout per frame.
+      const rects = active ? chars.map((el) => el.getBoundingClientRect()) : null;
       chars.forEach((el, i) => {
         if (active) {
-          const r = el.getBoundingClientRect();
+          const r = rects[i];
           // 2-D distance, so it also works when the name wraps onto two lines (phones)
           const dx = (r.left + r.width / 2 - pointerX) / spread;
           const dy = (r.top + r.height / 2 - pointerY) / spread;
@@ -70,7 +75,10 @@ export default function useWeightHover(ref, charSelector = ".hero__char") {
         weights[i] += (targets[i] - weights[i]) * CONFIG.ease;
         if (Math.abs(targets[i] - weights[i]) > 0.5) moving = true;
         else weights[i] = targets[i];
-        el.style.fontWeight = Math.round(weights[i]);
+      });
+      chars.forEach((el, i) => {
+        const w = String(Math.round(weights[i]));
+        if (el.style.fontWeight !== w) el.style.fontWeight = w;   // only touch letters that changed
       });
 
       if (moving || active) raf = requestAnimationFrame(tick);
@@ -94,6 +102,7 @@ export default function useWeightHover(ref, charSelector = ".hero__char") {
     document.addEventListener("pointerleave", onLeaveWindow);
     return () => {
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("resize", onResize);
       window.removeEventListener("touchstart", onTouch);
       window.removeEventListener("touchmove", onTouch);
       window.removeEventListener("touchend", onTouchEnd);

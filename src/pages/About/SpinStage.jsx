@@ -96,9 +96,27 @@ export default function SpinStage({ spins, active, label }) {
     return () => { dead = true; clearTimeout(check); };
   }, [active, canvasOnly]);
 
+  // perf: the spin stops decoding when it's off screen or the tab is in the background
+  const [onScreen, setOnScreen] = useState(true);
+  useEffect(() => {
+    const el = boxRef.current; if (!el) return;
+    let seen = true, shown = !document.hidden;
+    const apply = () => setOnScreen(seen && shown);
+    const io = "IntersectionObserver" in window ? new IntersectionObserver(([e]) => { seen = e.isIntersecting; apply(); }) : null;
+    io?.observe(el);
+    const vis = () => { shown = !document.hidden; apply(); };
+    document.addEventListener("visibilitychange", vis);
+    return () => { io?.disconnect(); document.removeEventListener("visibilitychange", vis); };
+  }, []);
+  useEffect(() => {
+    if (canvasOnly || st.current.mode !== "video") return;
+    const v = vids.current[active]; if (!v) return;
+    if (onScreen) v.play?.().catch(() => {}); else v.pause?.();
+  }, [onScreen, canvasOnly, active]);
+
   // ---- canvas-only browsers: the frames play on the canvas ----
   useEffect(() => {
-    if (!canvasOnly || !sheets) return;
+    if (!canvasOnly || !sheets || !onScreen) return;
     let raf = 0, last = performance.now();
     const loop = (now) => {
       const dt = Math.min(0.1, (now - last) / 1000); last = now;
@@ -108,7 +126,7 @@ export default function SpinStage({ spins, active, label }) {
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [canvasOnly, sheets, active]);
+  }, [canvasOnly, sheets, active, onScreen]);
 
   // redraw when the sheets for this look arrive mid-drag
   useEffect(() => { if (showCanvas && sheets) draw(t.current); }, [sheets, showCanvas]);
@@ -132,7 +150,7 @@ export default function SpinStage({ spins, active, label }) {
     s.lastX = e.clientX; s.lastT = now;
     // drag right → the front turns right (the video turns the other way as time runs)
     t.current = mod(s.t0 - (e.clientX - s.x0) * SPIN.duration / SPIN.dragTurnPx, SPIN.duration);
-    if (sheets) draw(t.current);
+    if (sheets) { if (!s.pend) s.pend = requestAnimationFrame(() => { s.pend = 0; draw(t.current); }); }   // one draw per frame, however fast the mouse reports
     else if (!canvasOnly) { const v = vids.current[active]; if (v) try { v.currentTime = t.current; } catch { /* ignore */ } }
   };
   const end = () => {

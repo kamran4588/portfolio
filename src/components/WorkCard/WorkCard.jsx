@@ -10,7 +10,7 @@ export default function WorkCard({ title, domain, year, description, cover, href
     <a className="work-card" href={href} style={{ "--i": index }} {...rest}>
       <div className="work-card__cover">
         {cover ? (
-          <img src={cover} alt="" loading="lazy" />
+          <img src={cover} alt="" loading="lazy" decoding="async" />
         ) : (
           <span className="work-card__placeholder">Cover Page of Project</span>
         )}

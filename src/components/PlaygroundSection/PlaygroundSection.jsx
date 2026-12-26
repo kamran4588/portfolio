@@ -251,7 +251,7 @@ export default function PlaygroundSection({
                 ? <video src={it.video} poster={it.poster} muted loop playsInline preload="none" draggable={false} aria-hidden="true"
                     onError={(e) => e.currentTarget.parentElement.classList.add("is-missing")} />
                 : it.image
-                  ? <img src={it.image} alt="" draggable={false} loading="lazy"
+                  ? <img src={it.image} alt="" draggable={false} loading="lazy" decoding="async"
                       onError={(e) => e.currentTarget.parentElement.classList.add("is-missing")} />
                   : null}
               {/* shown when there's no file yet, or the file can't be found */}

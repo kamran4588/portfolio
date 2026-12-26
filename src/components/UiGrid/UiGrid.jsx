@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
-import { openLightbox } from "../../lib/playLightbox";
+import { openLightbox, isLightboxOpen, subscribeLightbox } from "../../lib/playLightbox";
 import "./UiGrid.css";
 
 /* =========================================================
@@ -65,13 +65,19 @@ export default function UiGrid({ sections }) {
   useEffect(() => {
     const vids = [...gridRef.current.querySelectorAll("video")];
     if (!("IntersectionObserver" in window)) { vids.forEach((v) => v.play?.().catch(() => {})); return; }
+    const seen = new Set();
     const io = new IntersectionObserver((es) => es.forEach((e) => {
       const v = e.target;
-      if (e.isIntersecting) { if (v.preload === "none") v.preload = "auto"; v.play?.().catch(() => {}); }
-      else v.pause?.();
+      if (e.isIntersecting) { seen.add(v); if (v.preload === "none") v.preload = "auto"; if (!isLightboxOpen()) v.play?.().catch(() => {}); }
+      else { seen.delete(v); v.pause?.(); }
     }), { rootMargin: UIG.playMargin });
     vids.forEach((v) => io.observe(v));
-    return () => io.disconnect();
+    // perf: the grid's videos rest while the pop-up covers them, and pick up again when it closes
+    const off = subscribeLightbox(() => {
+      const open = isLightboxOpen();
+      seen.forEach((v) => { if (open) v.pause?.(); else v.play?.().catch(() => {}); });
+    });
+    return () => { io.disconnect(); off(); };
   }, [sections]);
 
   // dark pieces: no white fade, white name. Read from the bottom of each piece's poster/image
@@ -117,12 +123,12 @@ export default function UiGrid({ sections }) {
         >
           <span className="uig__tag">{tag}</span>
           {/* contained pieces sit on a blurred copy of themselves, so the square never shows empty bars */}
-          {fitOf(it) === "contain" && (it.poster || it.image) && <img className="uig__bd" src={it.poster || it.image} alt="" aria-hidden="true" loading="lazy" draggable={false} />}
+          {fitOf(it) === "contain" && (it.poster || it.image) && <img className="uig__bd" decoding="async" src={it.poster || it.image} alt="" aria-hidden="true" loading="lazy" draggable={false} />}
           <div className="uig__media">
             {it.video
               ? <video src={it.video} poster={it.poster} muted loop playsInline preload="none" draggable={false} aria-hidden="true" />
               : it.image
-                ? <img src={it.image} alt="" loading="lazy" draggable={false} />
+                ? <img src={it.image} alt="" loading="lazy" decoding="async" draggable={false} />
                 : <span className="uig__ph">{it.title}</span>}
           </div>
           <span className="uig__foot"><span className="uig__name">{it.title}</span></span>
