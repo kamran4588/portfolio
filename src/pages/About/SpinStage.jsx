@@ -2,26 +2,29 @@ import { useEffect, useRef, useState } from "react";
 
 /* =========================================================
    SPIN STAGE — the spinning me on the About page.
-   • Plays the transparent spin video (smooth, 24 s per turn).
-   • Realistic ⇄ Voxel switch: the other one picks up at the exact same
-     angle (both spins are timed the same, so it's the same moment).
-   • Click + drag (or swipe sideways): turn it yourself. While dragging,
-     it draws from sprite sheets of 288 frames (one every 1.25°), so it
-     follows the cursor instantly; let go and it keeps spinning from there.
-   • Browsers that can't play the video (Safari, some built-in browsers)
-     get the same frames playing on the canvas instead.
+   • One video per look does everything: it plays for the normal spin and is
+     scrubbed frame by frame while you drag (the videos have a keyframe every
+     4 frames, so jumping to any angle is instant). Same element the whole
+     time → no swap, no fade, no jump when you grab it or let go.
+   • Realistic ⇄ Voxel: the other look starts at the exact same angle and the
+     two blend over with a short heat-pixel glitch.
+   • Browsers that can't play the transparent video (Safari, some built-in
+     browsers) draw the same spin from frame sheets on a canvas instead.
    ========================================================= */
 export const SPIN = {
   duration: 24,        // s per full turn (both videos)
-  frames: 288,         // frames in the sprite sheets (= 12 per second of video)
+  frames: 288,         // frames in the fallback sprite sheets
   perSheet: 24, cols: 8, frameW: 330, frameH: 927,
   dragTurnPx: 720,     // px of drag for one full turn
   friction: 3.2,       // how fast a flick slows down (per second)
-  fill: 0.93,          // share of the box height the figure uses (matches the video)
+  fill: 0.93,          // share of the box height the figure uses
+  switchMs: 520,       // Realistic ⇄ Voxel blend length
+  glitch: { cell: 7, colors: ["#F5C518", "#D8FF00", "#E0492A", "#3B5BD9", "#1C2541"], fps: 18 },
 };
 
 const mod = (a, n) => ((a % n) + n) % n;
 
+/* frame sheets — only for browsers without the transparent video */
 function useSheets(spin, want) {
   const store = useRef({});
   const [, force] = useState(0);
@@ -44,20 +47,111 @@ function useSheets(spin, want) {
 
 export default function SpinStage({ spins, active, label }) {
   const vids = useRef({});
-  const canvasRef = useRef(null);
   const boxRef = useRef(null);
-  const t = useRef(0);                         // where the turn is, in seconds of video
-  const st = useRef({ drag: false, x0: 0, t0: 0, vx: 0, lastX: 0, lastT: 0, raf: 0, mode: "video" });
+  const canvasRef = useRef(null);
+  const fxRef = useRef(null);
+  const t = useRef(0);                                   // where the turn is, in seconds of video
+  const st = useRef({ drag: false, x0: 0, t0: 0, vx: 0, lastX: 0, lastT: 0, raf: 0, mode: "play", seekBusy: {}, seekWant: {} });
   const [noVideo] = useState(() => typeof document !== "undefined" && !document.createElement("video").canPlayType('video/webm; codecs="vp9"'));
   const [videoBroken, setVideoBroken] = useState(false);
   const canvasOnly = noVideo || videoBroken;
-  const [wantSheets, setWantSheets] = useState(canvasOnly);
-  const [showCanvas, setShowCanvas] = useState(canvasOnly);
   const cur = spins.find((s) => s.id === active) || spins[0];
-  const sheets = useSheets(cur, wantSheets || canvasOnly);
+  const sheets = useSheets(cur, canvasOnly);
+  const [shown, setShown] = useState(active);             // which look is on top (lags `active` during the blend)
+  const [blend, setBlend] = useState(null);               // { from, to } while blending
   const prevActive = useRef(active);
 
-  // draw one frame on the canvas
+  /* ---------- video helpers ---------- */
+  const vNow = () => { const v = vids.current[active]; return v ? v.currentTime : t.current; };
+  // seek without piling up: one seek in flight per video, the latest wish wins
+  const seek = (id, time) => {
+    const v = vids.current[id]; if (!v) return;
+    const s = st.current;
+    s.seekWant[id] = mod(time, SPIN.duration);
+    if (s.seekBusy[id]) return;
+    const go = () => {
+      const want = s.seekWant[id];
+      if (want === undefined) { s.seekBusy[id] = false; return; }
+      s.seekWant[id] = undefined; s.seekBusy[id] = true;
+      const done = () => { v.removeEventListener("seeked", done); go(); };
+      v.addEventListener("seeked", done);
+      try { v.currentTime = want; } catch { v.removeEventListener("seeked", done); s.seekBusy[id] = false; }
+    };
+    go();
+  };
+  const playFrom = (id, time) => {
+    const v = vids.current[id]; if (!v) return;
+    v.muted = true; v.defaultMuted = true; v.playsInline = true;
+    if (time !== undefined && Math.abs(v.currentTime - time) > 0.04) { try { v.currentTime = mod(time, SPIN.duration); } catch { /* not ready */ } }
+    v.play?.().catch(() => setVideoBroken(true));
+  };
+
+  /* ---------- start + "is the video really playing?" check ---------- */
+  useEffect(() => {
+    if (canvasOnly) return;
+    playFrom(active, 0);
+    const check = setTimeout(() => {
+      const v = vids.current[active];
+      if (v && st.current.mode === "play" && (v.paused || v.readyState < 2 || v.error)) setVideoBroken(true);
+    }, 2500);
+    return () => clearTimeout(check);
+  }, [canvasOnly]);
+
+  /* ---------- Realistic ⇄ Voxel: same angle + glitch blend ---------- */
+  useEffect(() => {
+    const from = prevActive.current;
+    if (from === active) return;
+    prevActive.current = active;
+    if (canvasOnly) { setShown(active); return; }
+    const time = st.current.drag || st.current.mode !== "play" ? t.current : (vids.current[from]?.currentTime ?? t.current);
+    t.current = time;
+    if (st.current.mode === "play") playFrom(active, time);
+    else { const v = vids.current[active]; v?.pause?.(); seek(active, time); }
+    setBlend({ from, to: active, key: Date.now() });
+    setShown(active);
+    runGlitch();
+    const done = setTimeout(() => { setBlend(null); vids.current[from]?.pause?.(); }, SPIN.switchMs);
+    return () => clearTimeout(done);
+  }, [active]);
+
+  // heat-pixel burst over the figure while the looks blend
+  const runGlitch = () => {
+    const cv = fxRef.current; if (!cv) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = cv.clientWidth, H = cv.clientHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const G = SPIN.glitch, c = G.cell, t0 = performance.now();
+    const fx0 = W * 0.26, fx1 = W * 0.74, fy0 = H * 0.05, fy1 = H * 0.96;   // where the figure stands
+    let last = 0;
+    const tick = (now) => {
+      const p = (now - t0) / SPIN.switchMs;
+      if (p >= 1) { g.clearRect(0, 0, W, H); return; }
+      if (now - last >= 1000 / G.fps) {
+        last = now;
+        g.clearRect(0, 0, W, H);
+        const amount = Math.sin(Math.PI * p);           // builds up, peaks mid-blend, clears
+        const n = Math.round(70 * amount);
+        for (let k = 0; k < n; k++) {
+          const x = Math.round((fx0 + Math.random() * (fx1 - fx0)) / c) * c;
+          const y = Math.round((fy0 + Math.random() * (fy1 - fy0)) / c) * c;
+          g.fillStyle = G.colors[(Math.random() * G.colors.length) | 0];
+          g.fillRect(x, y, c * (Math.random() < 0.2 ? 2 : 1), c);
+        }
+        // a couple of torn horizontal slices
+        for (let k = 0; k < Math.round(3 * amount); k++) {
+          const y = Math.round((fy0 + Math.random() * (fy1 - fy0)) / c) * c;
+          g.fillStyle = G.colors[(Math.random() * G.colors.length) | 0];
+          g.globalAlpha = 0.55; g.fillRect(fx0 - c * 2 + Math.random() * c * 4, y, (fx1 - fx0) * (0.3 + Math.random() * 0.5), c * 0.5);
+          g.globalAlpha = 1;
+        }
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+
+  /* ---------- canvas fallback (no transparent video) ---------- */
   const draw = (time) => {
     const cv = canvasRef.current; if (!cv || !sheets) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -66,61 +160,44 @@ export default function SpinStage({ spins, active, label }) {
     const ctx = cv.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    const i = mod(Math.round(time * SPIN.frames / SPIN.duration), SPIN.frames);
-    const sheet = sheets[Math.floor(i / SPIN.perSheet)], k = i % SPIN.perSheet;
-    const sx = (k % SPIN.cols) * SPIN.frameW, sy = Math.floor(k / SPIN.cols) * SPIN.frameH;
+    const f = time * SPIN.frames / SPIN.duration, i0 = mod(Math.floor(f), SPIN.frames), a = f - Math.floor(f);
     const h = H * SPIN.fill, w = h * SPIN.frameW / SPIN.frameH;
     ctx.imageSmoothingEnabled = cur.id !== "voxel";
-    ctx.drawImage(sheet, sx, sy, SPIN.frameW, SPIN.frameH, (W - w) / 2, H * 0.04, w, h);
+    const put = (i, alpha) => {
+      const sheet = sheets[Math.floor(i / SPIN.perSheet)], k = i % SPIN.perSheet;
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(sheet, (k % SPIN.cols) * SPIN.frameW, Math.floor(k / SPIN.cols) * SPIN.frameH, SPIN.frameW, SPIN.frameH, (W - w) / 2, H * 0.04, w, h);
+    };
+    put(i0, 1);
+    if (a > 0.02) put(mod(i0 + 1, SPIN.frames), a);    // blend toward the next frame → smooth at any speed
+    ctx.globalAlpha = 1;
   };
 
-  // ---- video playback; a switch carries the exact angle over ----
-  useEffect(() => {
-    if (canvasOnly) return;
-    let dead = false;
-    const prev = vids.current[prevActive.current];
-    if (prev && prevActive.current !== active && !st.current.drag) t.current = prev.currentTime;
-    prevActive.current = active;
-    Object.entries(vids.current).forEach(([id, v]) => {
-      if (!v) return;
-      v.muted = true; v.defaultMuted = true; v.playsInline = true;
-      if (id === active) {
-        try { if (Math.abs(v.currentTime - t.current) > 0.05) v.currentTime = mod(t.current, SPIN.duration); } catch { /* not ready yet */ }
-        if (!st.current.drag && st.current.mode === "video") v.play?.().catch(() => { if (!dead) setVideoBroken(true); });
-      } else v.pause?.();
-    });
-    const check = setTimeout(() => {
-      const v = vids.current[active];
-      if (!dead && v && !st.current.drag && st.current.mode === "video" && (v.paused || v.readyState < 2 || v.error)) setVideoBroken(true);
-    }, 2500);
-    return () => { dead = true; clearTimeout(check); };
-  }, [active, canvasOnly]);
-
-  // perf: the spin stops decoding when it's off screen or the tab is in the background
+  /* ---------- pause when off screen / tab hidden ---------- */
   const [onScreen, setOnScreen] = useState(true);
   useEffect(() => {
     const el = boxRef.current; if (!el) return;
-    let seen = true, shown = !document.hidden;
-    const apply = () => setOnScreen(seen && shown);
+    let seen = true, vis = !document.hidden;
+    const apply = () => setOnScreen(seen && vis);
     const io = "IntersectionObserver" in window ? new IntersectionObserver(([e]) => { seen = e.isIntersecting; apply(); }) : null;
     io?.observe(el);
-    const vis = () => { shown = !document.hidden; apply(); };
-    document.addEventListener("visibilitychange", vis);
-    return () => { io?.disconnect(); document.removeEventListener("visibilitychange", vis); };
+    const onVis = () => { vis = !document.hidden; apply(); };
+    document.addEventListener("visibilitychange", onVis);
+    return () => { io?.disconnect(); document.removeEventListener("visibilitychange", onVis); };
   }, []);
   useEffect(() => {
-    if (canvasOnly || st.current.mode !== "video") return;
+    if (canvasOnly || st.current.mode !== "play") return;
     const v = vids.current[active]; if (!v) return;
     if (onScreen) v.play?.().catch(() => {}); else v.pause?.();
   }, [onScreen, canvasOnly, active]);
 
-  // ---- canvas-only browsers: the frames play on the canvas ----
+  // canvas fallback: the spin runs on the canvas
   useEffect(() => {
     if (!canvasOnly || !sheets || !onScreen) return;
     let raf = 0, last = performance.now();
     const loop = (now) => {
       const dt = Math.min(0.1, (now - last) / 1000); last = now;
-      if (!st.current.drag && st.current.mode !== "coast") t.current = mod(t.current + dt, SPIN.duration);
+      if (st.current.mode === "play") t.current = mod(t.current + dt, SPIN.duration);
       draw(t.current);
       raf = requestAnimationFrame(loop);
     };
@@ -128,57 +205,50 @@ export default function SpinStage({ spins, active, label }) {
     return () => cancelAnimationFrame(raf);
   }, [canvasOnly, sheets, active, onScreen]);
 
-  // redraw when the sheets for this look arrive mid-drag
-  useEffect(() => { if (showCanvas && sheets) draw(t.current); }, [sheets, showCanvas]);
-
-  // ---- drag to turn ----
+  /* ---------- drag to turn ---------- */
+  const show = (time) => {                               // put the current look at this angle
+    t.current = mod(time, SPIN.duration);
+    if (canvasOnly) { if (sheets) draw(t.current); return; }
+    seek(active, t.current);
+    if (blend) seek(blend.from, t.current);              // mid-blend: keep both looks in step
+  };
   const begin = (e) => {
     if (e.button !== undefined && e.button !== 0) return;
-    setWantSheets(true);
-    const s = st.current, v = vids.current[active];
+    const s = st.current;
     cancelAnimationFrame(s.raf);
-    if (!canvasOnly && v && s.mode === "video") t.current = v.currentTime;
+    if (!canvasOnly && s.mode === "play") t.current = vNow();
     s.drag = true; s.mode = "drag"; s.x0 = s.lastX = e.clientX; s.t0 = t.current; s.vx = 0; s.lastT = performance.now();
-    if (!canvasOnly) { v?.pause?.(); setShowCanvas(true); }
+    if (!canvasOnly) Object.values(vids.current).forEach((v) => v?.pause?.());
     boxRef.current?.setPointerCapture?.(e.pointerId);
     boxRef.current?.classList.add("is-dragging");
   };
   const moveDrag = (e) => {
     const s = st.current; if (!s.drag) return;
     const now = performance.now(), dt = Math.max(1, now - s.lastT);
-    s.vx = 0.7 * s.vx + 0.3 * ((e.clientX - s.lastX) / dt);         // px per ms, smoothed
+    s.vx = 0.7 * s.vx + 0.3 * ((e.clientX - s.lastX) / dt);       // px per ms, smoothed
     s.lastX = e.clientX; s.lastT = now;
-    // drag right → the front turns right (the video turns the other way as time runs)
-    t.current = mod(s.t0 - (e.clientX - s.x0) * SPIN.duration / SPIN.dragTurnPx, SPIN.duration);
-    if (sheets) { if (!s.pend) s.pend = requestAnimationFrame(() => { s.pend = 0; draw(t.current); }); }   // one draw per frame, however fast the mouse reports
-    else if (!canvasOnly) { const v = vids.current[active]; if (v) try { v.currentTime = t.current; } catch { /* ignore */ } }
+    const target = s.t0 - (e.clientX - s.x0) * SPIN.duration / SPIN.dragTurnPx;   // drag right → the front turns right
+    s.target = target;
+    if (!s.pend) s.pend = requestAnimationFrame(() => { s.pend = 0; show(s.target); });   // once per frame
   };
   const end = () => {
     const s = st.current; if (!s.drag) return;
     s.drag = false; boxRef.current?.classList.remove("is-dragging");
-    // a flick keeps turning and slows down, then the normal spin carries on from there
-    let vel = -s.vx * 1000 * SPIN.duration / SPIN.dragTurnPx;             // seconds of video per second
+    let vel = -s.vx * 1000 * SPIN.duration / SPIN.dragTurnPx;     // seconds of video per second
     if (performance.now() - s.lastT > 80) vel = 0;
     s.mode = "coast";
     let last = performance.now();
     const coast = (now) => {
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       vel *= Math.exp(-SPIN.friction * dt);
-      // ease back into the normal forward spin (1 s of video per second)
-      const settle = Math.abs(vel) < 1.2;
-      t.current = mod(t.current + (settle ? 1 : vel) * dt, SPIN.duration);
-      if (sheets) draw(t.current);
-      if (!settle) { s.raf = requestAnimationFrame(coast); return; }
-      s.mode = canvasOnly ? "canvas" : "video";
+      // the flick slows down until it's back at the normal spin speed, then the video just plays on
+      if (Math.abs(vel) > 1.05) { show(t.current + vel * dt); s.raf = requestAnimationFrame(coast); return; }
+      s.mode = "play";
       if (!canvasOnly) {
         const v = vids.current[active];
-        if (v) {
-          try { v.currentTime = t.current; } catch { /* ignore */ }
-          const done = () => { v.removeEventListener("seeked", done); setShowCanvas(false); };
-          v.addEventListener("seeked", done);
-          setTimeout(done, 400);
-          v.play?.().catch(() => {});
-        } else setShowCanvas(false);
+        // wait for the last seek to land, then play from exactly there — no jump
+        const go = () => { if (st.current.mode === "play") v?.play?.().catch(() => {}); };
+        if (s.seekBusy[active]) v?.addEventListener("seeked", go, { once: true }); else go();
       }
     };
     s.raf = requestAnimationFrame(coast);
@@ -189,7 +259,6 @@ export default function SpinStage({ spins, active, label }) {
     <div
       className="spin"
       ref={boxRef}
-      onPointerEnter={() => setWantSheets(true)}
       onPointerDown={begin}
       onPointerMove={moveDrag}
       onPointerUp={end}
@@ -197,23 +266,26 @@ export default function SpinStage({ spins, active, label }) {
       role="img"
       aria-label={label}
     >
-      {!canvasOnly && spins.map((s) => (
-        <video
-          key={s.id}
-          ref={(v) => { vids.current[s.id] = v; }}
-          className={`spin__media ${active === s.id && !(showCanvas && sheets) ? "is-on" : ""}`}
-          poster={s.poster}
-          muted loop playsInline preload="auto"
-          autoPlay={s.id === spins[0].id}
-          aria-hidden="true"
-          onError={() => setVideoBroken(true)}
-        >
-          <source src={s.video} type="video/webm" onError={() => setVideoBroken(true)} />
-        </video>
-      ))}
-      {/* while the frames load in a canvas-only browser, the animated image keeps it moving */}
+      {!canvasOnly && spins.map((s) => {
+        const on = s.id === shown;
+        const cls = blend ? (s.id === blend.to ? "is-on is-glitch-in" : s.id === blend.from ? "is-glitch-out" : "") : (on ? "is-on" : "");
+        return (
+          <video
+            key={s.id}
+            ref={(v) => { vids.current[s.id] = v; }}
+            className={`spin__media ${cls}`}
+            poster={s.poster}
+            muted loop playsInline preload="auto"
+            aria-hidden="true"
+            onError={() => setVideoBroken(true)}
+          >
+            <source src={s.video} type="video/webm" onError={() => setVideoBroken(true)} />
+          </video>
+        );
+      })}
       {canvasOnly && !sheets && <img className="spin__media is-on" src={cur.fallback || cur.poster} alt="" draggable={false} />}
-      <canvas ref={canvasRef} className={`spin__canvas ${showCanvas && sheets ? "is-on" : ""}`} aria-hidden="true" />
+      {canvasOnly && <canvas ref={canvasRef} className={`spin__canvas ${sheets ? "is-on" : ""}`} aria-hidden="true" />}
+      <canvas ref={fxRef} className="spin__fx" aria-hidden="true" />
     </div>
   );
 }

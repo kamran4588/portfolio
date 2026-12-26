@@ -102,8 +102,8 @@ export const SITE = {
     // `sprites`: the same spin as frame sheets — used for drag-to-turn, and as the player in browsers that
     //   can't play the video. `fallback`: animated image shown while those sheets load in such browsers
     spins: [
-      { id: "real", label: "Realistic", video: "/images/about/me-spin-real.webm", sprites: "/images/about/frames/real-{n}.webp", fallback: "/images/about/me-spin-real.webp", poster: "/images/about/me-spin-real-poster.webp" },
-      { id: "voxel", label: "Voxel", video: "/images/about/me-spin-voxel.webm", sprites: "/images/about/frames/voxel-{n}.webp", fallback: "/images/about/me-spin-voxel.webp", poster: "/images/about/me-spin-voxel-poster.webp" },
+      { id: "real", label: "Realistic", video: "/images/about/me-spin-real-v2.webm", sprites: "/images/about/frames/real-{n}.webp", fallback: "/images/about/me-spin-real.webp", poster: "/images/about/me-spin-real-poster.webp" },
+      { id: "voxel", label: "Voxel", video: "/images/about/me-spin-voxel-v2.webm", sprites: "/images/about/frames/voxel-{n}.webp", fallback: "/images/about/me-spin-voxel.webp", poster: "/images/about/me-spin-voxel-poster.webp" },
     ],
     storyTitle: "Story so far...",
     story: [

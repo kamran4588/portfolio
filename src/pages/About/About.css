@@ -54,10 +54,33 @@
   height: 93%;
   object-fit: contain;
   opacity: 0;
-  transition: opacity .35s ease;
   pointer-events: none;
 }
 .spin__media.is-on { opacity: 1; }
+
+/* Realistic ⇄ Voxel: a smooth cross-fade with a stepped glitch (jitter + torn slices) on top */
+.spin__media.is-glitch-in { animation: spin-fade-in .52s ease both, spin-tear .52s steps(1, end) both; }
+.spin__media.is-glitch-out { opacity: 1; animation: spin-fade-out .52s ease both, spin-tear .52s steps(1, end) reverse both; }
+@keyframes spin-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes spin-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes spin-tear {
+  0%   { transform: translateX(7px);  clip-path: inset(0 0 58% 0); }
+  12%  { transform: translateX(-5px); clip-path: inset(34% 0 22% 0); }
+  24%  { transform: translateX(3px);  clip-path: inset(0 0 0 0); }
+  36%  { transform: translateX(-3px); clip-path: inset(62% 0 0 0); }
+  48%  { transform: translateX(2px);  clip-path: inset(0 0 30% 0); }
+  62%  { transform: translateX(-1px); clip-path: inset(0); }
+  78%  { transform: translateX(1px);  clip-path: inset(0); }
+  100% { transform: none;             clip-path: inset(0); }
+}
+.spin__fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
 .spin__canvas {
   position: absolute;
   inset: 0;
@@ -130,5 +153,5 @@
   .about__year { grid-column: 3; grid-row: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .spin__media { transition: none; }
+  .spin__media.is-glitch-in, .spin__media.is-glitch-out { animation: none; }
 }
