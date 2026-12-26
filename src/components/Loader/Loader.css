@@ -7,7 +7,7 @@
   z-index: var(--z-loader);
   background: var(--bg);
   overflow: hidden;
-  transition: opacity var(--dur-med) ease;
+  transition: opacity .24s ease;      /* 2× faster (was --dur-med .45s) */
 }
 .loader.is-done { opacity: 0; pointer-events: none; }
 
@@ -21,7 +21,7 @@
   background-size: var(--grid-cell) var(--grid-cell);
   background-position: 0 0;
   opacity: 0;
-  transition: opacity .6s ease;
+  transition: opacity .3s ease;
 }
 .loader.is-running .loader__grid { opacity: 1; }
 
@@ -37,7 +37,7 @@
   background: var(--chip-bg);
   color: var(--chip-fg);
   clip-path: inset(0 100% 0 0);
-  animation: loader-chip-in var(--dur-fast) var(--ease-snap) forwards;
+  animation: loader-chip-in .14s var(--ease-snap) forwards;
   will-change: clip-path;
 }
 .loader .chip--s {
@@ -71,7 +71,7 @@
   padding: 0 .1em;
   letter-spacing: -.06em;
   font-weight: var(--fw-semibold);
-  animation-duration: .42s;
+  animation-duration: .21s;
 }
 
 /* heat colours */
@@ -90,7 +90,7 @@
 
 /* wipe out: collapses to the right */
 .loader .chip.is-out {
-  animation: loader-chip-out .26s var(--ease-snap) forwards;
+  animation: loader-chip-out .13s var(--ease-snap) forwards;
   animation-delay: var(--out-delay, 0ms);
 }
 @keyframes loader-chip-out {

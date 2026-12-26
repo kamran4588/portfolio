@@ -7,12 +7,17 @@ import "./Loader.css";
    by a drifting heat field. Calls onComplete() when finished.
    ========================================================= */
 
+// timings halved (2× faster loader) — it still never shows 100 until the page has really loaded
 const CONFIG = {
-  minDuration:   3200, // ms — the count never finishes faster than this
-  holdAt100:     450,  // ms — pause on the big 100 before exit
-  exitSpread:    420,  // ms — exit wave travel time, left → right
-  tickMin:       28,   // ms — fastest gap between chunks
-  tickMax:       90,   // ms — slowest gap between chunks
+  minDuration:   1600, // ms — the count never finishes faster than this (was 3200)
+  holdAt100:     220,  // ms — pause on the big 100 before exit (was 450)
+  exitSpread:    260,  // ms — exit wave travel time, left → right (was 420)
+  exitTail:      300,  // ms — after the wave, before the fade (was 520)
+  fadeOut:       240,  // ms — loader fade-out (was 450)
+  tickMin:       14,   // ms — fastest gap between chunks (was 28)
+  tickMax:       45,   // ms — slowest gap between chunks (was 90)
+  pause:         60,   // ms — the odd little hesitation in the count (was 120)
+  giveUpMs:      10000, // ms — open anyway if the page is still loading after this
   capBeforeLoad: 92,   // count waits here until the page has really loaded
   recolorEvery:  130,  // ms — heat-wave re-colour rhythm
 };
@@ -54,9 +59,15 @@ export default function Loader({ onComplete }) {
     let rafId = 0;
     const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 
-    let pageLoaded = document.readyState === "complete";
-    const onLoad = () => { pageLoaded = true; };
+    // "loaded" = the page's files are in (load event) and the fonts are ready.
+    // If something stalls, it opens anyway after `giveUpMs` so nobody is stuck on the loader.
+    let docLoaded = document.readyState === "complete", fontsReady = !document.fonts, pageLoaded = false;
+    const check = () => { pageLoaded = docLoaded && fontsReady; };
+    const onLoad = () => { docLoaded = true; check(); };
     window.addEventListener("load", onLoad);
+    document.fonts?.ready.then(() => { fontsReady = true; check(); });
+    check();
+    later(() => { pageLoaded = true; }, CONFIG.giveUpMs);
 
     document.body.style.overflow = "hidden";
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
@@ -183,18 +194,18 @@ export default function Loader({ onComplete }) {
       if (cancelled) return;
       loader.classList.add("is-done");
       document.body.style.overflow = "";
-      later(() => onCompleteRef.current?.(), 450); // after the fade-out
+      later(() => onCompleteRef.current?.(), CONFIG.fadeOut); // after the fade-out
     }
 
     /* ---------- exit: heat wave sweeps left → right ---------- */
     function exit() {
       if (cancelled) return;
       for (const c of chips) {
-        const delay = c.nx * CONFIG.exitSpread + Math.random() * 90 + (c.n === 100 ? 160 : 0);
+        const delay = c.nx * CONFIG.exitSpread + Math.random() * 45 + (c.n === 100 ? 80 : 0);
         c.el.style.setProperty("--out-delay", delay + "ms");
         c.el.classList.add("is-out");
       }
-      later(finish, CONFIG.exitSpread + 520);
+      later(finish, CONFIG.exitSpread + CONFIG.exitTail);
     }
 
     /* ---------- main count ---------- */
@@ -225,7 +236,7 @@ export default function Loader({ onComplete }) {
             }
             updateA11y(current);
           }
-          const pause = Math.random() < 0.12 ? 120 : 0;
+          const pause = Math.random() < 0.12 ? CONFIG.pause : 0;
           nextTick = now + CONFIG.tickMin + Math.random() * (CONFIG.tickMax - CONFIG.tickMin) + pause;
         }
 
@@ -258,8 +269,8 @@ export default function Loader({ onComplete }) {
         if (n < 100 && (pageLoaded || n < CONFIG.capBeforeLoad)) n = Math.min(100, n + 5);
         el.textContent = n;
         updateA11y(n);
-        if (n >= 100) { clearInterval(id); later(finish, 300); }
-      }, 60);
+        if (n >= 100) { clearInterval(id); later(finish, 150); }
+      }, 30);
       timers.push(id);
     }
 
