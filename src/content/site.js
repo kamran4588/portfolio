@@ -183,9 +183,8 @@ export const SITE = {
           { title: "Listening state for a voice input", video: "/images/playground/listening.mp4", poster: "/images/playground/listening-poster.webp", fit: "cover" },
           { title: "Voice setup", image: "/images/playground/screen-voice-setup.webp", fit: "cover" },
           { title: "Water-drop button", video: "/images/playground/water-drop-button.mp4", poster: "/images/playground/water-drop-button-poster.webp", fit: "cover" },
-          { title: "AI image workflow dashboard", image: "/images/playground/screen-ai-workflow-dashboard.webp", aspect: 1.29, fit: "cover" },
+          { title: "AI image workflow dashboard", image: "/images/playground/screen-ai-workflow-dashboard.webp", aspect: 1.29, tileFit: "contain", tileBg: "#FFFFFF", fit: "cover" },   // in its desktop mockup, on white
           { title: "Phone app flow", video: "/images/playground/shani-phone.mp4", poster: "/images/playground/shani-phone-poster.webp", fit: "cover" },
-          { title: "Medicine tracker home", image: "/images/playground/screen-medicine-tracker.webp", fit: "cover" },
           { title: "YALA media player", video: "/images/playground/yala-player.mp4", videoSound: "/images/playground/yala-player-sound.mp4", poster: "/images/playground/yala-player-poster.webp", fit: "cover" },
         ],
       },
@@ -198,9 +197,7 @@ export const SITE = {
           { title: "Reminder time picker", image: "/images/playground/screen-reminder.webp", fit: "cover" },
           { title: "Dose-T device app", image: "/images/playground/screen-dose-t.webp", fit: "cover" },
           { title: "Voice setup", image: "/images/playground/screen-voice-setup.webp", fit: "cover" },
-          { title: "Medicine tracker home", image: "/images/playground/screen-medicine-tracker.webp", fit: "cover" },
-          { title: "Croma shopping home", image: "/images/playground/screen-croma-home.webp", fit: "cover" },
-          { title: "AI image workflow dashboard", image: "/images/playground/screen-ai-workflow-dashboard.webp", aspect: 1.29, fit: "cover" },
+          { title: "AI image workflow dashboard", image: "/images/playground/screen-ai-workflow-dashboard.webp", aspect: 1.29, tileFit: "contain", tileBg: "#FFFFFF", fit: "cover", pin: 7 },   // in its desktop mockup, on white, with room round it
         ],
       },
       {
@@ -221,11 +218,12 @@ export const SITE = {
         intro: "Real, working pieces. Open one and play with it.",
         // cover = video; `interactive` = the live, working version that opens in the pop-up
         items: [
+          { title: "Live delivery tracking", video: "/images/playground/live-delivery.mp4", poster: "/images/playground/live-delivery-poster.webp", interactive: "/interactive/live-delivery/index.html", liveAspect: 0.62, fit: "cover", pin: 6 },
           { title: "Inbox rewind clock", video: "/images/playground/inbox-rewind.mp4", poster: "/images/playground/inbox-rewind-poster.webp", interactive: "/interactive/inbox-rewind/index.html", liveAspect: 4 / 5, aspect: 5 / 4, fit: "cover", pin: 1 },   // pin: 1, 2, 3… → fixed spots at the start of the UI grid
           { title: "Component orbit", video: "/images/playground/component-orbit.mp4", poster: "/images/playground/component-orbit-poster.webp", interactive: "/interactive/component-orbit.html", aspect: 16 / 9, fit: "cover", pin: 2 },
           { title: "YALA pixel player", video: "/images/playground/yala-player.mp4", poster: "/images/playground/yala-player-poster.webp", interactive: "/interactive/yala-pixel-player.html", fit: "cover" },
           { title: "Keycap globe", video: "/images/playground/keycap-globe.mp4", poster: "/images/playground/keycap-globe-poster.webp", interactive: "/interactive/keycap-globe.html", aspect: 16 / 9, fit: "cover" },
-          { title: "Listening state for a voice input", video: "/images/playground/listening.mp4", poster: "/images/playground/listening-poster.webp", interactive: "/interactive/voice-listening.html", fit: "cover" },
+          { title: "Listening state for a voice input", video: "/images/playground/listening.mp4", poster: "/images/playground/listening-poster.webp", interactive: "/interactive/voice-listening.html", fit: "cover", pin: 5 },
           { title: "Works wall", video: "/images/playground/works-wall.mp4", poster: "/images/playground/works-wall-poster.webp", interactive: "/interactive/works-wall.html", aspect: 16 / 9, fit: "cover" },
         ],
       },
@@ -236,7 +234,7 @@ export const SITE = {
         items: [
           { title: "Water-drop button", video: "/images/playground/water-drop-button.mp4", poster: "/images/playground/water-drop-button-poster.webp", fit: "cover" },
           { title: "Pixel keycap logo", video: "/images/playground/pixel-keycap.mp4", poster: "/images/playground/pixel-keycap-poster.webp", fit: "cover" },
-          { title: "DVF skills card", video: "/images/playground/dvf-prism-card.mp4", poster: "/images/playground/dvf-prism-card-poster.webp", fit: "cover" },
+          { title: "DVF skills card", video: "/images/playground/dvf-prism-card.mp4", poster: "/images/playground/dvf-prism-card-poster.webp", fit: "cover", pin: 4 },
           { title: "Portfolio hero loop", video: "/images/playground/portfolio-loop.mp4", poster: "/images/playground/portfolio-loop-poster.webp", aspect: 16 / 9, fit: "cover" },
           { title: "Plan a 3-day UI challenge", video: "/images/playground/ui-challenge-loop.mp4", poster: "/images/playground/ui-challenge-loop-poster.webp", aspect: 16 / 9, fit: "cover" },
         ],

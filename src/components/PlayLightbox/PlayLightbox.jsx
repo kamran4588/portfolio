@@ -421,24 +421,36 @@ export default function PlayLightbox() {
                     st.textContent = "html,body{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none;width:0;height:0}";
                     f.contentDocument.head.appendChild(st);
                   } catch { /* ignore */ }
-                  // a piece bigger than the window (wide or tall) → scale the whole page down so it fits with no scrolling
+                  // a piece bigger than the window (wide or tall) → scale the whole frame down so it fits with no
+                  // scrolling. The iframe is made bigger and shrunk back with a transform, so the page inside keeps
+                  // its own layout (centring with 100vw / 100vh still works) and clicks still land in the right place.
                   setTimeout(() => {
                     try {
-                      const doc = f.contentDocument, d = doc.documentElement, b = doc.body;
-                      // size of what's actually on the page (its visible blocks), plus a little breathing room
-                      let w = 0, h = 0;
-                      [...b.children].forEach((c) => {
-                        const cs = f.contentWindow.getComputedStyle(c);
-                        if (cs.position === "fixed" || cs.display === "none") return;
-                        w = Math.max(w, c.scrollWidth, c.getBoundingClientRect().width);
-                        h += c.getBoundingClientRect().height;
-                      });
-                      w = Math.max(w + LB.liveBreathe, d.scrollWidth > f.clientWidth ? d.scrollWidth : 0);
-                      h = Math.max(h + LB.liveBreathe * 2, d.scrollHeight > f.clientHeight + 2 ? d.scrollHeight : 0);
-                      const over = Math.max(w / f.clientWidth, h / f.clientHeight);
+                      const win = f.contentWindow, doc = f.contentDocument, d = doc.documentElement;
+                      const vw = f.clientWidth, vh = f.clientHeight;
+                      // the real content: elements smaller than the window (skips full-screen wrappers / canvases)
+                      let l = Infinity, t = Infinity, r = -Infinity, btm = -Infinity;
+                      const walk = (el, depth) => {
+                        for (const c of el.children) {
+                          const cs = win.getComputedStyle(c);
+                          if (cs.display === "none" || cs.visibility === "hidden" || cs.position === "fixed") continue;
+                          const q = c.getBoundingClientRect();
+                          if (q.width < 2 || q.height < 2) continue;
+                          if (q.width >= vw - 1 && q.height >= vh - 1 && depth < 4) { walk(c, depth + 1); continue; }   // a stage → look inside
+                          l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); btm = Math.max(btm, q.bottom);
+                        }
+                      };
+                      walk(doc.body, 0);
+                      let w = r - l, h = btm - t;
+                      if (!isFinite(w)) { w = d.scrollWidth; h = d.scrollHeight; }
+                      w = Math.max(w + LB.liveBreathe * 2, d.scrollWidth > vw + 2 ? d.scrollWidth : 0);
+                      h = Math.max(h + LB.liveBreathe * 2, d.scrollHeight > vh + 2 ? d.scrollHeight : 0);
+                      const over = Math.max(w / vw, h / vh);
                       if (over > 1.01) {
-                        d.style.zoom = String(1 / over);
-                        b.style.minHeight = `${f.clientHeight * over}px`;   // keep it centred in the shrunk page
+                        f.style.width = `${over * 100}%`;
+                        f.style.height = `${over * 100}%`;
+                        f.style.transform = `scale(${1 / over})`;
+                        f.style.transformOrigin = "0 0";
                         d.style.overflow = "hidden";
                       }
                     } catch { /* ignore */ }

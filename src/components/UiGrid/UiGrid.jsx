@@ -118,12 +118,13 @@ export default function UiGrid({ sections }) {
           tabIndex={0}
           aria-label={`${it.title} — ${tag}`}
           {...(it.interactive ? { "data-live": "" } : {})}
+          style={it.tileBg ? { background: it.tileBg } : undefined}   /* a piece can sit on its own colour instead of the blurred copy */
           onClick={(e) => open(it, e.currentTarget)}
           onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(it, e.currentTarget, true); } }}
         >
           <span className="uig__tag">{tag}</span>
           {/* contained pieces sit on a blurred copy of themselves, so the square never shows empty bars */}
-          {fitOf(it) === "contain" && (it.poster || it.image) && <img className="uig__bd" decoding="async" src={it.poster || it.image} alt="" aria-hidden="true" loading="lazy" draggable={false} />}
+          {fitOf(it) === "contain" && !it.tileBg && (it.poster || it.image) && <img className="uig__bd" decoding="async" src={it.poster || it.image} alt="" aria-hidden="true" loading="lazy" draggable={false} />}
           <div className="uig__media">
             {it.video
               ? <video src={it.video} poster={it.poster} muted loop playsInline preload="none" draggable={false} aria-hidden="true" />
