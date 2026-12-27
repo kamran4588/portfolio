@@ -60,20 +60,29 @@ export default function SpinStage({ spins, active, label }) {
   const [shown, setShown] = useState(active);             // which look is on top (lags `active` during the blend)
   const [blend, setBlend] = useState(null);               // { from, to } while blending
   const prevActive = useRef(active);
+  // the drag / flick loops run across renders, so they read the live look from refs — not from the
+  // render they started in (that's what left the new look stuck after switching mid-spin)
+  const activeRef = useRef(active); activeRef.current = active;
+  const blendRef = useRef(null); blendRef.current = blend;
+  const curRef = useRef(cur); curRef.current = cur;
+  const sheetsRef = useRef(sheets); sheetsRef.current = sheets;
 
   /* ---------- video helpers ---------- */
-  const vNow = () => { const v = vids.current[active]; return v ? v.currentTime : t.current; };
+  const vNow = () => { const v = vids.current[activeRef.current]; return v ? v.currentTime : t.current; };
   // seek without piling up: one seek in flight per video, the latest wish wins
   const seek = (id, time) => {
     const v = vids.current[id]; if (!v) return;
     const s = st.current;
     s.seekWant[id] = mod(time, SPIN.duration);
-    if (s.seekBusy[id]) return;
+    // a seek that never reported back (video paused / hidden mid-seek) must not block it for good
+    if (s.seekBusy[id] && performance.now() - (s.seekAt?.[id] || 0) < 250) return;
     const go = () => {
       const want = s.seekWant[id];
       if (want === undefined) { s.seekBusy[id] = false; return; }
-      s.seekWant[id] = undefined; s.seekBusy[id] = true;
-      const done = () => { v.removeEventListener("seeked", done); go(); };
+      s.seekWant[id] = undefined; s.seekBusy[id] = true; (s.seekAt ||= {})[id] = performance.now();
+      if (v._seekDone) v.removeEventListener("seeked", v._seekDone);
+      const done = () => { v.removeEventListener("seeked", done); v._seekDone = null; go(); };
+      v._seekDone = done;
       v.addEventListener("seeked", done);
       try { v.currentTime = want; } catch { v.removeEventListener("seeked", done); s.seekBusy[id] = false; }
     };
@@ -103,10 +112,10 @@ export default function SpinStage({ spins, active, label }) {
     if (from === active) return;
     prevActive.current = active;
     if (canvasOnly) { setShown(active); return; }
-    const time = st.current.drag || st.current.mode !== "play" ? t.current : (vids.current[from]?.currentTime ?? t.current);
+    const time = st.current.mode !== "play" ? t.current : (vids.current[from]?.currentTime ?? t.current);
     t.current = time;
     if (st.current.mode === "play") playFrom(active, time);
-    else { const v = vids.current[active]; v?.pause?.(); seek(active, time); }
+    else { const v = vids.current[active]; v?.pause?.(); seek(active, time); }   // mid-drag / mid-flick: the loops move it from here
     setBlend({ from, to: active, key: Date.now() });
     setShown(active);
     runGlitch();
@@ -153,6 +162,7 @@ export default function SpinStage({ spins, active, label }) {
 
   /* ---------- canvas fallback (no transparent video) ---------- */
   const draw = (time) => {
+    const sheets = sheetsRef.current, cur = curRef.current;
     const cv = canvasRef.current; if (!cv || !sheets) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const W = cv.clientWidth, H = cv.clientHeight;
@@ -208,9 +218,10 @@ export default function SpinStage({ spins, active, label }) {
   /* ---------- drag to turn ---------- */
   const show = (time) => {                               // put the current look at this angle
     t.current = mod(time, SPIN.duration);
-    if (canvasOnly) { if (sheets) draw(t.current); return; }
-    seek(active, t.current);
-    if (blend) seek(blend.from, t.current);              // mid-blend: keep both looks in step
+    if (canvasOnly) { draw(t.current); return; }
+    seek(activeRef.current, t.current);
+    const b = blendRef.current;
+    if (b && b.from !== activeRef.current) seek(b.from, t.current);   // mid-blend: keep both looks in step
   };
   const begin = (e) => {
     if (e.button !== undefined && e.button !== 0) return;
@@ -231,6 +242,20 @@ export default function SpinStage({ spins, active, label }) {
     s.target = target;
     if (!s.pend) s.pend = requestAnimationFrame(() => { s.pend = 0; show(s.target); });   // once per frame
   };
+  // back to the normal spin: the look that's showing NOW plays on from the current angle
+  // (and the one that's blending out keeps pace until it's gone)
+  const resume = () => {
+    const s = st.current, id = activeRef.current, v = vids.current[id];
+    const playIt = (vid, key) => {
+      if (!vid) return;
+      const go = () => { if (st.current.mode === "play") vid.play?.().catch(() => {}); };
+      if (s.seekBusy[key]) vid.addEventListener("seeked", go, { once: true }); else go();
+    };
+    if (v && !s.seekBusy[id] && Math.abs(v.currentTime - t.current) > 0.06) seek(id, t.current);
+    playIt(v, id);
+    const b = blendRef.current;
+    if (b && b.from !== id) playIt(vids.current[b.from], b.from);
+  };
   const end = () => {
     const s = st.current; if (!s.drag) return;
     s.drag = false; boxRef.current?.classList.remove("is-dragging");
@@ -244,12 +269,7 @@ export default function SpinStage({ spins, active, label }) {
       // the flick slows down until it's back at the normal spin speed, then the video just plays on
       if (Math.abs(vel) > 1.05) { show(t.current + vel * dt); s.raf = requestAnimationFrame(coast); return; }
       s.mode = "play";
-      if (!canvasOnly) {
-        const v = vids.current[active];
-        // wait for the last seek to land, then play from exactly there — no jump
-        const go = () => { if (st.current.mode === "play") v?.play?.().catch(() => {}); };
-        if (s.seekBusy[active]) v?.addEventListener("seeked", go, { once: true }); else go();
-      }
+      if (!canvasOnly) resume();
     };
     s.raf = requestAnimationFrame(coast);
   };
