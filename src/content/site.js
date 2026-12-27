@@ -218,7 +218,7 @@ export const SITE = {
         intro: "Real, working pieces. Open one and play with it.",
         // cover = video; `interactive` = the live, working version that opens in the pop-up
         items: [
-          { title: "Live delivery tracking", video: "/images/playground/live-delivery.mp4", poster: "/images/playground/live-delivery-poster.webp", interactive: "/interactive/live-delivery/index.html", liveAspect: 0.62, fit: "cover", pin: 6 },
+          { title: "Milestones & wins", video: "/images/playground/milestones-wins.mp4", poster: "/images/playground/milestones-wins-poster.webp", interactive: "/interactive/milestones-wins/index.html?theme=light", aspect: 1.96, tileFit: "contain", tileBg: "#FBFBFA", fit: "cover", pin: 6 },   // hover a row → its certificate follows the cursor
           { title: "Inbox rewind clock", video: "/images/playground/inbox-rewind.mp4", poster: "/images/playground/inbox-rewind-poster.webp", interactive: "/interactive/inbox-rewind/index.html", liveAspect: 4 / 5, aspect: 5 / 4, fit: "cover", pin: 1 },   // pin: 1, 2, 3… → fixed spots at the start of the UI grid
           { title: "Component orbit", video: "/images/playground/component-orbit.mp4", poster: "/images/playground/component-orbit-poster.webp", interactive: "/interactive/component-orbit.html", aspect: 16 / 9, fit: "cover", pin: 2 },
           { title: "YALA pixel player", video: "/images/playground/yala-player.mp4", poster: "/images/playground/yala-player-poster.webp", interactive: "/interactive/yala-pixel-player.html", fit: "cover" },
