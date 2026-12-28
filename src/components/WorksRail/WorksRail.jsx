@@ -1,69 +1,84 @@
-import { useEffect, useRef, useState } from "react";
-import PixelButton from "../PixelButton/PixelButton";
+import { useEffect, useRef } from "react";
+import WorkCard from "../WorkCard/WorkCard";
 import "./WorksRail.css";
 
 /* =========================================================
-   WORKS RAIL — the Selected Works row (desktop)
-   Shows 3 projects at a time. With more than 3, the pixel
-   arrow on the last cover slides to the next project
-   (and a mirrored arrow appears on the left to go back).
-   Tablet / phone: a normal 2- / 1-column grid, no arrows.
+   WORKS RAIL — Selected Works that scroll sideways
+   • The section pins to the screen while you scroll down; the
+     scroll moves the cards left, one work after another
+   • Once the last work is in view, the page carries on down
+   • A sideways trackpad swipe over the rail moves it too
+   • Every card keeps its soft grey panel the whole way through
+   Tweak in RAIL below; card sizes live in WorksRail.css.
    ========================================================= */
-export default function WorksRail({ children }) {
+export const RAIL = {
+  swipe: true,     // sideways trackpad / mouse swipes over the rail scroll it as well
+};
+
+export default function WorksRail({ title, works }) {
+  const secRef = useRef(null);
+  const pinRef = useRef(null);
   const trackRef = useRef(null);
-  const [can, setCan] = useState({ prev: false, next: false });
 
   useEffect(() => {
-    const track = trackRef.current;
-    const update = () => {
-      const max = track.scrollWidth - track.clientWidth;
-      setCan({ prev: track.scrollLeft > 4, next: max > 4 && track.scrollLeft < max - 4 });
+    const sec = secRef.current, pin = pinRef.current, track = trackRef.current;
+    if (!sec || !pin || !track) return;
+    let maxX = 0, raf = 0, last = -1;
+
+    // the section is as tall as the screen plus the sideways distance, so 1px down = 1px sideways
+    const measure = () => {
+      track.style.transform = "translate3d(0,0,0)";
+      maxX = Math.max(0, track.scrollWidth - pin.clientWidth);
+      sec.style.height = `${pin.offsetHeight + maxX}px`;
+      last = -1;
+      update();
     };
-    update();
-    track.addEventListener("scroll", update, { passive: true });
-    const ro = new ResizeObserver(update);
+    const update = () => {
+      raf = 0;
+      const top = sec.getBoundingClientRect().top;
+      const x = Math.min(maxX, Math.max(0, -top));
+      if (x !== last) {
+        last = x;
+        track.style.transform = `translate3d(${-x}px,0,0)`;
+      }
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+
+    // sideways swipe over the rail → page scroll (only while the rail is pinned and has room to move)
+    const onWheel = (e) => {
+      if (!RAIL.swipe || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      const top = sec.getBoundingClientRect().top;
+      const x = -top;
+      if (x < -2 || x > maxX + 2) return;
+      if ((e.deltaX < 0 && x <= 0) || (e.deltaX > 0 && x >= maxX)) return;
+      e.preventDefault();
+      window.scrollBy({ top: e.deltaX, behavior: "instant" });
+    };
+
+    const ro = new ResizeObserver(measure);
+    ro.observe(pin);
     ro.observe(track);
-    return () => { track.removeEventListener("scroll", update); ro.disconnect(); };
-  }, []);
-
-  // slide by exactly one card (card width + gap)
-  const slide = (dir) => {
-    const track = trackRef.current;
-    const card = track.firstElementChild;
-    if (!card) return;
-    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
-    track.scrollBy({ left: dir * (card.getBoundingClientRect().width + gap), behavior: "smooth" });
-  };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    pin.addEventListener("wheel", onWheel, { passive: false });
+    measure();
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      pin.removeEventListener("wheel", onWheel);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [works.length]);
 
   return (
-    <div className="works-rail">
-      <div className="works-rail__track" ref={trackRef}>{children}</div>
-      <PixelButton
-        className={`works-rail__arrow works-rail__arrow--prev ${can.prev ? "" : "is-hidden"}`}
-        onClick={() => slide(-1)}
-        aria-label="Previous projects"
-        tabIndex={can.prev ? 0 : -1}
-        data-no-heat
-      >
-        <Arrow />
-      </PixelButton>
-      <PixelButton
-        className={`works-rail__arrow works-rail__arrow--next ${can.next ? "" : "is-hidden"}`}
-        onClick={() => slide(1)}
-        aria-label="Next projects"
-        tabIndex={can.next ? 0 : -1}
-        data-no-heat
-      >
-        <Arrow />
-      </PixelButton>
-    </div>
-  );
-}
-
-function Arrow() {
-  return (
-    <svg className="works-rail__icon" viewBox="0 0 18 14" aria-hidden="true">
-      <path d="M1 7h15M10 1l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square" />
-    </svg>
+    <section id="works" className="works rail" ref={secRef}>
+      <div className="rail__pin" ref={pinRef}>
+        <h2 className="works__title" data-float="0.6">{title}</h2>
+        <div className="rail__track" ref={trackRef}>
+          {works.map((w, i) => (
+            <WorkCard key={i} index={i} {...w} data-float="0.45" />
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }

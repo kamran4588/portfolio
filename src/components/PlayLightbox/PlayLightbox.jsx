@@ -421,6 +421,18 @@ export default function PlayLightbox() {
                     st.textContent = "html,body{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none;width:0;height:0}";
                     f.contentDocument.head.appendChild(st);
                   } catch { /* ignore */ }
+                  // `liveViewport` (px): show the piece exactly as it looks in a browser that wide — the frame is
+                  // laid out at that size and shrunk to the window, so a small pop-up looks like the original, not cramped
+                  if (it.liveViewport && f.clientWidth >= f.clientHeight) {   // landscape windows only (phones get the page's own layout)
+                    const k = it.liveViewport / f.clientWidth;
+                    if (k > 1.01) {
+                      f.style.width = `${k * 100}%`;
+                      f.style.height = `${k * 100}%`;
+                      f.style.transform = `scale(${1 / k})`;
+                      f.style.transformOrigin = "0 0";
+                    }
+                    return;
+                  }
                   // a piece bigger than the window (wide or tall) → scale the whole frame down so it fits with no
                   // scrolling. The iframe is made bigger and shrunk back with a transform, so the page inside keeps
                   // its own layout (centring with 100vw / 100vh still works) and clicks still land in the right place.

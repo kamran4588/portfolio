@@ -1,18 +1,32 @@
+/* =========================================================
+   WORK CARD — a soft grey panel holding the cover (inset), then the
+   project name, then description (left) with "Domain, YEAR" (right)
+   on the description's last line
+   design (1892 frame): panel 1154 × 797, #F9F9F9 · cover inset 32 top / 37 sides → 1080 × 534
+   · title Medium 37.88 · description Medium 17.96 / 23 #313131, wraps at ~71%
+   · domain Medium 17.88 #1C1C1C, right edge in line with the cover · 48 under the text
+   sizes in vw = px / 18.92
+   ========================================================= */
 .work-card {
   display: block;
   color: var(--ink);
   text-decoration: none;
+  background: #FBFBFB;          /* lighter, still reads against the white page */
+  padding: clamp(12px, 1.69vw, 40px) clamp(12px, 1.956vw, 46px) clamp(18px, 2.5vw, 60px);
+  transition: background-color .45s cubic-bezier(.2,.7,.2,1);
 }
+.work-card:hover { background: #F8F8F8; }
 
 .work-card__cover {
   position: relative;
-  aspect-ratio: 1328 / 537;  /* wide banner cover (design) */
+  aspect-ratio: 1080 / 534;
   overflow: hidden;
   background: #D9D9D9;
   display: grid;
   place-items: center;
 }
-.work-card__cover img {
+.work-card__cover img,
+.work-card__cover video {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -20,39 +34,38 @@
   object-fit: cover;
 }
 .work-card__placeholder {
-  font: var(--fw-medium) 13px / 1 var(--font-body);
+  font: var(--fw-medium) 13px / 1.25 var(--font-body);
   color: var(--ink);
+  text-align: center;
+  max-width: 7em;
 }
 
-/* design (1892 frame): title Medium 37.88 · domain Medium 17.88 top-right, a little above the title
-   · description Medium 17.96 / 23px, #313131 — sizes in vw = px / 18.92 */
-.work-card__meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-  margin-top: clamp(14px, 1.8vw, 44px);
-}
 .work-card__title {
-  font: var(--fw-medium) clamp(22px, 2.2vw, 52px) / 1.15 var(--font-display);
+  margin-top: clamp(16px, 3.3vw, 78px);
+  font: var(--fw-medium) clamp(22px, 2.002vw, 48px) / 1.15 var(--font-display);
   letter-spacing: 0;
   color: #1C1C1C;
 }
-.work-card__domain {
-  flex: none;
-  margin-top: -.079vw;
-  font: var(--fw-medium) clamp(12px, .945vw, 22px) / 1.2 var(--font-label);
-  color: #1C1C1C;
+.work-card__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;        /* "Domain, YEAR" lines up with the description's last line */
+  gap: 24px;
+  margin-top: clamp(10px, 1.1vw, 26px);
 }
 .work-card__desc {
-  margin-top: clamp(10px, 1.5vw, 34px);
-  max-width: 46%;            /* design: wraps before it reaches under "Domain, YEAR" */
+  max-width: 71%;
   font: var(--fw-medium) clamp(12.5px, .949vw, 22px) / 1.28 var(--font-body);
   color: #313131;
 }
+.work-card__domain {
+  flex: none;
+  font: var(--fw-medium) clamp(12px, .945vw, 22px) / 1.28 var(--font-label);
+  color: #1C1C1C;
+}
 @media (max-width: 767px) {
-  .work-card__cover { aspect-ratio: 16 / 10; }   /* phones: a banner would be a thin strip */
-  .work-card__desc { max-width: 88%; }   /* phones: cards are narrow, use more of the width */
+  .work-card__cover { aspect-ratio: 16 / 10; }
+  .work-card__desc { max-width: 70%; }
 }
 
 .work-card:focus-visible { outline: 2px solid var(--heat-1); outline-offset: 6px; }

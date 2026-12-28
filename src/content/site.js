@@ -46,7 +46,7 @@ export const SITE = {
   // selected works — add a cover image path (e.g. "/images/works/project-1.webp") when ready
   worksTitle: "Selected Works",
   works: [
-    { title: "Project Name", domain: "Domain", year: "YEAR", description: "Short description of the project goes here — the problem, your role and the outcome.", cover: null, href: "#" },
+    { title: "Project Name", domain: "Domain", year: "YEAR", description: "Short description of the project goes here — the problem, your role and the outcome.", cover: "/images/works/work-1-poster.webp", video: "/images/works/work-1.mp4", href: "#" },   // video: paused, plays while hovered
     { title: "Project Name", domain: "Domain", year: "YEAR", description: "Short description of the project goes here — the problem, your role and the outcome.", cover: null, href: "#" },
     { title: "Project Name", domain: "Domain", year: "YEAR", description: "Short description of the project goes here — the problem, your role and the outcome.", cover: null, href: "#" },
   ],
@@ -218,7 +218,7 @@ export const SITE = {
         intro: "Real, working pieces. Open one and play with it.",
         // cover = video; `interactive` = the live, working version that opens in the pop-up
         items: [
-          { title: "Milestones & wins", video: "/images/playground/milestones-wins.mp4", poster: "/images/playground/milestones-wins-poster.webp", interactive: "/interactive/milestones-wins/index.html?theme=light", aspect: 1.96, tileFit: "contain", tileBg: "#FBFBFA", fit: "cover", pin: 6 },   // hover a row → its certificate follows the cursor
+          { title: "Milestones & wins", video: "/images/playground/milestones-wins.mp4", poster: "/images/playground/milestones-wins-poster.webp", interactive: "/interactive/milestones-wins/index.html?theme=light", liveViewport: 1600, aspect: 1.96, tileFit: "contain", tileBg: "#FBFBFA", fit: "cover", pin: 6 },   // hover a row → its certificate follows the cursor
           { title: "Inbox rewind clock", video: "/images/playground/inbox-rewind.mp4", poster: "/images/playground/inbox-rewind-poster.webp", interactive: "/interactive/inbox-rewind/index.html", liveAspect: 4 / 5, aspect: 5 / 4, fit: "cover", pin: 1 },   // pin: 1, 2, 3… → fixed spots at the start of the UI grid
           { title: "Component orbit", video: "/images/playground/component-orbit.mp4", poster: "/images/playground/component-orbit-poster.webp", interactive: "/interactive/component-orbit.html", aspect: 16 / 9, fit: "cover", pin: 2 },
           { title: "YALA pixel player", video: "/images/playground/yala-player.mp4", poster: "/images/playground/yala-player-poster.webp", interactive: "/interactive/yala-pixel-player.html", fit: "cover" },

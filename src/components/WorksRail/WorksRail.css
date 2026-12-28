@@ -1,61 +1,37 @@
-/* Selected Works row — 3 visible, sliding when there are more */
-.works-rail {
-  --gap: max(20px, calc(38 * var(--fx)));        /* Figma: 38 between covers */
-  --bleed: 48px;                                  /* room so floating cards (zero gravity) aren't clipped */
+/* =========================================================
+   WORKS RAIL — pinned section, cards move sideways
+   design (1892 frame): card 1668 wide (88.5%) · cover 978 × 617 · text panel 690
+   · one work per screen: card + gap = the screen width, so each work lands centred
+   ========================================================= */
+.works.rail {
+  padding: 0;                       /* height is set from JS: screen height + sideways distance */
   position: relative;
-  container-type: inline-size;
 }
-.works-rail__track {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: calc((100% - 2 * var(--gap)) / 3);
-  column-gap: var(--gap);
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  padding-block: var(--bleed);
-  margin-block: calc(var(--bleed) * -1);
+.rail__pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  container-type: inline-size;      /* cqw = % of the visible width (no scrollbar maths) */
+  padding-top: clamp(56px, 4.6vw, 88px);   /* clear the fixed header, so the title never slides under it */
+  /* 88.5% wide, but on short screens the card shrinks so title + card always fit (card height = 0.37 × width) */
+  --card-w: min(88.5cqw, calc((100svh - clamp(200px, 13vw, 260px)) * 2.7));
 }
-.works-rail__track::-webkit-scrollbar { display: none; }
-.works-rail__track > * { scroll-snap-align: start; }
+.rail__pin .works__title { padding: 0 var(--pad); }
+.rail__track {
+  display: flex;
+  align-items: stretch;
+  gap: calc(100cqw - var(--card-w));
+  padding: 0 calc((100cqw - var(--card-w)) / 2);
+  width: max-content;
+  will-change: transform;
+}
+.rail__track .work-card { flex: 0 0 var(--card-w); width: var(--card-w); }
 
-/* Figma: black pixel button 44 × 57, flush with the cover edge, centred on the cover */
-.works-rail__arrow {
-  --px-notch: max(3px, calc(4 * var(--fx)));
-  position: absolute;
-  z-index: 2;
-  top: calc((100cqi - 2 * var(--gap)) / 3 * 5 / 12);   /* half a 6:5 cover */
-  width: max(36px, calc(44 * var(--fx)));
-  height: max(46px, calc(57 * var(--fx)));
-  padding: 0;
-  transform: translateY(-50%);
-  transition: opacity .3s ease;
-}
-.works-rail__arrow--next { right: 0; }
-.works-rail__arrow--prev { left: 0; }
-.works-rail__arrow--prev .works-rail__icon { transform: scaleX(-1); }
-.works-rail__arrow.is-hidden { opacity: 0; pointer-events: none; }
-.works-rail__icon {
-  display: block;
-  width: max(13px, calc(16 * var(--fx)));
-  height: auto;
-  color: #FFFFFF;
-}
-
-/* tablet: 2-column grid · phone: 1 column — no sliding, no arrows */
-@media (max-width: 1024px) {
-  .works-rail__track {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(2, 1fr);
-    grid-auto-columns: auto;
-    row-gap: 48px;
-    overflow: visible;
-    padding-block: 0;
-    margin-block: 0;
-  }
-  .works-rail__arrow { display: none; }
-}
 @media (max-width: 767px) {
-  .works-rail__track { grid-template-columns: 1fr; row-gap: 36px; }
+  .rail__pin { --card-w: 88cqw; justify-content: center; padding-bottom: 72px; padding-top: 64px; }   /* room above the bottom nav pill */
 }
