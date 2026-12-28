@@ -46,7 +46,7 @@ export const SITE = {
   // selected works — add a cover image path (e.g. "/images/works/project-1.webp") when ready
   worksTitle: "Selected Works",
   works: [
-    { title: "Project Name", domain: "Domain", year: "YEAR", description: "Short description of the project goes here — the problem, your role and the outcome.", cover: "/images/works/work-1-poster.webp", video: "/images/works/work-1.mp4", href: "#" },   // video: paused, plays while hovered
+    { title: "Darpan", domain: "Social Impact", year: "2026", description: "Darpan helps citizens and women’s rights NGOs see the full safety picture by turning fragmented reports, filing drops, and legal gaps into a trusted dual-mode workbench.", cover: "/images/works/work-1-poster.webp", video: "/images/works/work-1.mp4", coverAspect: 16 / 9, href: "#" },   // video: paused, plays while hovered · coverAspect 16:9 = the whole video fits, nothing cut
     { title: "Project Name", domain: "Domain", year: "YEAR", description: "Short description of the project goes here — the problem, your role and the outcome.", cover: null, href: "#" },
     { title: "Project Name", domain: "Domain", year: "YEAR", description: "Short description of the project goes here — the problem, your role and the outcome.", cover: null, href: "#" },
   ],
@@ -179,8 +179,8 @@ export const SITE = {
           { title: "Pixel keycap logo", video: "/images/playground/pixel-keycap.mp4", poster: "/images/playground/pixel-keycap-poster.webp", fit: "cover" },
           { title: "Reminder time picker", image: "/images/playground/screen-reminder.webp", fit: "cover" },
           { title: "Portfolio hero loop", video: "/images/playground/portfolio-loop.mp4", poster: "/images/playground/portfolio-loop-poster.webp", aspect: 16 / 9, fit: "cover" },
-          { title: "Dose-T device app", image: "/images/playground/screen-dose-t.webp", fit: "cover" },
           { title: "Listening state for a voice input", video: "/images/playground/listening.mp4", poster: "/images/playground/listening-poster.webp", fit: "cover" },
+          { title: "Event horizon hero", video: "/images/playground/event-horizon.mp4", poster: "/images/playground/event-horizon-poster.webp", interactive: "/interactive/event-horizon/index.html", liveViewport: 1600, aspect: 16 / 9, fit: "cover" },
           { title: "Voice setup", image: "/images/playground/screen-voice-setup.webp", fit: "cover" },
           { title: "Water-drop button", video: "/images/playground/water-drop-button.mp4", poster: "/images/playground/water-drop-button-poster.webp", fit: "cover" },
           { title: "AI image workflow dashboard", image: "/images/playground/screen-ai-workflow-dashboard.webp", aspect: 1.29, tileFit: "contain", tileBg: "#FFFFFF", fit: "cover" },   // in its desktop mockup, on white
@@ -195,7 +195,6 @@ export const SITE = {
         intro: "Full screens, styled down to the last pixel.",
         items: [
           { title: "Reminder time picker", image: "/images/playground/screen-reminder.webp", fit: "cover" },
-          { title: "Dose-T device app", image: "/images/playground/screen-dose-t.webp", fit: "cover" },
           { title: "Voice setup", image: "/images/playground/screen-voice-setup.webp", fit: "cover" },
           { title: "AI image workflow dashboard", image: "/images/playground/screen-ai-workflow-dashboard.webp", aspect: 1.29, tileFit: "contain", tileBg: "#FFFFFF", fit: "cover", pin: 7 },   // in its desktop mockup, on white, with room round it
         ],
@@ -223,8 +222,8 @@ export const SITE = {
           { title: "Component orbit", video: "/images/playground/component-orbit.mp4", poster: "/images/playground/component-orbit-poster.webp", interactive: "/interactive/component-orbit.html", aspect: 16 / 9, fit: "cover", pin: 2 },
           { title: "YALA pixel player", video: "/images/playground/yala-player.mp4", poster: "/images/playground/yala-player-poster.webp", interactive: "/interactive/yala-pixel-player.html", fit: "cover" },
           { title: "Keycap globe", video: "/images/playground/keycap-globe.mp4", poster: "/images/playground/keycap-globe-poster.webp", interactive: "/interactive/keycap-globe.html", aspect: 16 / 9, fit: "cover" },
-          { title: "Listening state for a voice input", video: "/images/playground/listening.mp4", poster: "/images/playground/listening-poster.webp", interactive: "/interactive/voice-listening.html", fit: "cover", pin: 5 },
-          { title: "Works wall", video: "/images/playground/works-wall.mp4", poster: "/images/playground/works-wall-poster.webp", interactive: "/interactive/works-wall.html", aspect: 16 / 9, fit: "cover" },
+          { title: "Event horizon hero", video: "/images/playground/event-horizon.mp4", poster: "/images/playground/event-horizon-poster.webp", interactive: "/interactive/event-horizon/index.html", liveViewport: 1600, aspect: 16 / 9, fit: "cover", pin: 5 },   // hold the black hole: the page tears apart, hold again to rewind
+          { title: "Listening state for a voice input", video: "/images/playground/listening.mp4", poster: "/images/playground/listening-poster.webp", interactive: "/interactive/voice-listening.html", fit: "cover" },
         ],
       },
       {

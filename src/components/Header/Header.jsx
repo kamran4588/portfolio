@@ -62,8 +62,9 @@ export default function Header({ page = "home" }) {
       }
       // desktop: line up with the nav copy inside the slot
       const r = (slot.querySelector(".nav") || slot).getBoundingClientRect();
+      const lift = headerRef.current?.getBoundingClientRect().top || 0;   // ignore the header sliding away (it has its own slide)
       layer.style.left = r.left + "px";
-      layer.style.top = r.top + "px";
+      layer.style.top = r.top - lift + "px";
       layer.style.width = r.width + "px";
       layer.style.height = r.height + "px";
     };
@@ -91,6 +92,33 @@ export default function Header({ page = "home" }) {
       slotEl.removeEventListener("transitionend", onEnd);
       slotEl.removeEventListener("transitioncancel", onEnd);
     };
+  }, []);
+
+  // inside Selected Works (home) or the work grid (playground): scrolling down slides the nav away,
+  // scrolling up brings it back; leaving that area, or reaching the bottom of the page, brings it back
+  useEffect(() => {
+    const root = document.documentElement;
+    let lastY = window.scrollY, away = false, raf = 0;
+    const set = (v) => { if (v !== away) { away = v; root.classList.toggle("nav-away", v); } };
+    const check = () => {
+      raf = 0;
+      const y = window.scrollY, dy = y - lastY;
+      const line = headerRef.current?.offsetHeight || 80;
+      const atBottom = window.innerHeight + y >= document.documentElement.scrollHeight - 4;
+      let inside;
+      // home: Selected Works · playground: from the moment the cards (photo area) reach the nav
+      const zone = document.getElementById("works") || document.querySelector(".pgpage__rows");
+      if (!zone) { set(false); lastY = y; return; }
+      const r = zone.getBoundingClientRect();
+      inside = r.top < line && r.bottom > line;
+      if (!inside || atBottom) set(false);                                 // outside, or reached the bottom → back
+      else if (dy > 3) set(true);          // going down → away
+      else if (dy < -3) set(false);        // going up → back
+      if (Math.abs(dy) > 3) lastY = y;
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(check); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", onScroll); root.classList.remove("nav-away"); };
   }, []);
 
   // scroll spy: a section becomes active once its top reaches the upper third of the screen

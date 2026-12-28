@@ -7,6 +7,7 @@
   align-items: center;
   gap: 24px;
   padding: clamp(16px, 2vw, 26px) var(--pad);
+  transition: translate .5s var(--ease-out), opacity .4s ease;
 }
 
 /* curved glass lens behind the header content */
@@ -97,7 +98,7 @@
   mix-blend-mode: difference;
   pointer-events: none;            /* only the links themselves are clickable */
   opacity: 0;
-  transition: opacity var(--dur-slow) ease .1s;
+  transition: opacity var(--dur-slow) ease .1s, translate .5s var(--ease-out), filter .4s ease;
 }
 :is(.home.is-ready, .pgpage, .aboutpage) .nav-blend { opacity: 1; }
 .nav-blend .nav__list { pointer-events: auto; }
@@ -126,7 +127,7 @@
     transform: translate(-50%, 16px);
     padding: 9px 26px;
     opacity: 0;
-    transition: opacity var(--dur-slow) ease .2s, transform var(--dur-slow) var(--ease-out) .2s;
+    transition: opacity var(--dur-slow) ease .2s, transform var(--dur-slow) var(--ease-out) .2s, translate .5s var(--ease-out), filter .4s ease;
   }
   :is(.home.is-ready, .pgpage, .aboutpage) .header__nav-slot,
   :is(.home.is-ready, .pgpage, .aboutpage) .nav-blend { opacity: 1; transform: translate(-50%, 0); }
@@ -144,4 +145,15 @@
   }
   /* Chrome / Edge / Android: soft frost + gentle bend at the rim */
   .header__nav-slot.is-refractive { background: rgba(255, 255, 255, .56); }
+}
+
+/* ---------- Selected Works: nav slides up + fades while you scroll down (Header.jsx adds .nav-away) ---------- */
+html.nav-away .header { translate: 0 -110%; opacity: 0; pointer-events: none; }
+html.nav-away .nav-blend { translate: 0 -160%; filter: opacity(0); }
+html.nav-away .nav-blend .nav__list { pointer-events: none; }
+@media (max-width: 767px) {   /* phones: the top bar slides up, the bottom nav pill slides down out of the way */
+  html.nav-away .header { translate: none; opacity: 1; }
+  .header__brand, .header__actions, .header__lens { transition: translate .5s var(--ease-out), opacity .4s ease, transform var(--dur-slow) var(--ease-out); }
+  html.nav-away .header__brand, html.nav-away .header__actions, html.nav-away .header__lens { translate: 0 -140%; opacity: 0; }
+  html.nav-away .header__nav-slot, html.nav-away .nav-blend { translate: 0 calc(100% + 40px); filter: opacity(0); pointer-events: none; }
 }

@@ -3,8 +3,8 @@
    project name, then description (left) with "Domain, YEAR" (right)
    on the description's last line
    design (1892 frame): panel 1154 × 797, #F9F9F9 · cover inset 32 top / 37 sides → 1080 × 534
-   · title Medium 37.88 · description Medium 17.96 / 23 #313131, wraps at ~71%
-   · domain Medium 17.88 #1C1C1C, right edge in line with the cover · 48 under the text
+   · title Medium 31.7, 98 below the cover (cap top) · 31 to the description · 43 under the text · description Medium 17.96 / 23 #8C8C8C, wraps at ~71%
+   · domain Medium 17.88 #8C8C8C, right edge in line with the cover
    sizes in vw = px / 18.92
    ========================================================= */
 .work-card {
@@ -12,7 +12,7 @@
   color: var(--ink);
   text-decoration: none;
   background: #FBFBFB;          /* lighter, still reads against the white page */
-  padding: clamp(12px, 1.69vw, 40px) clamp(12px, 1.956vw, 46px) clamp(18px, 2.5vw, 60px);
+  padding: clamp(12px, 1.69vw, 40px) clamp(12px, 1.956vw, 46px) clamp(16px, 1.95vw, 46px);
   transition: background-color .45s cubic-bezier(.2,.7,.2,1);
 }
 .work-card:hover { background: #F8F8F8; }
@@ -25,6 +25,7 @@
   display: grid;
   place-items: center;
 }
+.work-card__vid { transition: opacity var(--fade, .65s) ease; }   /* fades over the still for smooth loops / leaving */
 .work-card__cover img,
 .work-card__cover video {
   position: absolute;
@@ -32,6 +33,10 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+/* coverCrop: the video sized and placed by hand (zoomed in on part of it) — desktop only */
+@media (min-width: 768px) {
+  .work-card__cover video.is-cropped, .work-card__cover img.is-cropped { width: var(--cw); height: auto; left: var(--cx); top: var(--cy); object-fit: fill; }
 }
 .work-card__placeholder {
   font: var(--fw-medium) 13px / 1.25 var(--font-body);
@@ -41,8 +46,8 @@
 }
 
 .work-card__title {
-  margin-top: clamp(16px, 3.3vw, 78px);
-  font: var(--fw-medium) clamp(22px, 2.002vw, 48px) / 1.15 var(--font-display);
+  margin-top: clamp(16px, 4.85vw, 115px);
+  font: var(--fw-medium) clamp(20px, 1.676vw, 40px) / 1.15 var(--font-display);
   letter-spacing: 0;
   color: #1C1C1C;
 }
@@ -51,17 +56,17 @@
   justify-content: space-between;
   align-items: flex-end;        /* "Domain, YEAR" lines up with the description's last line */
   gap: 24px;
-  margin-top: clamp(10px, 1.1vw, 26px);
+  margin-top: clamp(8px, 1.05vw, 25px);
 }
 .work-card__desc {
   max-width: 71%;
   font: var(--fw-medium) clamp(12.5px, .949vw, 22px) / 1.28 var(--font-body);
-  color: #313131;
+  color: #8C8C8C;
 }
 .work-card__domain {
   flex: none;
   font: var(--fw-medium) clamp(12px, .945vw, 22px) / 1.28 var(--font-label);
-  color: #1C1C1C;
+  color: #8C8C8C;
 }
 @media (max-width: 767px) {
   .work-card__cover { aspect-ratio: 16 / 10; }

@@ -18,8 +18,8 @@ export const SPIN = {
   dragTurnPx: 720,     // px of drag for one full turn
   friction: 3.2,       // how fast a flick slows down (per second)
   fill: 0.93,          // share of the box height the figure uses
-  switchMs: 520,       // Realistic ⇄ Voxel blend length
-  glitch: { cell: 7, colors: ["#F5C518", "#D8FF00", "#E0492A", "#3B5BD9", "#1C2541"], fps: 18 },
+  switchMs: 450,      // Realistic ⇄ Voxel glitch length (the CSS reads it through --spin-sw)
+  glitch: { cell: 8, blocks: 260, slices: 12, colors: ["#F5C518", "#D8FF00", "#E0492A", "#3B5BD9", "#1C2541"], fps: 20 },
 };
 
 const mod = (a, n) => ((a % n) + n) % n;
@@ -49,6 +49,7 @@ export default function SpinStage({ spins, active, label }) {
   const vids = useRef({});
   const boxRef = useRef(null);
   const canvasRef = useRef(null);
+  const ghostRef = useRef(null);      // frames mode: a still of the old look, glitched out during a switch
   const fxRef = useRef(null);
   const t = useRef(0);                                   // where the turn is, in seconds of video
   const st = useRef({ drag: false, x0: 0, t0: 0, vx: 0, lastX: 0, lastT: 0, raf: 0, mode: "play", seekBusy: {}, seekWant: {} });
@@ -111,7 +112,16 @@ export default function SpinStage({ spins, active, label }) {
     const from = prevActive.current;
     if (from === active) return;
     prevActive.current = active;
-    if (canvasOnly) { setShown(active); return; }
+    if (canvasOnly) {
+      // frames mode (no transparent video): freeze the old look on the ghost canvas and glitch between them too
+      const cv = canvasRef.current, gh = ghostRef.current;
+      if (cv && gh && cv.width) { gh.width = cv.width; gh.height = cv.height; gh.getContext("2d").drawImage(cv, 0, 0); }
+      setBlend({ from, to: active, key: Date.now() });
+      setShown(active);
+      runGlitch();
+      const doneC = setTimeout(() => setBlend(null), SPIN.switchMs);
+      return () => clearTimeout(doneC);
+    }
     const time = st.current.mode !== "play" ? t.current : (vids.current[from]?.currentTime ?? t.current);
     t.current = time;
     if (st.current.mode === "play") playFrom(active, time);
@@ -139,19 +149,21 @@ export default function SpinStage({ spins, active, label }) {
       if (now - last >= 1000 / G.fps) {
         last = now;
         g.clearRect(0, 0, W, H);
-        const amount = Math.sin(Math.PI * p);           // builds up, peaks mid-blend, clears
-        const n = Math.round(70 * amount);
+        // quick build-up, a long stuttering middle, then it clears; random spikes keep it twitchy
+        const env = p < 0.12 ? p / 0.12 : p > 0.82 ? (1 - p) / 0.18 : 1;
+        const amount = env * (Math.random() < 0.18 ? 1.25 : 0.55 + Math.random() * 0.45);
+        const n = Math.round(G.blocks * amount);
         for (let k = 0; k < n; k++) {
           const x = Math.round((fx0 + Math.random() * (fx1 - fx0)) / c) * c;
           const y = Math.round((fy0 + Math.random() * (fy1 - fy0)) / c) * c;
           g.fillStyle = G.colors[(Math.random() * G.colors.length) | 0];
-          g.fillRect(x, y, c * (Math.random() < 0.2 ? 2 : 1), c);
+          g.fillRect(x, y, c * (Math.random() < 0.25 ? 2 + ((Math.random() * 3) | 0) : 1), c);
         }
         // a couple of torn horizontal slices
-        for (let k = 0; k < Math.round(3 * amount); k++) {
+        for (let k = 0; k < Math.round(G.slices * amount); k++) {
           const y = Math.round((fy0 + Math.random() * (fy1 - fy0)) / c) * c;
           g.fillStyle = G.colors[(Math.random() * G.colors.length) | 0];
-          g.globalAlpha = 0.55; g.fillRect(fx0 - c * 2 + Math.random() * c * 4, y, (fx1 - fx0) * (0.3 + Math.random() * 0.5), c * 0.5);
+          g.globalAlpha = 0.7; g.fillRect(fx0 - c * 4 + Math.random() * c * 8, y, (fx1 - fx0) * (0.3 + Math.random() * 0.6), c * (Math.random() < 0.5 ? 0.5 : 1));
           g.globalAlpha = 1;
         }
       }
@@ -285,6 +297,7 @@ export default function SpinStage({ spins, active, label }) {
       onPointerCancel={end}
       role="img"
       aria-label={label}
+      style={{ "--spin-sw": `${SPIN.switchMs}ms` }}
     >
       {!canvasOnly && spins.map((s) => {
         const on = s.id === shown;
@@ -304,7 +317,8 @@ export default function SpinStage({ spins, active, label }) {
         );
       })}
       {canvasOnly && !sheets && <img className="spin__media is-on" src={cur.fallback || cur.poster} alt="" draggable={false} />}
-      {canvasOnly && <canvas ref={canvasRef} className={`spin__canvas ${sheets ? "is-on" : ""}`} aria-hidden="true" />}
+      {canvasOnly && <canvas ref={ghostRef} className={`spin__canvas ${blend ? "is-glitch-out" : ""}`} aria-hidden="true" />}
+      {canvasOnly && <canvas ref={canvasRef} className={`spin__canvas ${sheets ? "is-on" : ""} ${blend ? "is-glitch-in" : ""}`} aria-hidden="true" />}
       <canvas ref={fxRef} className="spin__fx" aria-hidden="true" />
     </div>
   );

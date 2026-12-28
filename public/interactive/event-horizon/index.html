@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Event horizon</title>
+<meta name="claude:search" content="A portfolio hero page for a product designer whose picture is a black hole drawn in text characters. Holding the black hole tears the whole page apart, headline, menu, buttons and logo, and it erupts into tens of thousands of glowing glyphs that keep floating. Holding again rewinds everything until the page is whole. Full screen, black, gold and orange ASCII art.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<section class="horizon" id="horizon">
+<canvas id="c"></canvas>
+<div id="page">
+<header>
+<a class="logo" data-el="logo" href="#home" aria-label="Kamran, home"><svg viewBox="0 0 100 100" fill="#cdcdcd" aria-hidden="true"><path d="M0 0H31.500V48.400L0 29.500Z"/><path d="M69 0H100V28L36 48.400Z"/><path d="M31.500 54.600V100H0V77.400Z"/><path d="M36 54.600L100 72V100H70Z"/></svg></a>
+<nav aria-label="Main"><i data-el="pill"></i><a data-t href="#home">Home</a><a data-t href="#works">Works</a><a data-t href="#about">About</a><a data-t href="#playground">Playground</a></nav>
+<a class="btn" href="#resume"><i data-el="btn"></i><b data-fade>Resume</b></a>
+</header>
+<div class="hero"><h1 data-t data-fadeto>Designer who builds<br>from insight</h1>
+<p data-t>I’m Kamran, a <strong>product designer</strong> turning raw research and complex ideas into products with intuitive experiences.</p>
+<a class="btn" href="#works"><i data-el="btn"></i><b data-fade>Projects <svg width="20" height="12" viewBox="0 0 20 12" aria-hidden="true"><path d="M0 6h13" stroke="#111" stroke-width="1.600"/><path d="M12 1.500 20 6l-8 4.500z" fill="#111"/></svg></b></a></div>
+</div>
+<button id="hold" aria-label="Hold the black hole to pull the page in"></button>
+<p id="label" aria-live="polite">Hold the black hole</p>
+</section>
+
+<!-- your next sections go here -->
+
+<script src="event-horizon.js"></script>
+</body>
+</html>
