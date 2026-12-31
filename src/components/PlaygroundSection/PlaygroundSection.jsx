@@ -5,11 +5,15 @@ import "./PlaygroundSection.css";
 
 /* =========================================================
    PLAYGROUND — preview on the home page: one row of pieces that
-   drifts to the left by itself, over and over, from one edge of
-   the screen to the other. It rests while the
-   mouse is on it (or a card has the keyboard focus), and you can
-   drag, swipe or side-scroll it; then it eases back to the drift.
+   drifts to the left by itself, over and over. It stays inside its
+   own window: from the left edge of the text to the right edge of
+   the screen, fading to white at both ends (see --fade in the CSS).
+   It rests while the mouse is on it (or a card has the keyboard
+   focus), and you can drag, swipe or side-scroll it; then it eases
+   back to the drift.
    Every card has the same height; its width follows `aspect`.
+   No names under the pieces here (screen readers still get them); the
+   playground page shows them.
    Text + pieces live in SITE.playground (src/content/site.js).
    ========================================================= */
 const SPEED = 28;      // px per second — the slow drift. Lower = slower
@@ -26,7 +30,7 @@ export default function PlaygroundSection() {
   useEffect(() => {
     const row = rowRef.current, track = trackRef.current;
     const speed = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : SPEED;
-    let set = 1, start = null;                  // width of one whole set · where the text column begins
+    let set = 1, fade = null;                   // width of one whole set · width of the white fade on the left
     let offset = 0, vel = speed, raf = 0, last = 0, visible = false, hover = false, focus = false;
     const drag = { on: false, id: 0, x: 0, from: 0, t: 0, v: 0, moved: 0 };
 
@@ -38,9 +42,9 @@ export default function PlaygroundSection() {
       const cards = track.children;
       if (cards.length <= n) return;
       set = cards[n].offsetLeft - cards[0].offsetLeft || 1;
-      const col = row.parentElement.getBoundingClientRect().left - row.getBoundingClientRect().left;
-      if (start === null) offset = -col;        // begin with the first card right under the text
-      start = col;
+      const f = parseFloat(getComputedStyle(row).scrollPaddingLeft) || 0;
+      if (fade === null) offset = -f;           // begin with the first card just clear of the fade
+      fade = f;
       setCopies(Math.max(2, Math.ceil(row.clientWidth / set) + 1));
       place();
     };
@@ -89,13 +93,13 @@ export default function PlaygroundSection() {
     };
     const enter = (e) => { if (e.pointerType === "mouse") hover = true; };
     const leave = () => { hover = false; };
-    // keyboard: rest, with the focused card under the text
+    // keyboard: rest, with the focused card just clear of the fade
     const focusin = (e) => {
       const card = e.target.closest(".play__card");
       if (!card || !card.matches(":focus-visible")) return;
       focus = true; vel = 0;
       row.scrollLeft = 0;
-      offset = card.offsetLeft - track.children[0].offsetLeft - start;
+      offset = card.offsetLeft - track.children[0].offsetLeft - fade;
       place();
     };
     const focusout = () => { focus = false; };
@@ -134,6 +138,7 @@ export default function PlaygroundSection() {
                     key={i}
                     className="play__card"
                     href={it.href || P.href}
+                    aria-label={it.title}
                     draggable={false}
                     style={{ "--a": it.aspect || 1 }}
                     aria-hidden={copy || undefined}
@@ -143,7 +148,6 @@ export default function PlaygroundSection() {
                       {(it.poster || it.image) && <img src={it.poster || it.image} alt="" loading="lazy" decoding="async" draggable={false} />}
                       {it.video && <video src={it.video} muted loop playsInline preload="none" aria-hidden="true" />}
                     </span>
-                    <span className="play__name">{it.title}</span>
                   </a>
                 );
               })}

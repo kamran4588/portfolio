@@ -276,7 +276,7 @@ export const SITE = {
           { title: "Fear of Death", image: "/images/playground/poster-fear-of-death.webp", fit: "frame" },
           { title: "Kamran-458, The Saviour of This World", image: "/images/playground/poster-saviour-of-this-world.webp", fit: "cover" },
           { title: "The Path of Least Resistance", image: "/images/playground/poster-least-resistance.webp", fit: "frame" },
-          { title: "One Signal, Many Voices", image: "/images/playground/poster-many-voices.webp", fit: "frame" },
+          { title: "The Path of Least Resistance II", image: "/images/playground/poster-least-resistance-2.webp", fit: "frame" },
         ],
       },
     ],

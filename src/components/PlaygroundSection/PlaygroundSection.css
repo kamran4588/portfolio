@@ -1,9 +1,14 @@
 .play__row {
   --h: clamp(200px, 20vw, 248px);
   margin-top: 24px;
-  /* from edge to edge of the screen: the text column's inset, taken back on both sides */
-  --side: calc((100vw - min(100vw - 2 * var(--pad), var(--page))) / 2);
-  margin-inline: calc(-1 * (var(--side) + var(--rail) + var(--gutter))) calc(-1 * var(--side));
+  /* the window: from the left edge of the text to the right edge of the screen */
+  margin-right: calc((100vw - min(100vw - 2 * var(--pad), var(--page))) / -2);
+  /* the pieces fade to white at both ends (the last 8px on the right can sit under the scrollbar) */
+  --fade: clamp(36px, 8vw, 112px);
+  scroll-padding-left: var(--fade);      /* the script reads this: where a piece is clear of the fade */
+  --mask: linear-gradient(to right, transparent, rgba(0, 0, 0, .35) calc(var(--fade) * .4), #000 var(--fade), #000 calc(100% - 8px - var(--fade)), rgba(0, 0, 0, .35) calc(100% - 8px - var(--fade) * .4), transparent calc(100% - 8px));
+  -webkit-mask-image: var(--mask);
+  mask-image: var(--mask);
   overflow: hidden;
   touch-action: pan-y;          /* sideways = the row, up and down = the page */
   cursor: grab;
@@ -25,14 +30,4 @@
 }
 .play__media :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .play__media:is(.is-inset, .is-frame) :is(img, video) { inset: 8%; width: 84%; height: 84%; object-fit: contain; }
-.play__name {
-  display: block;
-  margin-top: 10px;
-  font: var(--fw-regular) var(--fs-ui) / 1.5 var(--font-body);
-  color: var(--ink-soft);
-  transition: color .2s ease;
-}
-.play__card:hover .play__name { color: var(--ink); }
-.play__more { display: inline-block; margin-top: 20px; }
-
-@media (max-width: 860px) { .play__row { margin-left: calc(-1 * var(--side)); } }      /* one column: no rail beside the text */
+.play__more { display: inline-block; margin-top: 24px; }      /* same as the space above the row */
