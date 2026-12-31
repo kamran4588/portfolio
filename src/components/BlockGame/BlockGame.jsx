@@ -18,8 +18,8 @@ export const GAME = {
   cellMin: 22,         // px — smallest block (small laptops)
   cellPhone: 24,       // px — block on phones
   gap: 0.1,            // gap between blocks × pitch (35px block + 4px gap)
-  strip: 0.2093,       // idle strip height × screen width (396px at 1892)
-  stripMin: 220,       // px
+  strip: 0.15,         // idle strip height × screen width (216px at 1440)
+  stripMin: 190,       // px
   idleFill: 0.34,      // how full the idle skyline is
 };
 
@@ -381,7 +381,7 @@ export default function BlockGame() {
           {over.best && <p className="bgame__panel-line is-best">{over.best}</p>}
           <div className="bgame__panel-btns">
             <PixelButton onClick={() => api.current.start()}>{G.again}</PixelButton>
-            <PixelButton className="bgame__light" onClick={() => api.current.backToTop()}>{G.top}</PixelButton>
+            <PixelButton variant="light" onClick={() => api.current.backToTop()}>{G.top}</PixelButton>
           </div>
         </div>
       )}

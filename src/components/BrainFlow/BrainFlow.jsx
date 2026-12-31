@@ -2,17 +2,18 @@ import { useEffect, useRef } from "react";
 
 /* =========================================================
    BRAIN FLOW — research as pixels
-   Left: a noisy cloud of findings (blue) → funnels into a
-   tight band → untangles into a clean double helix (yellow).
+   Left: a noisy grey cloud of findings → funnels into a tight
+   band → untangles into a clean blue double helix. The blue is
+   the same pixel that marks your place in the nav.
    • pixels drift; the helix slowly twists
    • cursor near the flow → pixels are pushed into a ring
    • `active` stage (0–3) → only that part stays bright
    Tweak everything in FLOW below.
    ========================================================= */
 export const FLOW = {
-  pitch: 0.00714,      // pixel pitch as a share of the flow width (1892px wide → ~13.5px)
+  pitch: 0.0086,       // pixel pitch as a share of the flow width (1160px wide → ~10px)
   gap: 2,              // px between pixels
-  counts: { cloud: 250, funnel: 200, band: 200 },
+  counts: { cloud: 170, funnel: 150, band: 150 },
   helix: { start: 0.56, period: 0.4, amp: 0.46, twist: 0.75, rungEvery: 0.038, phase: 0.4, offset: 2.3 },   // offset: strands aren't mirror images → twisted ribbon
   ring: { radius: 16, ease: 0.22 },    // cursor ring radius (in pixels of the flow) + how fast pixels move
   ripple: 14,          // a gentle wave travelling left → right through the cloud and band (0 = off)
@@ -41,15 +42,12 @@ export default function BrainFlow({ active = -1 }) {
   useEffect(() => {
     const cv = ref.current, g = cv.getContext("2d");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const css = getComputedStyle(document.documentElement);
-    const BLUE = css.getPropertyValue("--heat-1").trim() || "#3B5BD9";
-    const YEL = css.getPropertyValue("--heat-2").trim() || "#F5C518";
+    const BLUE = getComputedStyle(document.documentElement).getPropertyValue("--pixel").trim() || "#3B5BD9";
     const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
     const tint = (h, k) => { const c = hex(h); return `rgb(${c.map((v) => Math.round(v + (255 - v) * k)).join(",")})`; };
-    const RED = css.getPropertyValue("--heat-3").trim() || "#E0492A";
     const blues = [BLUE, tint(BLUE, 0.3), tint(BLUE, 0.45), tint(BLUE, 0.68)];
-    const yellows = [YEL, tint(YEL, 0.25), tint(YEL, 0.45), tint(YEL, 0.68)];
-    const reds = [RED, tint(RED, 0.3), tint(RED, 0.5)];
+    const greys = ["#BEBEBE", "#CDCDCD", "#D9D9D9", "#E6E6E6"];      // the noise
+    const darks = ["#6B6B6B", "#8A8A8A", "#A3A3A3"];                 // a few louder findings in it
 
     // ---------- build the pixels (positions in flow space: u 0→1 across, v −0.5→0.5 down) ----------
     let H = FLOW.helix, all = [], phone = null, pitchK = FLOW.pitch, ringK = FLOW.ring.radius;
@@ -62,8 +60,8 @@ export default function BrainFlow({ active = -1 }) {
       const strong = isPhone && PH.strong;
       const r = rng(20261214), P = [];
       const pick = (arr, wts) => { let x = r() * wts.reduce((a, b) => a + b), i = 0; while ((x -= wts[i]) > 0) i++; return arr[i]; };
-      // left (raw research): yellow with a bit of red · right (insight): blue — phones use the stronger shades
-      const warm = () => (r() < 0.18 ? pick(reds, strong ? [3, 1, 0.3] : [2, 1.5, 1]) : pick(yellows, strong ? [5, 2.5, 1, 0.3] : [3, 2, 2, 1.5]));
+      // left (raw research): greys · right (insight): blue — phones use the stronger shades
+      const warm = () => (r() < 0.18 ? pick(darks, strong ? [3, 1, 0.3] : [2, 1.5, 1]) : pick(greys, strong ? [5, 2.5, 1, 0.3] : [3, 2, 2, 1.5]));
       const cool = () => pick(blues, strong ? [5, 2.5, 1, 0.3] : [3.2, 1.3, 1.3, 2]);
       const colorAt = (u) => (r() < clamp((u - 0.28) / 0.4) ? cool() : warm());
       // 1) the noisy cloud (Collect)
@@ -88,7 +86,7 @@ export default function BrainFlow({ active = -1 }) {
       const helix = [];
       for (let u = H.start - 0.06; u <= 1; u += pitchK * 0.92) {
         for (const s of [1, -1]) {
-          helix.push({ u, s, f: s, c: r() < 0.1 ? warm() : pick(blues, strong ? [4, 2, 1, 0.3] : [3, 2, 1.5, 1]), wob: 0 });
+          helix.push({ u, s, f: s, c: r() < 0.05 ? warm() : pick(blues, strong ? [4, 2, 1, 0.3] : [3, 2, 1.5, 1]), wob: 0 });
           if (r() < 0.35) helix.push({ u, s, f: s * 0.86, c: pick(blues, strong ? [2, 2, 1, 0.3] : [1, 2, 2, 1]), wob: 0, thick: true });
         }
       }

@@ -1,0 +1,70 @@
+/* =========================================================
+   LAYOUT — every page is built from the same two columns:
+   a narrow rail on the left (label, photo or filters; it stays
+   put while you scroll) and the content on the right.
+   ========================================================= */
+.wrap {
+  width: min(100% - 2 * var(--pad), var(--page));
+  margin-inline: auto;
+}
+.split {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  column-gap: var(--gutter);
+}
+.stick { position: sticky; top: 88px; }
+
+/* a section: hairline on top, room above it */
+.section { margin-top: var(--gap); }
+.section > .wrap { border-top: 1px solid var(--line); padding-top: 24px; }
+.section__label {
+  font: var(--fw-medium) var(--fs-ui) / 26px var(--font-body);   /* 26px = one line of a paragraph, so label and text share a baseline */
+  color: var(--ink);
+}
+
+/* a page opens with one big line in ink and a small grey paragraph under it.
+   Only the heading is large; the size jump does the work, so nothing needs to be bold */
+.statement :is(h1, h2) {
+  font: var(--fw-regular) var(--fs-statement) / 1.22 var(--font-display);
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.statement p, .lead {
+  max-width: 36em;
+  font: var(--fw-regular) var(--fs-body) / 1.6 var(--font-body);
+  letter-spacing: -0.006em;
+  color: var(--ink-soft);
+  text-wrap: balance;      /* even lines: no lone word or split hyphen at the end */
+}
+.statement p { margin-top: 14px; }
+.statement p strong, .lead strong { font-weight: var(--fw-medium); color: var(--ink); }
+
+.title {
+  font: var(--fw-regular) var(--fs-title) / 1.35 var(--font-display);
+  letter-spacing: -0.018em;
+  color: var(--ink);
+}
+.copy {
+  font: var(--fw-regular) var(--fs-body) / 1.6 var(--font-body);
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+.copy strong { font-weight: var(--fw-medium); color: var(--ink); }
+
+/* text link: a faint line that turns to ink */
+.link {
+  color: var(--ink);
+  font: var(--fw-regular) var(--fs-ui) / 1.5 var(--font-body);
+  text-decoration: underline;
+  text-decoration-color: #D0D0D0;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color .2s ease;
+}
+.link:hover { text-decoration-color: var(--ink); }
+
+@media (max-width: 860px) {
+  .split { grid-template-columns: minmax(0, 1fr); row-gap: 18px; }
+  .stick { position: static; }
+  .section > .wrap { padding-top: 18px; }
+}

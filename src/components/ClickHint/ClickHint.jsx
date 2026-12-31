@@ -3,21 +3,21 @@ import { isLightboxOpen } from "../../lib/playLightbox";
 import "./ClickHint.css";
 
 /* =========================================================
-   CLICK HINT — a small dark pixel tag that follows the mouse:
-   "[ OPEN THE CASE ]" over a home project card, "[ CLICK TO OPEN ]"
-   over a playground card, "[ SCROLL TO ZOOM ]" over
-   the piece in the pop-up ("[ DRAG TO MOVE ]" once zoomed in),
-   "[ GIVE ME A SPIN ]" over me on the About page ("[ WHEEE! ]" while turning).
+   CLICK HINT — a small tag that follows the mouse:
+   "Open the case" over a home project card, "Open"
+   over a playground card, "Scroll to zoom" over
+   the piece in the pop-up ("Drag to move" once zoomed in),
+   "Give me a spin" over me on the About page ("Wheee!" while turning).
    Hidden while dragging and on touch screens.
    ========================================================= */
 export const HINT = {
-  text: "[ CLICK TO OPEN ]",          // over a card
-  live: "[ TRY IT LIVE ]",            // over a card that opens a real, working interaction
-  zoom: "[ SCROLL TO ZOOM ]",         // over a piece in the pop-up
-  move: "[ DRAG TO MOVE ]",           // …once it's zoomed in
-  work: "[ OPEN THE CASE ]",          // anywhere over a project card on the home page
-  spin: "[ GIVE ME A SPIN ]",         // over me on the About page (drag to turn)
-  spinning: "[ WHEEE! ]",             // …while you're turning me
+  text: "Open",          // over a card
+  live: "Try it live",            // over a card that opens a real, working interaction
+  zoom: "Scroll to zoom",         // over a piece in the pop-up
+  move: "Drag to move",           // …once it's zoomed in
+  work: "Open the case",          // anywhere over a project card on the home page
+  spin: "Give me a spin",         // over me on the About page (drag to turn)
+  spinning: "Wheee!",             // …while you're turning me
   offsetY: 34,      // px above the pointer
   follow: 0.28,     // how quickly it trails the pointer (0–1)
 };
@@ -39,12 +39,12 @@ export default function ClickHint() {
     const move = (e) => {
       if (e.pointerType !== "mouse") return;
       x = e.clientX; y = e.clientY;
-      const dragging = !!e.target.closest?.(".play__ring.is-drag") || e.buttons > 0;
+      const dragging = e.buttons > 0;
       let v = false;
       if (isLightboxOpen()) {
         const box = e.target.closest?.(".plb__box");
         if (box && !dragging && !box.classList.contains("is-live")) { v = true; say(box.dataset.zoomed === "1" ? HINT.move : HINT.zoom); }
-      } else if (e.target.closest?.(".play__card.is-open, .uig__tile") && !dragging) { v = true; say(e.target.closest(".play__card, .uig__tile").hasAttribute("data-live") ? HINT.live : HINT.text); }
+      } else if (e.target.closest?.(".uig__tile") && !dragging) { v = true; say(e.target.closest(".uig__tile").hasAttribute("data-live") ? HINT.live : HINT.text); }
       else if (e.target.closest?.(".work-card") && !dragging) { v = true; say(HINT.work); }   // anywhere on a home project card
       else if (document.querySelector(".spin.is-dragging")) { v = true; say(HINT.spinning); }       // turning me (even if the pointer drifts off)
       else if (e.target.closest?.(".spin") && !dragging) { v = true; say(HINT.spin); }

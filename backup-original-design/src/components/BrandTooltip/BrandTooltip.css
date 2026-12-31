@@ -1,0 +1,91 @@
+/* =========================================================
+   BRAND TOOLTIP — pixel speech bubble
+   ========================================================= */
+.brand-tip {
+  --n: 5px;                       /* pixel corner step */
+  --tip-bg: #1A1A1A;
+  position: absolute;
+  left: 18px;                     /* tail sits under the logo */
+  top: calc(100% + 6px);
+  z-index: 5;
+  text-transform: none;
+  cursor: default;
+  /* hidden state */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .2s ease, visibility 0s linear .2s;
+}
+/* open: fade in, and the bubble itself can be hovered */
+.brand-tip.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity .3s ease, visibility 0s;
+}
+/* invisible bridge over the gap between the name and the bubble */
+.brand-tip::before {
+  content: "";
+  position: absolute;
+  left: -18px;
+  right: 0;
+  top: -12px;
+  height: 14px;
+}
+.brand-tip__shape {
+  position: relative;
+  display: block;
+  padding-top: 14px;              /* room for the tail */
+}
+
+/* stepped pixel tail pointing up at the logo */
+.brand-tip__tail {
+  position: absolute;
+  top: 0;
+  left: 10px;
+  width: 58px;
+  height: 14px;
+  background: var(--tip-bg);
+  clip-path: polygon(
+    12px 0, 16px 0, 16px 8px, 58px 8px, 58px 14px,
+    0 14px, 0 10px, 4px 10px, 4px 8px, 12px 8px
+  );
+}
+
+/* body with stepped corners */
+.brand-tip__body {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 16px 28px 17px;
+  background: var(--tip-bg);
+  white-space: nowrap;
+  clip-path: polygon(
+    0 calc(var(--n) * 2), var(--n) calc(var(--n) * 2), var(--n) var(--n), calc(var(--n) * 2) var(--n), calc(var(--n) * 2) 0,
+    calc(100% - var(--n) * 2) 0, calc(100% - var(--n) * 2) var(--n), calc(100% - var(--n)) var(--n), calc(100% - var(--n)) calc(var(--n) * 2), 100% calc(var(--n) * 2),
+    100% calc(100% - var(--n) * 2), calc(100% - var(--n)) calc(100% - var(--n) * 2), calc(100% - var(--n)) calc(100% - var(--n)), calc(100% - var(--n) * 2) calc(100% - var(--n)), calc(100% - var(--n) * 2) 100%,
+    calc(var(--n) * 2) 100%, calc(var(--n) * 2) calc(100% - var(--n)), var(--n) calc(100% - var(--n)), var(--n) calc(100% - var(--n) * 2), 0 calc(100% - var(--n) * 2)
+  );
+}
+.brand-tip__small {
+  font: var(--fw-regular) 12px / 1.2 var(--font-body);
+  color: #CFCFCB;
+  letter-spacing: .005em;
+}
+.brand-tip__big {
+  font: var(--fw-medium) 15px / 1.2 var(--font-display);
+  color: #FFFFFC;
+  letter-spacing: -.005em;
+}
+
+/* heat pixels along the building edge */
+.brand-tip__fx {
+  position: absolute;
+  inset: -12px;                 /* one glitch block of room for strays */
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+

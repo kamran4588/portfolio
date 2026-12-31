@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
      4 frames, so jumping to any angle is instant). Same element the whole
      time → no swap, no fade, no jump when you grab it or let go.
    • Realistic ⇄ Voxel: the other look starts at the exact same angle and the
-     two blend over with a short heat-pixel glitch.
+     two blend over with a short burst of pixels.
    • Browsers that can't play the transparent video (Safari, some built-in
      browsers) draw the same spin from frame sheets on a canvas instead.
    ========================================================= */
@@ -19,7 +19,7 @@ export const SPIN = {
   friction: 3.2,       // how fast a flick slows down (per second)
   fill: 0.93,          // share of the box height the figure uses
   switchMs: 450,      // Realistic ⇄ Voxel glitch length (the CSS reads it through --spin-sw)
-  glitch: { cell: 8, blocks: 260, slices: 12, colors: ["#F5C518", "#D8FF00", "#E0492A", "#3B5BD9", "#1C2541"], fps: 20 },
+  glitch: { cell: 8, blocks: 90, slices: 0, colors: ["#3B5BD9", "#BEBEBE", "#D9D9D9", "#171717"], fps: 20 },
 };
 
 const mod = (a, n) => ((a % n) + n) % n;

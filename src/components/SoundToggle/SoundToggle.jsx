@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import ScrambleText from "../ScrambleText/ScrambleText";
-import useMagnetic from "../../hooks/useMagnetic";
 import { soundOn, soundOff, getFrequencies, isSoundOn } from "../../lib/audioEngine";
 import "./SoundToggle.css";
 
@@ -9,19 +7,15 @@ import "./SoundToggle.css";
    OFF: flat line.  ON: a blob of bars driven by the music.
    The bars also stretch toward the cursor on hover.
    ========================================================= */
-const BARS = 24;
+const BARS = 12;
 
 export default function SoundToggle(props) {
   // the music lives in a page-independent engine, so a new page's header
   // starts in whatever state the sound is already in
   const [on, setOn] = useState(isSoundOn);
-  const [hoverTick, setHoverTick] = useState(0);
   const canvasRef = useRef(null);
   const onRef = useRef(isSoundOn());
   const pointer = useRef({ x: 0, inside: false });
-
-  // the line is pulled toward the cursor (label stays put)
-  useMagnetic(canvasRef, { strength: 0.4, radius: 50, max: 10 });
 
   const toggle = () => {
     const next = !onRef.current;
@@ -120,12 +114,12 @@ export default function SoundToggle(props) {
       aria-pressed={on}
       aria-label={on ? "Sound on. Turn sound off" : "Sound off. Turn sound on"}
       onClick={toggle}
-      onPointerEnter={() => { pointer.current.inside = true; setHoverTick((n) => n + 1); }}
+      onPointerEnter={() => { pointer.current.inside = true; }}
       onPointerLeave={() => { pointer.current.inside = false; }}
       onPointerMove={onMove}
       {...props}
     >
-      <ScrambleText className="sound__label" text={on ? "SOUND ON" : "SOUND OFF"} ghost="SOUND OFF" trigger={hoverTick} />
+      <span className="sound__label">{on ? "Sound on" : "Sound off"}</span>
       <canvas ref={canvasRef} className="sound__wave" aria-hidden="true" />
     </button>
   );

@@ -3,7 +3,7 @@
    ========================================================= */
 export const SITE = {
   // header
-  brandName: "Mohammad Kamran Siddiqui",
+  brandName: "Mohd Kamran S.",
   logo: "/logo.svg",            // replace public/logo.svg with your logo (svg or png)
 
   // pixel speech bubble when hovering the logo / name
@@ -14,7 +14,11 @@ export const SITE = {
     { id: "works",      label: "Works",      href: "#works" },
     { id: "about",      label: "About",      href: "/about" },   // its own page
     { id: "playground", label: "Playground", href: "/playground" },   // its own page (not the preview section below)
+    { id: "github",     label: "GitHub",     href: "https://github.com/kamran4588" },   // opens in a new tab
   ],
+
+  // phones: the menu beside Resume (pages, GitHub, sound, design switch). This is the label of its last row
+  menu: { design: "Design" },
 
   resumeUrl: "/resume.pdf",     // drop resume.pdf into /public — button shows "Coming soon" until then
 
@@ -28,15 +32,25 @@ export const SITE = {
     { text: " turning raw research and complex ideas into products with intuitive experiences." },
   ],
 
-  // hero side effects (true = on, false = off)
-  heroSideWave: true,      // soft blue pixel columns waving down both sides (the early look) — HeroSideWave
-  heroSidePixels: false,   // heat-map pixel blobs in the corners — HeroField
+  // the switch in the corner of the home page (phones: in the menu): this site has two complete designs.
+  //   professional → src/ (App.jsx, components, pages…) · creative → src/creative/
+  // Everything in this file (text, links, images) feeds both of them.
+  design: {
+    default: "professional",               // what a first-time visitor sees: "professional" or "creative"
+    labels: { professional: "Professional", creative: "Creative" },
+  },
 
-  // small square photo at the bottom-left of the hero (lines up with the zero-gravity toggle)
+  // extra cursor effects for the professional design (the creative one always has them)
+  effects: {
+    heatTrail: false,      // heat-map trail behind the cursor
+    ghost: false,          // the little ghost that shows up when the cursor rests
+  },
+
+  // small square photo in the left column of the hero
   heroBadge: {
     photo: "/images/portrait-square.webp",
     alt: "Mohammad Kamran Siddiqui in a pink cap and cream knit sweater",
-    caption: "Based in India",
+    caption: "",                          // a small line under the photo on computers, e.g. "Based in India" (empty = none; the footer says where)
   },
 
   // portrait — not on the home page any more; kept for the About page
@@ -53,7 +67,7 @@ export const SITE = {
 
   /* ---------- How my brain works (section under Selected Works) ---------- */
   brain: {
-    title: ["HOW MY BRAIN", "WORKS"],
+    title: ["How my brain", "works"],
     // [text, bold?] parts of the paragraph
     intro: [
       ["Research is noisy, with interviews, data, patterns and edge cases everywhere. I break all of it into ", false],
@@ -70,7 +84,7 @@ export const SITE = {
 
   /* ---------- Playground preview (section under How my brain works) ---------- */
   playground: {
-    title: "PLAYGROUND",
+    title: "Playground",
     intro: [
       ["Side projects, experiments and ideas I couldn't stop thinking about. ", false],
       ["No briefs, no deadlines", true],
@@ -127,7 +141,7 @@ export const SITE = {
     // `sections` = which rows below it shows ("all" = every row). A tab with no rows shows `empty`.
     tabs: [
       {
-        id: "all", label: "ALL", title: "Playground",
+        id: "all", label: "All", title: "Playground",
         intro: "Side projects, experiments and ideas I couldn't stop thinking about. No briefs, no deadlines, just curiosity with a cursor.",
         sections: ["skins", "ui-interaction", "motion", "posters"],
       },
@@ -137,13 +151,13 @@ export const SITE = {
         sections: ["interactions", "ui-visual", "ui-components", "ui-micro"],   // the UI work split three ways
       },
       {
-        id: "live", label: "LIVE APP", title: "Live apps",
+        id: "live", label: "Live app", title: "Live apps",
         intro: "Things you can actually open, tap and break. Designed by me, running on the real internet.",
         sections: [],
         empty: "Cooking. Check back soon.",
       },
       {
-        id: "coded", label: "CODED UI", title: "60 DAYS OF UI",
+        id: "coded", label: "Coded UI", title: "60 days of UI",
         href: "https://mohdkamransiddiqui.vercel.app",   // opens the coded-UI site in a new tab (no panel here)
         intro: "One component a day for 60 days, designed and coded from scratch. Some shipped clean, some shipped weird, all shipped.",
         sections: [],
@@ -153,7 +167,7 @@ export const SITE = {
     sections: [
       {
         id: "skins",
-        title: "9X SUPERCELL MAKE FINALIST",
+        title: "9x Supercell Make finalist",
         intro: "Skins and characters that made it to the final round, nine times over.",
         // Supercell icon on the right — put your logo file at public/images/playground/supercell-logo.png
         badge: { src: "/images/playground/supercell-logo.png", alt: "Supercell" },
@@ -171,7 +185,7 @@ export const SITE = {
       },
       {
         id: "ui-interaction",
-        title: "UI & INTERACTION",
+        title: "UI & interaction",
         intro: "Screens, components and the small moments that make them feel alive.",
         items: [
           // mixed on purpose: the screens sit between the other pieces, not in one block
@@ -191,7 +205,7 @@ export const SITE = {
       // ---- UI tab only: the UI work split into three rows (pieces can sit in more than one) ----
       {
         id: "ui-visual",
-        title: "UI SCREENS",
+        title: "UI screens",
         intro: "Full screens, styled down to the last pixel.",
         items: [
           { title: "Reminder time picker", image: "/images/playground/screen-reminder.webp", fit: "cover" },
@@ -201,7 +215,7 @@ export const SITE = {
       },
       {
         id: "ui-components",
-        title: "UI COMPONENTS",
+        title: "UI components",
         intro: "Little building blocks, made to fit anywhere.",
         items: [
           { title: "BTTC weekly balance card", image: "/images/playground/comp-bttc-weekly-card.webp", fit: "cover" },
@@ -213,7 +227,7 @@ export const SITE = {
       },
       {
         id: "interactions",
-        title: "INTERACTIONS",
+        title: "Interactions",
         intro: "Real, working pieces. Open one and play with it.",
         // cover = video; `interactive` = the live, working version that opens in the pop-up
         items: [
@@ -228,7 +242,7 @@ export const SITE = {
       },
       {
         id: "ui-micro",
-        title: "MICRO-ANIMATIONS",
+        title: "Micro-animations",
         intro: "Tiny moves that make a screen feel alive.",
         items: [
           { title: "Water-drop button", video: "/images/playground/water-drop-button.mp4", poster: "/images/playground/water-drop-button-poster.webp", fit: "cover" },
@@ -240,7 +254,7 @@ export const SITE = {
       },
       {
         id: "motion",
-        title: "MOTION GRAPHICS",
+        title: "Motion graphics",
         intro: "Loops, type and transitions that refuse to sit still.",
         items: [
           { title: "Carbon Chase ribbon loop", video: "/images/playground/carbon-chase-ribbons.mp4", poster: "/images/playground/carbon-chase-ribbons-poster.webp", fit: "cover" },
@@ -252,7 +266,7 @@ export const SITE = {
       },
       {
         id: "posters",
-        title: "POSTER DESIGN",
+        title: "Poster design",
         intro: "Loud type, strange characters and big feelings, each squeezed into a single frame.",
         // square posters fill the card; the others sit whole inside it with a margin (fit: "frame")
         items: [
@@ -277,9 +291,9 @@ export const SITE = {
     madeWith: { label: "Made with", text: "Figma to VS Code, with love and lots of pixels." },
     basedIn: {
       label: "Based in",
-      place: "Uttar pradesh, IN ·",
-      timeZone: null,                       // e.g. "Asia/Kolkata" to show your live local time after the place
-      text: "Made with research, coffee and a lot of pixels",
+      place: "Uttar Pradesh, IN ·",
+      timeZone: "Asia/Kolkata",             // live local time after the place (professional design) · null = no time
+      text: "Made with research, coffee and a lot of pixels",   // creative design only
     },
     socials: {
       label: "Find me",

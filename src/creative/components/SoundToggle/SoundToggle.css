@@ -1,0 +1,28 @@
+.sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 0;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  font: var(--fw-medium) var(--fs-ui) / 1 var(--font-label);
+  letter-spacing: .01em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.sound__wave {
+  width: 30px;
+  height: 22px;
+  display: block;
+  color: var(--ink);     /* canvas reads this colour */
+}
+.sound:focus-visible {
+  outline: 2px solid var(--heat-1);
+  outline-offset: 4px;
+}
+
+@media (max-width: 767px) {
+  .sound { gap: 10px; }
+  .sound__wave { width: 26px; }
+}

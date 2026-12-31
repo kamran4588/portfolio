@@ -1,0 +1,26 @@
+/* small dark pixel tag following the pointer over a work card */
+.chint {
+  --n: 2px;                                     /* corner step */
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 9500;                                /* above the pop-up too */
+  pointer-events: none;
+  padding: clamp(5px, 0.37vw, 8px) clamp(9px, 0.7vw, 14px);
+  background: #1C1C1C;
+  color: #FFFFFF;
+  font: var(--fw-medium) clamp(10px, 0.64vw, 13px) / 1 var(--font-body);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  opacity: 0;
+  scale: 0.85;
+  transition: opacity .16s ease, scale .2s cubic-bezier(0.22, 1, 0.36, 1);
+  clip-path: polygon(
+    0 calc(2 * var(--n)), var(--n) calc(2 * var(--n)), var(--n) var(--n), calc(2 * var(--n)) var(--n), calc(2 * var(--n)) 0,
+    calc(100% - 2 * var(--n)) 0, calc(100% - 2 * var(--n)) var(--n), calc(100% - var(--n)) var(--n), calc(100% - var(--n)) calc(2 * var(--n)), 100% calc(2 * var(--n)),
+    100% calc(100% - 2 * var(--n)), calc(100% - var(--n)) calc(100% - 2 * var(--n)), calc(100% - var(--n)) calc(100% - var(--n)), calc(100% - 2 * var(--n)) calc(100% - var(--n)), calc(100% - 2 * var(--n)) 100%,
+    calc(2 * var(--n)) 100%, calc(2 * var(--n)) calc(100% - var(--n)), var(--n) calc(100% - var(--n)), var(--n) calc(100% - 2 * var(--n)), 0 calc(100% - 2 * var(--n))
+  );
+}
+.chint.is-on { opacity: 1; scale: 1; }
+@media (hover: none) { .chint { display: none; } }

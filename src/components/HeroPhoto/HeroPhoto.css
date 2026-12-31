@@ -1,12 +1,11 @@
-/* design at 1892: 78px square, caption 7px below, caption bottom = zero-gravity toggle bottom.
-   The photo grows 50% on hover from its bottom-left corner. It is absolutely placed inside a
+/* The photo grows 50% on hover from its bottom-left corner. It is absolutely placed inside a
    fixed-size box, so growing never moves anything else on the page. */
 .hero-photo {
   -webkit-tap-highlight-color: transparent;
-  --me: clamp(52px, 4.12vw, 104px);
+  --me: 72px;
   position: relative;
   z-index: 3;                        /* above the heat trail, like the toggle */
-  margin: 0 0 0 clamp(0px, .45vw, 10px);
+  margin: 8px 0 0;                   /* photo top = cap height of the first line */
   width: var(--me);
   padding-top: var(--me);            /* reserves the photo's resting size */
 }
@@ -17,7 +16,8 @@
   width: var(--me);
   height: var(--me);
   overflow: hidden;
-  background: #CFC3B7;
+  border-radius: var(--radius-s);
+  background: var(--panel);
   transition: width .45s var(--ease-out), height .45s var(--ease-out);
 }
 /* grown: mouse hover (only on devices that really hover — phones get "sticky" hover)
@@ -43,14 +43,15 @@
   pointer-events: none;
   z-index: 1;
 }
-/* caption spans the photo edge to edge (reference: text ink = 97% of the box width,
-   cap height ≈ 11% of the box, gap above ≈ 12% of the box). Sized off --me so the
-   ratio holds at every screen size. */
 .hero-photo__cap {
   display: block;
-  margin-top: calc(var(--me) * .103);
-  font: var(--fw-regular) calc(var(--me) * .1535) / 1 var(--font-label);
-  letter-spacing: 0;
-  color: #6E6E6E;
+  margin-top: 8px;
+  font: var(--fw-regular) var(--fs-ui) / 1.4 var(--font-body);
+  color: var(--ink-soft);
   white-space: nowrap;
+}
+/* phones: the photo sits right above the title, so it needs no caption (the footer says where) */
+@media (max-width: 860px) {
+  .hero-photo { --me: 64px; }
+  .hero-photo__cap { display: none; }
 }

@@ -1,93 +1,51 @@
-import { navigate } from "../../lib/pageTransition";
 import { useLayoutEffect, useRef } from "react";
+import { externalProps, openNavItem } from "../../lib/navItem";
 import "./Nav.css";
 
 /* =========================================================
-   NAV — dotted underline that stretches between links
-   Active link = ink, others = dull grey.
-   On click the underline's leading edge shoots to the new
-   link first, then the trailing edge catches up (stretch).
+   NAV — plain text links. A small blue pixel marks where you
+   are and slides across when that changes.
    ========================================================= */
-export default function Nav({ items, active, onNavigate, className = "", ...rest }) {
-  const listRef = useRef(null);
-  const lineRef = useRef(null);
+export default function Nav({ items, active, onNavigate, ...rest }) {
+  const pxRef = useRef(null);
   const linkRefs = useRef([]);
-  const prevIndex = useRef(null);
-  const fontsReady = useRef(false);
-
   const activeIndex = Math.max(0, items.findIndex((i) => i.id === active));
 
   useLayoutEffect(() => {
-    const line = lineRef.current;
-
     const place = (animate) => {
-      const link = linkRefs.current[activeIndex];
-      const list = listRef.current;
-      if (!link || !list) return;
-      // offset* ignores floating transforms (zero gravity)
-      const left = link.offsetLeft;
-      const right = list.offsetWidth - (link.offsetLeft + link.offsetWidth);
-
-      if (!animate) {
-        line.style.transition = "none";
-      } else {
-        const movingRight = activeIndex > (prevIndex.current ?? activeIndex);
-        // leading edge goes first, trailing edge follows
-        line.style.transition = movingRight
-          ? "right .38s var(--ease-snap), left .38s var(--ease-snap) .14s"
-          : "left .38s var(--ease-snap), right .38s var(--ease-snap) .14s";
-      }
-      line.style.left = left + "px";
-      line.style.right = right + "px";
-      if (!animate) { void line.offsetWidth; line.style.transition = ""; }
+      const link = linkRefs.current[activeIndex], px = pxRef.current;
+      if (!link || !px) return;
+      if (!animate) px.style.transition = "none";
+      px.style.transform = `translateX(${link.offsetLeft - 14}px)`;
+      if (!animate) { void px.offsetWidth; px.style.transition = ""; }
     };
-
-    place(prevIndex.current !== null && prevIndex.current !== activeIndex);
-    prevIndex.current = activeIndex;
-
-    // re-measure (no animation) on resize and once the font has loaded
+    place(pxRef.current.dataset.placed === "1");
+    pxRef.current.dataset.placed = "1";
     const onResize = () => place(false);
     window.addEventListener("resize", onResize);
-    if (!fontsReady.current) {
-      document.fonts?.ready.then(() => { fontsReady.current = true; place(false); });
-    }
-    return () => window.removeEventListener("resize", onResize);
+    let alive = true;
+    document.fonts?.ready.then(() => alive && place(false));   // widths change once Geist is in
+    return () => { alive = false; window.removeEventListener("resize", onResize); };
   }, [activeIndex, items]);
 
-  const handleClick = (item, e) => {
-    // smooth-scroll to the section if it exists on this page
-    const id = item.href?.startsWith("#") ? item.href.slice(1) : null;
-    if (!id) { onNavigate?.(item, e); return; }            // a real page (e.g. /playground): let the link open it
-    const target = document.getElementById(id);
-    if (!target) {                                         // on another page: go home to that section (with the transition)
-      e.preventDefault();
-      onNavigate?.(item, e);                               // the line stretches to the new link first, like it does going to /playground
-      navigate("/" + item.href);
-      return;
-    }
-    e.preventDefault();
-    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-    history.replaceState(null, "", item.href);
-    onNavigate?.(item, e);
-  };
-
   return (
-    <nav className={`nav ${className}`} aria-label="Main" {...rest}>
-      <ul className="nav__list" ref={listRef}>
+    <nav className="nav" aria-label="Main" {...rest}>
+      <ul className="nav__list">
         {items.map((item, i) => (
           <li key={item.id}>
             <a
-              ref={(el) => (linkRefs.current[i] = el)}
+              ref={(el) => { linkRefs.current[i] = el; }}
               href={item.href}
+              {...externalProps(item)}
               className={`nav__link ${i === activeIndex ? "is-active" : ""}`}
               aria-current={i === activeIndex ? "page" : undefined}
-              onClick={(e) => handleClick(item, e)}
+              onClick={(e) => openNavItem(item, e, onNavigate)}
             >
               {item.label}
             </a>
           </li>
         ))}
-        <span ref={lineRef} className="nav__line" aria-hidden="true" />
+        <li className="nav__px" ref={pxRef} role="presentation" aria-hidden="true" />
       </ul>
     </nav>
   );

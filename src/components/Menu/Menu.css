@@ -1,0 +1,48 @@
+/* two thin lines, like the "Sound off" line; they cross into an × when open */
+.menu-btn { position: relative; width: 44px; height: 44px; margin: 0 -12px 0 -8px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.menu-btn__bars::before,
+.menu-btn__bars::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  width: 20px;
+  height: 1.5px;
+  background: currentColor;
+  transition: transform .25s var(--ease-snap);
+}
+.menu-btn__bars::before { transform: translateY(-4px); }
+.menu-btn__bars::after { transform: translateY(3px); }
+.menu-btn.is-open .menu-btn__bars::before { transform: rotate(45deg); }
+.menu-btn.is-open .menu-btn__bars::after { transform: rotate(-45deg); }
+
+/* the sheet drops from the header: the pages first, larger, then sound and the design switch */
+.menu {
+  position: absolute;
+  inset: 100% 0 auto;
+  max-height: calc(100dvh - 56px);
+  overflow-y: auto;
+  padding: 0 var(--pad) 8px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 24px 32px -24px rgba(0, 0, 0, .14);
+  animation: menu-in .18s ease both;
+}
+@keyframes menu-in { from { opacity: 0; transform: translateY(-6px); } }
+.menu__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  font: var(--fw-regular) var(--fs-ui) / 1.4 var(--font-body);
+  text-decoration: none;
+}
+.menu__links { padding: 8px 0 12px; border-top: 1px solid var(--line); }
+.menu__link { min-height: 44px; border: 0; color: var(--ink-soft); font-size: var(--fs-title); letter-spacing: -0.018em; transition: color .2s ease; }
+.menu__link:hover, .menu__link.is-active { color: var(--ink); }
+.menu__link.is-active::after { content: ""; width: 6px; height: 6px; background: var(--pixel); }     /* the menu's blue pixel */
+.menu__note { color: var(--ink-soft); font-size: var(--fs-ui); letter-spacing: 0; }
+.menu .sound { flex: 1; justify-content: space-between; min-height: 55px; padding: 0; color: var(--ink); }

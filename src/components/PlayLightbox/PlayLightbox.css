@@ -1,4 +1,3 @@
-/* backdrop: the page behind dims + blurs (clicking it closes) */
 .plb {
   position: fixed;
   inset: 0;
@@ -6,76 +5,61 @@
   display: grid;
   place-items: center;
 }
-.plb__bg {
-  position: absolute;
-  inset: 0;
-  background: rgba(28, 28, 28, var(--plb-dim));
-  -webkit-backdrop-filter: blur(var(--plb-blur));
-  backdrop-filter: blur(var(--plb-blur));
-}
+.plb__bg { position: absolute; inset: 0; background: rgba(236, 236, 236, .94); }
 
-/* the white panel — hugs the piece: a white frame around it, the × in a row on top */
+/* the white panel hugs the piece: a white frame around it, name and controls in a row on top */
 .plb__panel {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: clamp(12px, 1.3vw, 28px);
+  padding: 0 14px 14px;
+  border-radius: var(--radius);
   background: #fff;
-  will-change: clip-path, transform;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.08);
 }
-
-/* heat pixels while it pops — inside the panel (clipped with it), never clickable */
-.plb__fx {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 2;
-  pointer-events: none;
-}
-
-/* the row above the piece: pixel × on the left, zoom level / tip on the right */
 .plb__close {
-  position: relative;
-  z-index: 1;
   align-self: stretch;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: clamp(10px, 0.9vw, 20px);
+  gap: 16px;
+  width: 0;                          /* never wider than the piece */
+  min-width: 100%;
+  height: 50px;
+  font: var(--fw-regular) var(--fs-ui) / 1.4 var(--font-body);
+  color: var(--ink-soft);
 }
-.plb__zoom {
-  display: flex;
-  align-items: center;
-  gap: clamp(8px, 0.7vw, 14px);
-  font: var(--fw-medium) clamp(11px, 0.7vw, 14px) / 1 var(--font-body);
-  letter-spacing: 0.04em;
-  color: #7A7A7A;
-}
-.plb__pct { color: #1C1C1C; font-variant-numeric: tabular-nums; }
-.plb__reset {
-  border: 0;
+.plb__title { min-width: 0; overflow: hidden; color: var(--ink); white-space: nowrap; text-overflow: ellipsis; }
+.plb__zoom { flex: none; display: flex; align-items: center; gap: 16px; }
+.plb__pct { color: var(--ink); font-variant-numeric: tabular-nums; }
+.plb__act {
   padding: 4px 0;
+  border: 0;
   background: none;
   font: inherit;
-  letter-spacing: inherit;
-  color: #3B5BD9;
-  cursor: pointer;
+  color: var(--ink);
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration-color: #D0D0D0;
+  text-underline-offset: 4px;
+  cursor: pointer;
 }
 .plb__tip { display: none; }                     /* touch screens only — desktop gets the cursor tag */
 @media (hover: none) { .plb__tip { display: inline; } }
-.plb__x.pxbtn {
-  --px-notch: clamp(4px, 0.32vw, 7px);
-  width: clamp(34px, 2.85vw, 60px);
-  height: clamp(34px, 2.85vw, 60px);
-  padding: 0;
+.plb__x {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-right: -8px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color .2s ease;
 }
-.plb__x svg { display: block; width: clamp(11px, 0.95vw, 20px); height: auto; }
+.plb__x:hover { background: var(--panel); }
+@media (max-width: 600px) { .plb__zoom > span:not(.plb__pct) { display: none; } }
 
 /* the piece itself, exactly its own shape (sized in JS) — nothing cropped, no empty sides */
 .plb__box {
@@ -86,7 +70,8 @@
   -webkit-user-select: none;
   -webkit-user-drag: none;
   cursor: zoom-in;
-  background: #F8F8F8;               /* only shows while it loads */
+  border-radius: var(--radius-s);
+  background: var(--panel);          /* only shows while it loads */
 }
 .plb__box img,
 .plb__box video {
@@ -103,9 +88,6 @@
 .plb__box[data-zoomed="1"] { cursor: grab; }
 .plb__box.is-dragging { cursor: grabbing; }
 
-/* sound toggle for videos with a voice (item.videoSound) */
-.plb__sound { margin-right: 14px; }
-
 /* shown only if the browser blocked the sound: a clear chip on the video */
 .plb__tapsound {
   position: absolute;
@@ -113,18 +95,15 @@
   bottom: 18px;
   transform: translateX(-50%);
   z-index: 3;
-  padding: 10px 16px;
+  padding: 10px 14px;
   border: 0;
-  background: #1C1C1C;
+  border-radius: var(--radius-s);
+  background: var(--ink);
   color: #fff;
-  font: var(--fw-medium) 13px / 1 var(--font-label);
-  letter-spacing: .04em;
-  text-transform: uppercase;
+  font: var(--fw-medium) var(--fs-ui) / 1 var(--font-body);
   cursor: pointer;
-  clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
 }
 
 /* live, working pieces (item.interactive): a full-size frame you can use directly */
 .plb__box.is-live { cursor: auto; touch-action: auto; user-select: auto; -webkit-user-select: auto; background: #0B0B0B; }
 .plb__box iframe { display: block; width: 100%; height: 100%; border: 0; background: #0B0B0B; }
-.plb__livetag { display: inline-block; }

@@ -3,14 +3,14 @@ import { useEffect } from "react";
 /* =========================================================
    WEIGHT HOVER
    Each letter's font-weight follows the cursor: letters near it
-   get heavier, letters further away get lighter. When the cursor
-   leaves, everything eases back to the resting weight.
+   get a little heavier. When the cursor leaves, everything eases
+   back to the resting weight.
    Needs a variable font (Geist 100–900) and letters wrapped in
    elements matching `charSelector`.
    ========================================================= */
 const CONFIG = {
-  rest: 600,      // normal weight (matches --fw-semibold)
-  near: 900,      // weight right under the cursor
+  rest: 400,      // normal weight (matches .statement)
+  near: 680,      // weight right under the cursor
   far: 400,       // weight for letters far from the cursor
   spread: 1.6,    // falloff width, in multiples of the font size
   ease: 0.16,     // smoothing (smaller = softer)

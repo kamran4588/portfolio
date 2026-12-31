@@ -3,11 +3,11 @@ import PixelPortrait from "../PixelPortrait/PixelPortrait";
 import "./HeroPhoto.css";
 
 /* =========================================================
-   HERO PHOTO — small square photo + caption (bottom-left of the hero)
+   HERO PHOTO — small square photo (left column of the hero), with an optional caption
    • Mouse: hover grows the photo 50%. Touch: tap grows it, tap it again
      (or tap anywhere else) to shrink it back.
-   • While it grows (and shrinks back) a short heat-map glitch runs:
-     heat pixels crawl along the moving edge, a few stray pixels pop
+   • While it grows (and shrinks back) a short pixel glitch runs:
+     pixels crawl along the moving edge, a few stray pixels pop
      outside it, and thin slices of the photo jump sideways.
    • Moving the cursor over it = the PixelPortrait ripple/heat glitch.
    ========================================================= */
@@ -36,7 +36,7 @@ function raggedClip(w, h, C, p) {
   return `polygon(${pts.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(",")})`;
 }
 // finer ripple glitch for this small photo (the big portrait uses the defaults)
-const RIPPLE = { block: 3, radius: 12, dragBand: 5, dragLength: 22, maxDrag: 40, dragAmount: 0.8, energyGain: 0.03, tint: 0.35 };
+const RIPPLE = { block: 3, radius: 12, dragBand: 5, dragLength: 22, maxDrag: 40, dragAmount: 0.8, energyGain: 0.03, tint: 0 };
 
 export default function HeroPhoto({ src, alt, caption, ...rest }) {
   const rootRef = useRef(null);
@@ -47,8 +47,7 @@ export default function HeroPhoto({ src, alt, caption, ...rest }) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const root = rootRef.current, photo = photoRef.current, canvas = canvasRef.current;
     const g = canvas.getContext("2d");
-    const css = getComputedStyle(document.documentElement);
-    const heat = ["--heat-1", "--heat-2", "--heat-3", "--heat-4"].map((v) => css.getPropertyValue(v).trim() || "#E0492A");
+    const heat = ["#3B5BD9", "#171717", "#BDBDBD", "#E4E4E4"];   // the site's pixel colours: blue, ink, greys
     let raf = 0, until = 0, lastTick = -1, dpr = 1;
 
     const size = () => {
@@ -151,7 +150,7 @@ export default function HeroPhoto({ src, alt, caption, ...rest }) {
         <PixelPortrait src={src} alt={alt} config={RIPPLE} />
       </div>
       <canvas className="hero-photo__fx" ref={canvasRef} aria-hidden="true" />
-      <figcaption className="hero-photo__cap">{caption}</figcaption>
+      {caption && <figcaption className="hero-photo__cap">{caption}</figcaption>}
     </figure>
   );
 }

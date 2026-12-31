@@ -4,15 +4,15 @@
 :root {
   /* ---------- base ---------- */
   --bg:        #FFFFFF;
-  --ink:       #111111;
-  --ink-soft:  #5A5A5A;   /* body copy */
-  --ink-muted: #8B8B8B;   /* inactive nav */
-  /* background grid — fine square grid (matches reference) */
-  --grid-cell:  11px;                  /* size of each square */
-  --grid-line:  rgba(0, 0, 0, 0.022);  /* line colour — raise to 0.04 if too faint */
-  --grid-width: 1px;                   /* line thickness */
+  --ink:       #171717;   /* headings, names, links */
+  --ink-soft:  #6B6B6B;   /* body copy, captions, inactive nav */
+  --ink-muted: #8A8A8A;   /* lightest grey for text, large sizes only */
+  --panel:     #F6F6F6;   /* the soft grey behind work, tiles, the spinning figure */
+  --panel-2:   #F0F0F0;   /* the same, hovered */
+  --line:      #EBEBEB;   /* hairlines */
+  --pixel:     #3B5BD9;   /* the one accent: the blue pixel (nav marker, insight, focus ring) */
 
-  /* ---------- heat palette (cold → hot) ---------- */
+  /* ---------- heat palette (cold → hot) — only the footer game and zero gravity use it now ---------- */
   --heat-0: #1C2541;  /* navy   — coldest */
   --heat-1: #3B5BD9;  /* blue             */
   --heat-2: #F5C518;  /* yellow           */
@@ -36,11 +36,20 @@
   --fw-medium:   500;
   --fw-semibold: 600;
 
-  --fs-ui:  clamp(11px, .9vw, 13px);   /* header labels, buttons */
-  --fs-nav: clamp(11px, .95vw, 13.5px);
+  /* the whole site runs on four sizes */
+  --fs-statement: clamp(26px, .8vw + 21px, 32px);   /* the one big line on a page: hero, page titles, footer */
+  --fs-title:     18px;                              /* titles inside a page */
+  --fs-body:      16px;                              /* every paragraph */
+  --fs-ui:        14px;                              /* nav, labels, captions, buttons */
 
   /* ---------- layout ---------- */
-  --pad: clamp(16px, 2.114vw, 48px);   /* page side padding (design: 40 at 1892) */
+  --page:   1016px;                    /* widest the content gets: 220 rail + 36 gutter + 760 */
+  --pad:    clamp(20px, 4vw, 48px);    /* page side margin */
+  --rail:   220px;                     /* left column: section labels, photo, filters */
+  --gutter: 36px;                      /* between the two columns */
+  --gap:    clamp(64px, 7vw, 96px);    /* between sections */
+  --radius: 10px;                      /* panels and tiles */
+  --radius-s: 6px;                     /* things inside panels, buttons */
 
   /* ---------- motion ---------- */
   --ease-snap:   cubic-bezier(.7, 0, .2, 1);

@@ -1,0 +1,180 @@
+/* =========================================================
+   ABOUT PAGE — sizes from the layout (1892 frame)
+   left: framed spin 348 × 587 at x 63, sticks 176 from the top · toggle 28 below
+   right: text from x 769 to 1767 · Story 37.5px · body 18.4px · Milestones 37.5px · rows 70 apart (per the layout ref)
+   ========================================================= */
+.about {
+  display: grid;
+  grid-template-columns: 40.6vw 1fr;
+  padding: clamp(110px, 9.6vw, 228px) clamp(20px, 6.6vw, 150px) clamp(80px, 9vw, 200px) 0;
+  align-items: stretch;           /* the left column runs the full height, so its box can stick inside it */
+}
+
+/* ---- left: sticky ---- */
+.about__side { padding-left: clamp(20px, 3.33vw, 78px); }
+.about__stick {
+  position: sticky;
+  top: clamp(96px, 9.3vw, 220px);
+  width: fit-content;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.about__frame {
+  position: relative;
+  width: clamp(200px, 18.4vw, 434px);
+  aspect-ratio: 345 / 582;
+  border: 1px solid #C9CDD3;
+}
+.about__dot {
+  position: absolute;
+  width: clamp(9px, .74vw, 17px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+.about__dot.is-tl { left: 0; top: 0; background: #3B5BD9; }
+.about__dot.is-tr { left: 100%; top: 0; background: #F5C518; }
+.about__dot.is-bl { left: 0; top: 100%; background: #F5C518; }
+.about__dot.is-br { left: 100%; top: 100%; background: #3B5BD9; }
+/* the spin: video (or frames on a canvas) — drag sideways to turn it */
+.spin {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: pan-y;          /* sideways swipes turn it, up/down still scrolls the page */
+  user-select: none;
+  -webkit-user-select: none;
+}
+.spin.is-dragging { cursor: grabbing; }
+.spin__media {
+  position: absolute;
+  inset: 4% 0 3%;
+  width: 100%;
+  height: 93%;
+  object-fit: contain;
+  opacity: 0;
+  pointer-events: none;
+}
+.spin__media.is-on { opacity: 1; }
+
+/* Realistic ⇄ Voxel: a smooth cross-fade with a stepped glitch (jitter + torn slices) on top */
+/* Realistic ⇄ Voxel: ~2.6s of glitching — the two looks flicker over each other,
+   torn slices jump sideways with a red / blue split, then the new look settles */
+.spin__media.is-glitch-in, .spin__canvas.is-glitch-in { animation: spin-flick-in  var(--spin-sw, 2.6s) steps(1, end) both, spin-tear var(--spin-sw, 2.6s) steps(1, end) both; }
+.spin__media.is-glitch-out, .spin__canvas.is-glitch-out { opacity: 1; animation: spin-flick-out var(--spin-sw, 2.6s) steps(1, end) both, spin-tear var(--spin-sw, 2.6s) steps(1, end) reverse both; }
+@keyframes spin-flick-in {
+  0% { opacity: 0; } 6% { opacity: .9; } 9% { opacity: 0; } 15% { opacity: .6; } 19% { opacity: 0; }
+  26% { opacity: 1; } 30% { opacity: .2; } 37% { opacity: .85; } 41% { opacity: 0; } 48% { opacity: 1; }
+  53% { opacity: .35; } 58% { opacity: 1; } 64% { opacity: .5; } 69% { opacity: 1; } 76% { opacity: .75; }
+  82% { opacity: 1; } 100% { opacity: 1; }
+}
+@keyframes spin-flick-out {
+  0% { opacity: 1; } 6% { opacity: .25; } 9% { opacity: 1; } 15% { opacity: .5; } 19% { opacity: 1; }
+  26% { opacity: 0; } 30% { opacity: .85; } 37% { opacity: .2; } 41% { opacity: 1; } 48% { opacity: 0; }
+  53% { opacity: .7; } 58% { opacity: 0; } 64% { opacity: .5; } 69% { opacity: 0; } 76% { opacity: .3; }
+  82% { opacity: 0; } 100% { opacity: 0; }
+}
+@keyframes spin-tear {
+  0%   { transform: translateX(22px);  clip-path: inset(0 0 58% 0);   filter: drop-shadow(9px 0 rgba(224,73,42,.95)) drop-shadow(-9px 0 rgba(59,91,217,.95)); }
+  5%   { transform: translateX(-30px); clip-path: inset(34% 0 22% 0); filter: drop-shadow(-8px 0 rgba(224,73,42,.95)) drop-shadow(8px 0 rgba(59,91,217,.95)); }
+  10%  { transform: translateX(14px);  clip-path: inset(0);           filter: drop-shadow(6px 0 rgba(245,197,24,.9)) drop-shadow(-6px 0 rgba(59,91,217,.9)); }
+  15%  { transform: translateX(-18px); clip-path: inset(62% 0 0 0);   filter: drop-shadow(10px 0 rgba(224,73,42,.95)) drop-shadow(-10px 0 rgba(59,91,217,.95)); }
+  20%  { transform: translateX(26px);  clip-path: inset(12% 0 44% 0); filter: drop-shadow(-7px 0 rgba(224,73,42,.9)) drop-shadow(7px 0 rgba(216,255,0,.8)); }
+  25%  { transform: translateX(-10px); clip-path: inset(0 0 30% 0);   filter: drop-shadow(6px 0 rgba(224,73,42,.9)) drop-shadow(-6px 0 rgba(59,91,217,.9)); }
+  30%  { transform: translateX(18px);  clip-path: inset(48% 0 8% 0);  filter: drop-shadow(-9px 0 rgba(224,73,42,.95)) drop-shadow(9px 0 rgba(59,91,217,.95)); }
+  35%  { transform: translateX(-24px); clip-path: inset(20% 0 52% 0); filter: drop-shadow(8px 0 rgba(245,197,24,.9)) drop-shadow(-8px 0 rgba(59,91,217,.9)); }
+  40%  { transform: translateX(8px);   clip-path: inset(0);           filter: drop-shadow(-5px 0 rgba(224,73,42,.85)) drop-shadow(5px 0 rgba(59,91,217,.85)); }
+  45%  { transform: translateX(-16px); clip-path: inset(70% 0 4% 0);  filter: drop-shadow(9px 0 rgba(224,73,42,.95)) drop-shadow(-9px 0 rgba(59,91,217,.95)); }
+  50%  { transform: translateX(20px);  clip-path: inset(6% 0 60% 0);  filter: drop-shadow(-7px 0 rgba(224,73,42,.9)) drop-shadow(7px 0 rgba(216,255,0,.8)); }
+  55%  { transform: translateX(-8px);  clip-path: inset(0 0 18% 0);   filter: drop-shadow(5px 0 rgba(224,73,42,.85)) drop-shadow(-5px 0 rgba(59,91,217,.85)); }
+  61%  { transform: translateX(12px);  clip-path: inset(38% 0 30% 0); filter: drop-shadow(-6px 0 rgba(224,73,42,.85)) drop-shadow(6px 0 rgba(59,91,217,.85)); }
+  67%  { transform: translateX(-6px);  clip-path: inset(0);           filter: drop-shadow(4px 0 rgba(224,73,42,.75)) drop-shadow(-4px 0 rgba(59,91,217,.75)); }
+  73%  { transform: translateX(9px);   clip-path: inset(0 0 40% 0);   filter: drop-shadow(-4px 0 rgba(224,73,42,.7)) drop-shadow(4px 0 rgba(59,91,217,.7)); }
+  79%  { transform: translateX(-4px);  clip-path: inset(0);           filter: drop-shadow(3px 0 rgba(224,73,42,.55)) drop-shadow(-3px 0 rgba(59,91,217,.55)); }
+  86%  { transform: translateX(2px);   clip-path: inset(0);           filter: drop-shadow(2px 0 rgba(224,73,42,.35)) drop-shadow(-2px 0 rgba(59,91,217,.35)); }
+  92%  { transform: none;              clip-path: inset(0);           filter: none; }
+  100% { transform: none;              clip-path: inset(0);           filter: none; }
+}
+.spin__fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+.spin__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+.spin__canvas.is-on { opacity: 1; }
+
+.about__toggle {
+  display: flex;
+  gap: clamp(8px, .82vw, 18px);
+  margin-top: clamp(16px, 1.48vw, 34px);
+}
+.about__toggle .about__tbtn {
+  height: clamp(30px, 2.06vw, 46px);
+  min-width: 0;
+  padding: 0 clamp(14px, 1.45vw, 32px);
+  font-size: clamp(12px, .82vw, 18px);
+  text-transform: none;
+}
+
+/* ---- right: scrolls ---- */
+.about__body { min-width: 0; }
+.about__h1 {
+  margin: 0;
+  font: var(--fw-medium) clamp(24px, 1.98vw, 46px) / 1.15 var(--font-display);
+  letter-spacing: -0.01em;
+  color: #1C1C1C;
+}
+.about__p {
+  margin: clamp(18px, 2.06vw, 48px) 0 0;
+  font: var(--fw-regular) clamp(14px, .97vw, 22px) / 1.27 var(--font-body);
+  color: #5A5D63;
+}
+.about__h1 + .about__p { margin-top: clamp(14px, 1.57vw, 37px); }
+.about__p + .about__p { margin-top: clamp(22px, 2.38vw, 56px); }
+
+.about__wins { margin-top: clamp(56px, 5.37vw, 127px); }
+.about__h2 {
+  margin: 0 0 clamp(6px, .34vw, 9px);
+  font: var(--fw-medium) clamp(24px, 1.98vw, 46px) / 1.15 var(--font-display);
+  letter-spacing: -0.01em;
+  color: #1C1C1C;
+}
+.about__list { list-style: none; margin: 0; padding: 0; }
+.about__win {
+  display: grid;
+  grid-template-columns: 4vw 21.2vw 1fr auto;
+  align-items: baseline;
+  padding: clamp(12px, 1.25vw, 29px) 0;
+  font: var(--fw-regular) clamp(14px, .95vw, 21px) / 1.3 var(--font-body);
+  color: #5A5D63;
+  transition: color .25s ease;
+}
+.about__n { color: #6B6F75; }
+.about__name { color: #1C1C1C; }
+.about__year { text-align: right; }
+.about__win:hover .about__name { color: #000; }
+
+/* ---- phones / small tablets: stacked, nothing sticks ---- */
+@media (max-width: 900px) {
+  .about { grid-template-columns: 1fr; padding: 110px var(--pad) 80px; row-gap: 48px; }
+  .about__side { padding-left: 0; }
+  .about__stick { position: static; margin: 0 auto; }
+  .about__frame { width: min(62vw, 300px); }
+  .about__win { grid-template-columns: 34px 1fr auto; row-gap: 4px; }
+  .about__award { grid-column: 2; grid-row: 2; }
+  .about__year { grid-column: 3; grid-row: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spin__media.is-glitch-in, .spin__media.is-glitch-out, .spin__canvas.is-glitch-in, .spin__canvas.is-glitch-out { animation: none; }
+}

@@ -1,0 +1,63 @@
+@import "./styles/tokens.css";
+
+*,
+*::before,
+*::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body, #root { min-height: 100%; }
+html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+html, body { overflow-x: clip; }   /* never scroll sideways */
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-weight: var(--fw-regular);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;   /* perf: "clip" instead of "hidden" — same look, but the body isn't turned into a scroll box */
+}
+/* the fine grid (same as the loader, so the hand-off is seamless).
+   perf: it sits on its own fixed layer instead of `background-attachment: fixed` — same picture,
+   but the browser no longer repaints the whole page background on every scroll frame. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right,  var(--grid-line) var(--grid-width), transparent var(--grid-width)),
+    linear-gradient(to bottom, var(--grid-line) var(--grid-width), transparent var(--grid-width));
+  background-size: var(--grid-cell) var(--grid-cell);
+}
+
+img { max-width: none; }
+button { font: inherit; color: inherit; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* no scrolling while the loader runs */
+html.is-loading, html.is-loading body { overflow: hidden; }
+
+/* ---- performance: containment (no visual change) ----
+   Tells the browser a change inside these boxes can't move anything outside them,
+   so a hover / animation inside only re-lays-out and repaints that box. */
+.hero__heading, .pghero__title { contain: layout style; }      /* letters change weight under the cursor */
+.uig__tile, .work-card__cover, .about__frame { contain: layout paint style; }
+/* the footer (with the block game) isn't rendered at all until it's close to the screen */
+.foot { content-visibility: auto; contain-intrinsic-size: auto 900px; }

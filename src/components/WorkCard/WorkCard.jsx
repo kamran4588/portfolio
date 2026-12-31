@@ -1,10 +1,10 @@
 import { useEffect, useRef } from "react";
-import CoverPixels from "../CoverPixels/CoverPixels";
 import "./WorkCard.css";
 
 /* =========================================================
-   WORK CARD — cover on top, then the project name,
-   description on the left and "Domain, YEAR" on the right.
+   WORK CARD — a soft grey panel with the cover resting on it,
+   then name + "Domain, YEAR" (one line, or two on narrow cards) and the description.
+   • lead: the full-width card (the others sit in pairs)
    • cover: image path (also the still frame of a video)
    • coverAspect: optional width ÷ height of the cover (e.g. 16 / 9 so a 16:9 video fits whole)
    • coverCrop: optional { w, x, y } in % — zoom/frame the video inside the cover (desktop)
@@ -12,13 +12,12 @@ import "./WorkCard.css";
      while the card is hovered; leaving jumps it straight back to the first frame;
      the loop point crossfades too (no hard cut back to the start);
      on touch screens (no hover) it plays while it's on screen
-   Shows a grey placeholder until a cover is set.
    ========================================================= */
 export const VID = {
   fade: 650,   // ms — the crossfade back to the first frame at the loop point
 };
 
-export default function WorkCard({ title, domain, year, description, cover, video, coverCrop, coverAspect, href = "#", index = 0, className = "", ...rest }) {
+export default function WorkCard({ title, domain, year, description, cover, video, coverCrop, coverAspect, href = "#", lead = false, className = "", ...rest }) {
   const vidRef = useRef(null);
   const st = useRef({ want: false, looping: false, timer: 0, raf: 0 });
 
@@ -69,41 +68,41 @@ export default function WorkCard({ title, domain, year, description, cover, vide
     return () => io.disconnect();
   }, [video]);
 
+  const crop = coverCrop ? { "--cw": `${coverCrop.w}%`, "--cx": `${coverCrop.x}%`, "--cy": `${coverCrop.y}%` } : {};
+  const cropped = coverCrop ? "is-cropped" : "";
+
   return (
     <a
-      className={`work-card ${className}`.trim()}
+      className={`work-card ${lead ? "is-lead" : ""} ${className}`.replace(/\s+/g, " ").trim()}
       href={href}
-      style={{ "--i": index }}
       onMouseEnter={video ? play : undefined}
       onMouseLeave={video ? pause : undefined}
       onFocus={video ? play : undefined}
       onBlur={video ? pause : undefined}
       {...rest}
     >
-      <div className="work-card__cover" style={coverAspect ? { aspectRatio: coverAspect } : undefined}>
-        {video ? (
-          <>
-            {cover && <img className={`work-card__still ${coverCrop ? "is-cropped" : ""}`} src={cover} alt="" decoding="async" style={coverCrop ? { "--cw": `${coverCrop.w}%`, "--cx": `${coverCrop.x}%`, "--cy": `${coverCrop.y}%` } : undefined} />}
-            <video
-              ref={vidRef} src={video} poster={cover || undefined} muted playsInline preload="auto" aria-hidden="true"
-              onEnded={restart}
-              className={`work-card__vid ${coverCrop ? "is-cropped" : ""}`}
-              style={{ "--fade": `${VID.fade}ms`, ...(coverCrop ? { "--cw": `${coverCrop.w}%`, "--cx": `${coverCrop.x}%`, "--cy": `${coverCrop.y}%` } : {}) }}
-            />
-          </>
-        ) : cover ? (
-          <img src={cover} alt="" loading="lazy" decoding="async" />
+      <div className="work-card__panel">
+        {video || cover ? (
+          <div className="work-card__cover" style={coverAspect ? { aspectRatio: coverAspect } : undefined}>
+            {cover && <img className={cropped} src={cover} alt="" loading={lead ? "eager" : "lazy"} decoding="async" style={crop} />}
+            {video && (
+              <video
+                ref={vidRef} src={video} poster={cover || undefined} muted playsInline preload="auto" aria-hidden="true"
+                onEnded={restart}
+                className={`work-card__vid ${cropped}`}
+                style={{ "--fade": `${VID.fade}ms`, ...crop }}
+              />
+            )}
+          </div>
         ) : (
           <span className="work-card__placeholder">Cover Page of Project</span>
         )}
-        {/* hover: pixel blocks at the corners, coloured from the image (not on video covers) */}
-        {!video && <CoverPixels src={cover} />}
       </div>
-      <h3 className="work-card__title">{title}</h3>
-      <div className="work-card__meta">
-        <p className="work-card__desc">{description}</p>
+      <div className="work-card__head">
+        <h3 className="work-card__title">{title}</h3>
         <span className="work-card__domain">{domain}, {year}</span>
       </div>
+      <p className="work-card__desc">{description}</p>
     </a>
   );
 }

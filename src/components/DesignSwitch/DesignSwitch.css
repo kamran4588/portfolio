@@ -1,0 +1,52 @@
+/* The colours and sizes are written out here on purpose (no design tokens):
+   the tokens change with the design, and this must look the same in both. */
+.design-toggle {
+  display: inline-flex;
+  padding: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 1px #E2E2E2;
+  font: 400 13px/18px "Geist", "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.design-toggle:focus-visible { outline: 2px solid #3B5BD9; outline-offset: 3px; border-radius: 999px; }
+
+/* the dark fill changes in place: nothing slides */
+.design-toggle__name {
+  padding: 7px 14px;
+  border-radius: 999px;
+  color: #6B6B6B;
+  transition: background-color .2s ease, color .2s ease;
+}
+.design-toggle__name[data-on] { background: #171717; color: #FFFFFF; }
+@media (hover: hover) { .design-toggle:hover .design-toggle__name:not([data-on]) { color: #171717; } }
+
+/* computers: in the bottom right corner of the home page */
+.design-switch {
+  position: fixed;
+  right: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  z-index: 200;
+  box-shadow: 0 0 0 1px #E2E2E2, 0 8px 24px -12px rgba(0, 0, 0, .22);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .25s ease, visibility 0s .25s;
+  view-transition-name: design-switch;
+}
+.design-switch.is-shown { opacity: 1; visibility: visible; transition: opacity .25s ease, visibility 0s; }
+@media (max-width: 767px) { .design-switch { display: none; } }      /* phones: it's in the menu */
+
+/* changing design: the old page clears first and the new design's loader follows straight behind it.
+   The switch isn't part of that fade, so it never shifts */
+::view-transition-old(root) { animation: design-out .15s ease-in both; }
+::view-transition-new(root) { animation: design-in .24s ease-out .06s both; }
+::view-transition-group(design-switch) { animation: none; }
+::view-transition-old(design-switch) { display: none; }
+::view-transition-new(design-switch) { animation: none; }
+@keyframes design-out { to { opacity: 0; } }
+@keyframes design-in { from { opacity: 0; } }
