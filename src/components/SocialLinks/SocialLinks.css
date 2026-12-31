@@ -1,0 +1,9 @@
+.socials { display: flex; align-items: center; gap: 16px; }
+/* a hairline between the status and the logos (not when the status is switched off) */
+.status + .socials::before { content: ""; width: 1px; height: 16px; margin-right: 4px; background: #E0E0E0; }
+
+.socials__link { position: relative; display: block; color: #A3A3A3; transition: color .2s ease; }
+.socials__link::after { content: ""; position: absolute; inset: -12px -8px; }      /* easy to tap: 36 × 44 */
+.socials__link:hover { color: var(--ink); }
+.socials__link svg { display: block; width: 20px; height: 20px; }
+.socials__link--github svg { padding: 1px; }                                       /* the round mark fills its box, the squares don't */

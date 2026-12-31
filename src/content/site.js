@@ -14,7 +14,7 @@ export const SITE = {
     { id: "works",      label: "Works",      href: "#works" },
     { id: "about",      label: "About",      href: "/about" },   // its own page
     { id: "playground", label: "Playground", href: "/playground" },   // its own page (not the preview section below)
-    { id: "github",     label: "GitHub",     href: "https://github.com/kamran4588" },   // opens in a new tab
+    { id: "github",     label: "GitHub",     href: "https://github.com/kamran4588", only: "creative" },   // creative design only (professional has the logo in the hero) · opens in a new tab
   ],
 
   // phones: the menu beside Resume (pages, GitHub, sound, design switch). This is the label of its last row
@@ -34,6 +34,9 @@ export const SITE = {
 
   // the line with the green light in the hero. Not looking any more? Set show to false and it disappears
   status: { show: true, text: "Open to internships" },
+
+  // the logos beside it (professional design): "linkedin", "instagram", "github". Their addresses are in footer.socials and nav
+  heroSocials: ["linkedin", "instagram", "github"],
 
   // the switch in the corner of the home page (phones: in the menu): this site has two complete designs.
   //   professional → src/ (App.jsx, components, pages…) · creative → src/creative/

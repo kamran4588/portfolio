@@ -2,19 +2,16 @@
   --live: #2BB45A;                   /* the only green on the site, so it reads as "on" */
   display: flex;
   align-items: center;
-  gap: 10px;
-  width: fit-content;
-  margin-top: 24px;
-  font: var(--fw-medium) var(--fs-body) / 1.6 var(--font-body);
-  letter-spacing: -0.006em;
+  gap: 8px;
+  font: var(--fw-regular) var(--fs-ui) / 20px var(--font-body);
   color: var(--ink);
 }
 /* a small dot in a pale ring; now and then the ring opens up and fades, like a signal */
 .status__dot {
   position: relative;
   flex: none;
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
   margin-inline: 3px;                /* room for the ring: its edge lines up with the text above */
   border-radius: 50%;
   background: var(--live);

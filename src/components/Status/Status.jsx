@@ -3,7 +3,7 @@ import "./Status.css";
 
 /* =========================================================
    STATUS — "Open to internships" with a green signal, in the hero
-   right above the Email me button.
+   under the intro, on one line with the logos.
    Text and on / off live in SITE.status (src/content/site.js).
    ========================================================= */
 export default function Status(props) {

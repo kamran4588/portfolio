@@ -3,8 +3,7 @@
 .hero__line { display: block; }
 .hero__word { display: inline-block; }
 
-.hero__links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 24px; }
-.status + .hero__links { margin-top: 16px; }      /* the status belongs to the Email me button */
+.hero__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-top: 24px; }
 
 .works { scroll-margin-top: 44px; }
 .works__grid {
@@ -15,4 +14,4 @@
 @media (max-width: 860px) { .hero .split { row-gap: 24px; } }      /* photo → title: the same step as text → links */
 @media (max-width: 767px) { .works { scroll-margin-top: 48px; } }
 @media (max-width: 600px) { .works__grid { grid-template-columns: minmax(0, 1fr); gap: 36px; } }
-@media (max-width: 480px) { .hero__links { gap: 14px 16px; } }
+@media (max-width: 350px) { .hero__meta { column-gap: 14px; } }

@@ -5,9 +5,9 @@ import { SITE } from "../../content/site";
 
 /* =========================================================
    MENU (phones) — the small button beside Resume. Opens a sheet
-   under the header: the pages, GitHub, then sound and the design switch.
-   Used by both designs; each has its own Menu.css. (Creative leaves the
-   pages out, they are in its glass bar at the bottom.)
+   under the header: the pages, then sound and the design switch.
+   Used by both designs; each has its own Menu.css. (Creative shows
+   GitHub instead of the pages, those are in its glass bar at the bottom.)
      const menu = useMenu();
      <MenuButton menu={menu} />  …inside the header's right side
      <MenuSheet menu={menu} pages active onNavigate sound={<SoundToggle />} />  …at the end of the header
@@ -55,7 +55,7 @@ export function MenuButton({ menu }) {
 
 export function MenuSheet({ menu, pages = false, active, onNavigate, sound }) {
   if (!menu.open) return null;
-  const links = pages ? SITE.nav : SITE.nav.filter(isExternal);
+  const links = SITE.nav.filter(pages ? (i) => i.only !== "creative" : isExternal);
   return (
     <div className="menu" id="menu-sheet" ref={menu.sheet} data-no-heat>
       <nav className="menu__links" aria-label="Main">

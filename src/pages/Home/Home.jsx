@@ -9,10 +9,9 @@ import ClickHint from "../../components/ClickHint/ClickHint";
 import WorkCard from "../../components/WorkCard/WorkCard";
 import HeroPhoto from "../../components/HeroPhoto/HeroPhoto";
 import Status from "../../components/Status/Status";
-import PixelButton from "../../components/PixelButton/PixelButton";
+import SocialLinks from "../../components/SocialLinks/SocialLinks";
 import useWeightHover from "../../hooks/useWeightHover";
 import { useDesignSwitch } from "../../lib/design";
-import { mailLink } from "../../lib/mail";
 import { SITE } from "../../content/site";
 import "./Home.css";
 
@@ -20,7 +19,6 @@ export default function Home({ ready }) {
   const headingRef = useRef(null);
   useWeightHover(headingRef);   // letters get a little bolder near the cursor / thumb
   useDesignSwitch(ready);      // the Professional / Creative switch shows on this page
-  const F = SITE.footer;
 
   return (
     <div className="home">
@@ -55,12 +53,10 @@ export default function Home({ ready }) {
                 </p>
               </div>
 
-              <Status data-float="0.4" />
-              <div className="hero__links" data-float="0.4">
-                <PixelButton {...mailLink}>{F.emailLabel}</PixelButton>
-                {F.socials.lines.flat().map((s) => (
-                  <a key={s.label} className="link" href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a>
-                ))}
+              {/* one quiet line: the status, then where to find me */}
+              <div className="hero__meta" data-float="0.4">
+                <Status />
+                <SocialLinks />
               </div>
             </div>
           </div>

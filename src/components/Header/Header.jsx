@@ -9,6 +9,8 @@ import { SITE } from "../../content/site";
 import "../Menu/Menu.css";
 import "./Header.css";
 
+const NAV = SITE.nav.filter((i) => i.only !== "creative");      // GitHub is a logo in the hero here
+
 /* =========================================================
    HEADER — logo + name, nav, resume, sound. Text only.
    Phones: name, resume and a menu button that holds the rest.
@@ -80,7 +82,7 @@ export default function Header({ page = "home" }) {
         </a>
 
         <div className="header__bar">
-          {!phone && <Nav items={SITE.nav} active={active} onNavigate={onNavigate} data-float="0.5" />}
+          {!phone && <Nav items={NAV} active={active} onNavigate={onNavigate} data-float="0.5" />}
           <div className="header__actions">
             <ResumeButton href={SITE.resumeUrl} data-float="0.6" />
             {phone ? <MenuButton menu={menu} /> : <SoundToggle data-float="0.8" />}
