@@ -1,0 +1,21 @@
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6em;
+  margin-top: clamp(20px, 1.7vw, 34px);
+  font: var(--fw-medium) clamp(12px, .95vw, 18px) / 1 var(--font-label);
+  letter-spacing: .01em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.status__light { flex: none; width: 18px; height: 18px; }      /* 2 screen pixels per drawn pixel, so the edges stay sharp */
+.status__core { fill: #1FA84C; }
+.status__glow { fill: #A9E8BC; animation: status-blink 2.4s steps(1) infinite; }
+@keyframes status-blink {
+  0%  { opacity: 1; }
+  50% { opacity: .6; }
+  60% { opacity: .3; }
+  90% { opacity: .6; }
+}
+@media (prefers-reduced-motion: reduce) { .status__glow { animation: none; } }

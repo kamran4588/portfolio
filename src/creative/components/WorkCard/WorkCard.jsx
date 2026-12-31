@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import CoverPixels from "../CoverPixels/CoverPixels";
+import { usePageOpen } from "../../../lib/loader";
 import "./WorkCard.css";
 
 /* =========================================================
@@ -20,6 +21,7 @@ export const VID = {
 
 export default function WorkCard({ title, domain, year, description, cover, video, coverCrop, coverAspect, href = "#", index = 0, className = "", ...rest }) {
   const vidRef = useRef(null);
+  const open = usePageOpen();                     // the video downloads after the page itself is in
   const st = useRef({ want: false, looping: false, timer: 0, raf: 0 });
 
   // The still (first frame) sits under the video. Fading the video out shows the first frame,
@@ -63,11 +65,11 @@ export default function WorkCard({ title, domain, year, description, cover, vide
   // phones / tablets can't hover → play while at least half the cover is on screen
   useEffect(() => {
     const v = vidRef.current;
-    if (!v || !window.matchMedia("(hover: none)").matches) return;
+    if (!v || !open || !window.matchMedia("(hover: none)").matches) return;
     const io = new IntersectionObserver(([e]) => (e.isIntersecting ? play() : pause()), { threshold: 0.5 });
     io.observe(v);
     return () => io.disconnect();
-  }, [video]);
+  }, [video, open]);
 
   return (
     <a
@@ -85,7 +87,7 @@ export default function WorkCard({ title, domain, year, description, cover, vide
           <>
             {cover && <img className={`work-card__still ${coverCrop ? "is-cropped" : ""}`} src={cover} alt="" decoding="async" style={coverCrop ? { "--cw": `${coverCrop.w}%`, "--cx": `${coverCrop.x}%`, "--cy": `${coverCrop.y}%` } : undefined} />}
             <video
-              ref={vidRef} src={video} poster={cover || undefined} muted playsInline preload="auto" aria-hidden="true"
+              ref={vidRef} src={video} poster={cover || undefined} muted playsInline preload={open ? "auto" : "none"} aria-hidden="true"
               onEnded={restart}
               className={`work-card__vid ${coverCrop ? "is-cropped" : ""}`}
               style={{ "--fade": `${VID.fade}ms`, ...(coverCrop ? { "--cw": `${coverCrop.w}%`, "--cx": `${coverCrop.x}%`, "--cy": `${coverCrop.y}%` } : {}) }}

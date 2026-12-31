@@ -1,0 +1,96 @@
+/* =========================================================
+   LOADER — goes straight into index.html (see plugin.js), so it is on
+   screen with the very first bytes of any page, before the site's own
+   code and styles. That's why colours are written out here.
+   ========================================================= */
+@font-face { font-family: "Geist Digits"; src: url(__DIGITS__) format("woff2"); font-weight: 400 600; }
+
+html.is-loading, html.is-loading body { overflow: hidden; }
+.ldr {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  background: #FFFFFF;
+  font-family: "Geist Digits", "Geist", "Helvetica Neue", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.ldr--over { animation: ldr-in .16s ease; }      /* comes up over a page that is already showing */
+.ldr.is-done { opacity: 0; pointer-events: none; }
+@keyframes ldr-in { from { opacity: 0; } }
+
+/* ---------- professional: one pixel, one number ---------- */
+.ldr--professional { display: grid; place-items: center; transition: opacity .28s ease; }
+.ldr__in { display: flex; align-items: center; gap: 10px; }
+.ldr__px { width: 6px; height: 6px; background: #3B5BD9; }
+.ldr__n { min-width: 3ch; font-size: 14px; line-height: 1; color: #6B6B6B; }
+
+/* ---------- creative: heat-coloured number chips on the pixel grid ---------- */
+.ldr--creative {
+  background:
+    linear-gradient(to right, rgba(0, 0, 0, .022) 1px, transparent 1px) 0 0 / 11px 11px,
+    linear-gradient(to bottom, rgba(0, 0, 0, .022) 1px, transparent 1px) 0 0 / 11px 11px,
+    #FFFFFF;
+  transition: opacity .24s ease;
+}
+.ldr__chip {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  height: var(--h);
+  padding: 0 var(--side, .38em);
+  font-size: var(--fs);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  background: var(--bg);
+  color: var(--fg);
+  clip-path: inset(0 100% 0 0);
+  animation: ldr-chip-in .14s cubic-bezier(.7, 0, .2, 1) forwards;
+}
+.ldr__chip--m { --side: .22em; letter-spacing: -.02em; }
+.ldr__chip--l { --side: .16em; letter-spacing: -.045em; }
+.ldr__chip--xl { --side: .1em; letter-spacing: -.06em; font-weight: 600; animation-duration: .21s; }
+.ldr__chip[data-heat="0"] { --bg: #1C2541; --fg: #FFFFFC; }
+.ldr__chip[data-heat="1"] { --bg: #3B5BD9; --fg: #FFFFFC; }
+.ldr__chip[data-heat="2"] { --bg: #F5C518; --fg: #1C2541; }
+.ldr__chip[data-heat="3"] { --bg: #E0492A; --fg: #FFFFFC; }
+.ldr__chip[data-heat="4"] { --bg: #D8FF00; --fg: #1C2541; }
+.ldr__chip.is-out { animation: ldr-chip-out .13s cubic-bezier(.7, 0, .2, 1) var(--delay, 0ms) forwards; }
+@keyframes ldr-chip-in {
+  0%, 35% { clip-path: inset(0 calc(100% - 3px) 0 0); }
+  100% { clip-path: inset(0); }
+}
+@keyframes ldr-chip-out {
+  0% { clip-path: inset(0); }
+  65% { clip-path: inset(0 0 0 calc(100% - 3px)); }
+  100% { clip-path: inset(0 0 0 100%); }
+}
+
+/* ---------- only when the connection is really slow or gone ---------- */
+.ldr__msg {
+  position: absolute;
+  inset: auto 20px max(40px, 12vh);
+  z-index: 1;
+  text-align: center;
+  font: 400 14px/1.6 "Geist", "Helvetica Neue", Arial, sans-serif;
+  color: #6B6B6B;
+}
+.ldr__msg button {
+  display: block;
+  margin: 12px auto 0;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 6px;
+  background: #171717;
+  color: #FFFFFF;
+  font: 500 14px/1 "Geist", "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer;
+}
+.ldr--creative .ldr__msg button { border-radius: 0; text-transform: uppercase; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ldr--over { animation: none; }
+  .ldr__chip, .ldr__chip.is-out { animation: none; clip-path: none; }
+}

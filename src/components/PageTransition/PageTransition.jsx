@@ -21,7 +21,7 @@ export default function PageTransition() {
       const fade = (from, to, duration) =>
         el.animate([{ opacity: from }, { opacity: to }], { duration, easing: "ease", fill: "both" }).finished.catch(() => {});
       await fade(0, 1, PT.out);
-      swap();
+      await swap();                      // stays white for a moment if the new page's pictures aren't in yet
       await fade(1, 0, PT.in);
       el.style.display = "none";
       busy = false;

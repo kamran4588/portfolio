@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { openLightbox, isLightboxOpen, subscribeLightbox } from "../../lib/playLightbox";
+import { usePageOpen } from "../../../lib/loader";
 import "./UiGrid.css";
 
 /* =========================================================
@@ -61,8 +62,10 @@ export default function UiGrid({ sections }) {
   const tiles = useMemo(() => mix(sections.flatMap((s) =>
     (s.items || []).map((it, i) => ({ it, key: `${s.id}-${i}`, tag: s.tag || UIG.tags[s.id] || s.title })))), [sections]);
 
-  // videos only play while their tile is on screen
+  // videos only play while their tile is on screen (and once the page itself is in)
+  const pageOpen = usePageOpen();
   useEffect(() => {
+    if (!pageOpen) return;
     const vids = [...gridRef.current.querySelectorAll("video")];
     if (!("IntersectionObserver" in window)) { vids.forEach((v) => v.play?.().catch(() => {})); return; }
     const seen = new Set();
@@ -78,7 +81,7 @@ export default function UiGrid({ sections }) {
       seen.forEach((v) => { if (open) v.pause?.(); else v.play?.().catch(() => {}); });
     });
     return () => { io.disconnect(); off(); };
-  }, [sections]);
+  }, [sections, pageOpen]);
 
   // dark pieces: no white fade, white name. Read from the bottom of each piece's poster/image
   // (an item can force it with `tileDark: true / false` in site.js)

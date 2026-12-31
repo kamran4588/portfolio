@@ -5,6 +5,7 @@ import './styles/fonts.css'                      // shared by both designs, so t
 import './components/DesignSwitch/DesignSwitch.css'   // here, not in the component: both designs use it
 import DesignSwitch from './components/DesignSwitch/DesignSwitch'
 import { startDesign, rememberDesign, registerDesigns } from './lib/design'
+import { loader } from './lib/loader'
 
 /* =========================================================
    TWO DESIGNS, ONE SITE
@@ -64,14 +65,21 @@ function show(id) {
   const App = apps[id]
   // a new key starts the design from the beginning, so its own 0 → 100 loader plays every time
   flushSync(() => root.render(<StrictMode><App key={id} /></StrictMode>))
+  loader.rendered()                                // the page is in place: the loader now counts its pictures
   current = id
 }
 
-// the page on screen stays until the other design's files are in, then dissolves into that design's loader
+// the page on screen dissolves into the other design's loader. If that design's files still have to come over a
+// slow connection, its loader shows up first and counts them
 async function change(id) {
+  const back = current
   try {
-    await load(id)
-    const swap = () => { show(id); window.scrollTo({ top: 0, behavior: 'instant' }) }
+    const files = load(id)
+    const slow = !apps[id] && await Promise.race([files.then(() => false), new Promise((r) => setTimeout(r, 250, true))])
+    if (slow) loader.start(id, { code: true, over: true })
+    await files
+    if (slow) { show(id); rememberDesign(id); return true }
+    const swap = () => { loader.start(id); show(id); window.scrollTo({ top: 0, behavior: 'instant' }) }
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (document.startViewTransition && !still) {
       const t = document.startViewTransition(swap)
@@ -83,6 +91,8 @@ async function change(id) {
     return true
   } catch (err) {
     console.error('[design] could not load', id, err)
+    loader.cancel()
+    loader.use(back)
     return false                                   // e.g. offline: stay on the design that works
   }
 }
@@ -91,4 +101,4 @@ const first = startDesign()
 const holder = document.body.appendChild(document.createElement('div'))
 registerDesigns(change, (id) => load(id).catch(() => {}))
 createRoot(holder).render(<DesignSwitch />)
-load(first).then(() => show(first))
+load(first).then(() => show(first), (err) => { console.error(err); loader.fail() })

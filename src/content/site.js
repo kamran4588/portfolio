@@ -32,6 +32,9 @@ export const SITE = {
     { text: " turning raw research and complex ideas into products with intuitive experiences." },
   ],
 
+  // the line with the green light in the hero. Not looking any more? Set show to false and it disappears
+  status: { show: true, text: "Open to internships" },
+
   // the switch in the corner of the home page (phones: in the menu): this site has two complete designs.
   //   professional → src/ (App.jsx, components, pages…) · creative → src/creative/
   // Everything in this file (text, links, images) feeds both of them.

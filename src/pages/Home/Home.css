@@ -4,6 +4,7 @@
 .hero__word { display: inline-block; }
 
 .hero__links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 24px; }
+.status + .hero__links { margin-top: 16px; }      /* the status belongs to the Email me button */
 
 .works { scroll-margin-top: 44px; }
 .works__grid {

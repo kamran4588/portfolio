@@ -1,0 +1,36 @@
+.status {
+  --live: #2BB45A;                   /* the only green on the site, so it reads as "on" */
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  margin-top: 24px;
+  font: var(--fw-medium) var(--fs-body) / 1.6 var(--font-body);
+  letter-spacing: -0.006em;
+  color: var(--ink);
+}
+/* a small dot in a pale ring; now and then the ring opens up and fades, like a signal */
+.status__dot {
+  position: relative;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-inline: 3px;                /* room for the ring: its edge lines up with the text above */
+  border-radius: 50%;
+  background: var(--live);
+}
+.status__dot::before,
+.status__dot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  background: var(--live);
+  opacity: .2;
+}
+.status__dot::after { animation: status-signal 3.2s var(--ease-out) infinite; }
+@keyframes status-signal {
+  0%, 30% { transform: none; opacity: .28; }
+  75%, 100% { transform: scale(1.9); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .status__dot::after { animation: none; opacity: 0; } }

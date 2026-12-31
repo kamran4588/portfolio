@@ -60,6 +60,8 @@ main {
   transition: opacity .8s ease .75s, transform .8s var(--ease-out) .75s;
 }
 .home.is-ready .hero__intro { opacity: 1; transform: none; }
+.hero .status { opacity: 0; transition: opacity .8s ease .95s; }      /* comes in right after the intro */
+.home.is-ready .hero .status { opacity: 1; }
 .hero__em {
   display: inline-block;      /* lets the phrase float on its own */
   font-weight: var(--fw-semibold);
@@ -109,5 +111,5 @@ main {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero__word-inner, .hero__intro, .hero__controls { transition: none; clip-path: none; opacity: 1; transform: none; }
+  .hero__word-inner, .hero__intro, .hero__controls, .hero .status { transition: none; clip-path: none; opacity: 1; transform: none; }
 }

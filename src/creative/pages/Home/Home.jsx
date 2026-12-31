@@ -11,6 +11,7 @@ import Footer from "../../components/Footer/Footer";
 import ClickHint from "../../components/ClickHint/ClickHint";
 import WorkCard from "../../components/WorkCard/WorkCard";
 import HeroPhoto from "../../components/HeroPhoto/HeroPhoto";
+import Status from "../../components/Status/Status";
 import useWeightHover from "../../hooks/useWeightHover";
 import { useDesignSwitch } from "../../../lib/design";
 import { SITE } from "../../content/site";
@@ -62,6 +63,7 @@ export default function Home({ ready }) {
                 )
               )}
             </p>
+            <Status data-float="0.4" />
           </div>
 
           <div className="hero__controls">

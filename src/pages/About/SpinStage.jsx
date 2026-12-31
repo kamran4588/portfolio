@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { usePageOpen } from "../../lib/loader";
 
 /* =========================================================
    SPIN STAGE — the spinning me on the About page.
@@ -57,7 +58,8 @@ export default function SpinStage({ spins, active, label }) {
   const [videoBroken, setVideoBroken] = useState(false);
   const canvasOnly = noVideo || videoBroken;
   const cur = spins.find((s) => s.id === active) || spins[0];
-  const sheets = useSheets(cur, canvasOnly);
+  const open = usePageOpen();                              // the big files (video, sheets) download after the page itself is in
+  const sheets = useSheets(cur, canvasOnly && open);
   const [shown, setShown] = useState(active);             // which look is on top (lags `active` during the blend)
   const [blend, setBlend] = useState(null);               // { from, to } while blending
   const prevActive = useRef(active);
@@ -66,6 +68,7 @@ export default function SpinStage({ spins, active, label }) {
   const activeRef = useRef(active); activeRef.current = active;
   const blendRef = useRef(null); blendRef.current = blend;
   const curRef = useRef(cur); curRef.current = cur;
+  const onScreenRef = useRef(true);
   const sheetsRef = useRef(sheets); sheetsRef.current = sheets;
 
   /* ---------- video helpers ---------- */
@@ -93,19 +96,23 @@ export default function SpinStage({ spins, active, label }) {
     const v = vids.current[id]; if (!v) return;
     v.muted = true; v.defaultMuted = true; v.playsInline = true;
     if (time !== undefined && Math.abs(v.currentTime - time) > 0.04) { try { v.currentTime = mod(time, SPIN.duration); } catch { /* not ready */ } }
-    v.play?.().catch(() => setVideoBroken(true));
+    v.play?.().catch((e) => { if (e.name !== "AbortError") setVideoBroken(true); });   // AbortError: paused while still loading, nothing wrong
   };
 
   /* ---------- start + "is the video really playing?" check ---------- */
   useEffect(() => {
-    if (canvasOnly) return;
+    if (canvasOnly || !open) return;
     playFrom(active, 0);
-    const check = setTimeout(() => {
-      const v = vids.current[active];
-      if (v && st.current.mode === "play" && (v.paused || v.readyState < 2 || v.error)) setVideoBroken(true);
-    }, 2500);
-    return () => clearTimeout(check);
-  }, [canvasOnly]);
+    let timer = 0;
+    const check = () => {
+      const v = vids.current[active]; if (!v) return;
+      // slow connection: still downloading, the poster shows meanwhile. Look again later
+      if (!v.error && v.readyState < 2 && v.networkState === HTMLMediaElement.NETWORK_LOADING) { timer = setTimeout(check, 2500); return; }
+      if (st.current.mode === "play" && onScreenRef.current && (v.paused || v.readyState < 2 || v.error)) setVideoBroken(true);
+    };
+    timer = setTimeout(check, 2500);
+    return () => clearTimeout(timer);
+  }, [canvasOnly, open]);
 
   /* ---------- Realistic ⇄ Voxel: same angle + glitch blend ---------- */
   useEffect(() => {
@@ -200,7 +207,7 @@ export default function SpinStage({ spins, active, label }) {
   useEffect(() => {
     const el = boxRef.current; if (!el) return;
     let seen = true, vis = !document.hidden;
-    const apply = () => setOnScreen(seen && vis);
+    const apply = () => { onScreenRef.current = seen && vis; setOnScreen(seen && vis); };
     const io = "IntersectionObserver" in window ? new IntersectionObserver(([e]) => { seen = e.isIntersecting; apply(); }) : null;
     io?.observe(el);
     const onVis = () => { vis = !document.hidden; apply(); };
@@ -208,10 +215,10 @@ export default function SpinStage({ spins, active, label }) {
     return () => { io?.disconnect(); document.removeEventListener("visibilitychange", onVis); };
   }, []);
   useEffect(() => {
-    if (canvasOnly || st.current.mode !== "play") return;
+    if (canvasOnly || !open || st.current.mode !== "play") return;
     const v = vids.current[active]; if (!v) return;
     if (onScreen) v.play?.().catch(() => {}); else v.pause?.();
-  }, [onScreen, canvasOnly, active]);
+  }, [onScreen, canvasOnly, active, open]);
 
   // canvas fallback: the spin runs on the canvas
   useEffect(() => {
@@ -308,7 +315,7 @@ export default function SpinStage({ spins, active, label }) {
             ref={(v) => { vids.current[s.id] = v; }}
             className={`spin__media ${cls}`}
             poster={s.poster}
-            muted loop playsInline preload="auto"
+            muted loop playsInline preload={open ? "auto" : "none"}
             aria-hidden="true"
             onError={() => setVideoBroken(true)}
           >
@@ -316,7 +323,7 @@ export default function SpinStage({ spins, active, label }) {
           </video>
         );
       })}
-      {canvasOnly && !sheets && <img className="spin__media is-on" src={cur.fallback || cur.poster} alt="" draggable={false} />}
+      {canvasOnly && !sheets && <img className="spin__media is-on" src={(open && cur.fallback) || cur.poster} alt="" draggable={false} />}
       {canvasOnly && <canvas ref={ghostRef} className={`spin__canvas ${blend ? "is-glitch-out" : ""}`} aria-hidden="true" />}
       {canvasOnly && <canvas ref={canvasRef} className={`spin__canvas ${sheets ? "is-on" : ""} ${blend ? "is-glitch-in" : ""}`} aria-hidden="true" />}
       <canvas ref={fxRef} className="spin__fx" aria-hidden="true" />

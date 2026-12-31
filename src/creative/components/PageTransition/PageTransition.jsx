@@ -121,10 +121,12 @@ export default function PageTransition() {
         });
       }
       const coverEnd = PT.cover + PT.jitter + PT.fade, outStart = coverEnd + PT.hold, total = outStart + PT.reveal + PT.jitter + PT.fade;
-      let slip = null, slipT = 0, swapped = false;
-      const t0 = performance.now();
+      let slip = null, slipT = 0, swapped = false, ready = false;
+      let t0 = performance.now(), before = t0;
 
       const frame = (now) => {
+        if (swapped && !ready && now - t0 >= outStart - 20) t0 += now - before;   // stays covered until the new page's pictures are in
+        before = now;
         const e = now - t0;
         // light glitch: now and then one band slips sideways a little, briefly
         if (now - slipT > PT.slipEvery) {
@@ -160,7 +162,7 @@ export default function PageTransition() {
           g.fillRect(p.x + o + dx, p.y + o, size, size);
         }
         g.globalAlpha = 1;
-        if (!swapped && e >= coverEnd) { swapped = true; swap(); }            // fully covered → swap the page
+        if (!swapped && e >= coverEnd) { swapped = true; Promise.resolve(swap()).then(() => { ready = true; }); }            // fully covered → swap the page
         if (e < total) requestAnimationFrame(frame);
         else { g.clearRect(0, 0, W, H); cv.style.display = "none"; busy = false; done(); }
       };

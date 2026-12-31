@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import PixelButton from "../PixelButton/PixelButton";
 import { SITE } from "../../content/site";
 import { openLightbox, isLightboxOpen } from "../../lib/playLightbox";
+import { isPageOpen } from "../../../lib/loader";
 import "./PlaygroundSection.css";
 
 /* =========================================================
@@ -117,7 +118,7 @@ export default function PlaygroundSection({
         if (a >= total / 2) a -= total;                      // −total/2 … total/2 around the centre
         const phi = a / R;
         const show = Math.abs(phi) <= maxPhi;
-        video(c, show && visible && !reduce && !isLightboxOpen());   // background videos pause under the pop-up
+        video(c, show && visible && !reduce && isPageOpen() && !isLightboxOpen());   // background videos pause under the pop-up
         if (!show) { c.style.visibility = "hidden"; continue; }
         c.style.visibility = "";
         c.style.transform = `translate(-50%, -50%) translate3d(0, 0, ${R}px) rotateY(${-phi}rad) translate3d(0, 0, ${-R}px)`;

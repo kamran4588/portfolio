@@ -2,6 +2,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { copyFileSync, mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
+import loader from './src/loader/plugin.js'
 
 // Pages the site's own router handles (see src/App.jsx). Add new ones here too.
 const PAGES = ['about', 'playground']
@@ -29,6 +30,6 @@ const pageEntries = () => {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), pageEntries()],
+  plugins: [react(), loader(), pageEntries()],
   appType: 'spa',   // dev / preview server: any page address serves the app (so reload works locally)
 })
